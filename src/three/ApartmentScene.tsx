@@ -917,6 +917,8 @@ function ApartmentModel({
   const isInvertedSkyGarden = floor.planType === 'inverted-duplex';
   const isRegularDuplex = floor.planType === 'regular-duplex';
   const wallH = isDuplex ? 5.6 : floor.ceilingMeters;
+  // Lower-level walls stop cleanly below the y=3.32m Duplex Upper Mezzanine slab (prevents Z-fighting & floor clipping!)
+  const lowerWallH = isDuplex ? 3.22 : floor.ceilingMeters;
   // Regular & Inverted Duplexes have the wider 32'-9" double-height balcony (8.8m wide)
   const balconyWidth = isRegularDuplex || isInvertedSkyGarden ? 8.8 : 6.8;
   const balconyCenterX = isRegularDuplex || isInvertedSkyGarden ? 0.2 : 1.0;
@@ -1213,32 +1215,32 @@ function ApartmentModel({
 
           {/* ===================== BALANCED BROCHURE PAGE 24 WALLS (21.6m × 11.2m) ===================== */}
           <group>
-            <ArchWall position={[0, wallH / 2, -5.6]} size={[21.8, wallH, 0.2]} textures={textures} photoMaps={photoMaps} />
-            <ArchWall position={[-10.8, wallH / 2, 0]} size={[0.2, wallH, 11.2]} textures={textures} photoMaps={photoMaps} />
+            <ArchWall position={[0, lowerWallH / 2, -5.6]} size={[21.8, lowerWallH, 0.2]} textures={textures} photoMaps={photoMaps} />
+            <ArchWall position={[-10.8, lowerWallH / 2, 0]} size={[0.2, lowerWallH, 11.2]} textures={textures} photoMaps={photoMaps} />
 
             {/* LEFT WING (04 Parent's Bed: balanced 4.0m × 5.2m suite!) */}
-            <ArchWall position={[-4.8, wallH / 2, 3.65]} size={[0.18, wallH, 3.9]} textures={textures} photoMaps={photoMaps} />
-            <ArchWall position={[-7.8, wallH / 2, 0.4]} size={[6.0, wallH, 0.18]} textures={textures} photoMaps={photoMaps} />
-            <ArchWall position={[-8.8, wallH / 2, 3.8]} size={[0.16, wallH, 3.6]} travertine textures={textures} photoMaps={photoMaps} />
-            <ArchWall position={[-7.4, wallH / 2, -4.0]} size={[0.16, wallH, 3.2]} textures={textures} photoMaps={photoMaps} />
-            <ArchWall position={[-7.4, wallH / 2, -0.3]} size={[0.16, wallH, 1.4]} textures={textures} photoMaps={photoMaps} />
-            <ArchWall position={[-4.8, wallH / 2, -3.5]} size={[0.18, wallH, 4.2]} textures={textures} photoMaps={photoMaps} />
+            <ArchWall position={[-4.8, lowerWallH / 2, 3.65]} size={[0.18, lowerWallH, 3.9]} textures={textures} photoMaps={photoMaps} />
+            <ArchWall position={[-7.8, lowerWallH / 2, 0.4]} size={[6.0, lowerWallH, 0.18]} textures={textures} photoMaps={photoMaps} />
+            <ArchWall position={[-8.8, lowerWallH / 2, 3.8]} size={[0.16, lowerWallH, 3.6]} travertine textures={textures} photoMaps={photoMaps} />
+            <ArchWall position={[-7.4, lowerWallH / 2, -4.0]} size={[0.16, lowerWallH, 3.2]} textures={textures} photoMaps={photoMaps} />
+            <ArchWall position={[-7.4, lowerWallH / 2, -0.3]} size={[0.16, lowerWallH, 1.4]} textures={textures} photoMaps={photoMaps} />
+            <ArchWall position={[-4.8, lowerWallH / 2, -3.5]} size={[0.18, lowerWallH, 4.2]} textures={textures} photoMaps={photoMaps} />
 
             {/* CENTER CORE */}
-            <ArchWall position={[-2.95, wallH / 2, 0.4]} size={[3.7, wallH, 0.18]} textures={textures} photoMaps={photoMaps} />
-            <ArchWall position={[-3.35, wallH / 2, -3.8]} size={[2.9, wallH, 0.16]} textures={textures} photoMaps={photoMaps} />
-            <ArchWall position={[0.1, wallH / 2, -3.8]} size={[1.4, wallH, 0.16]} textures={textures} photoMaps={photoMaps} />
-            <ArchWall position={[0.8, wallH / 2, -3.3]} size={[0.18, wallH, 4.6]} textures={textures} photoMaps={photoMaps} />
-            <ArchWall position={[2.05, wallH / 2, -1.0]} size={[2.5, wallH, 0.18]} textures={textures} photoMaps={photoMaps} />
-            <ArchWall position={[4.8, wallH / 2, -3.3]} size={[0.18, wallH, 4.6]} travertine textures={textures} photoMaps={photoMaps} />
+            <ArchWall position={[-2.95, lowerWallH / 2, 0.4]} size={[3.7, lowerWallH, 0.18]} textures={textures} photoMaps={photoMaps} />
+            <ArchWall position={[-3.35, lowerWallH / 2, -3.8]} size={[2.9, lowerWallH, 0.16]} textures={textures} photoMaps={photoMaps} />
+            <ArchWall position={[0.1, lowerWallH / 2, -3.8]} size={[1.4, lowerWallH, 0.16]} textures={textures} photoMaps={photoMaps} />
+            <ArchWall position={[0.8, lowerWallH / 2, -3.3]} size={[0.18, lowerWallH, 4.6]} textures={textures} photoMaps={photoMaps} />
+            <ArchWall position={[2.05, lowerWallH / 2, -1.0]} size={[2.5, lowerWallH, 0.18]} textures={textures} photoMaps={photoMaps} />
+            <ArchWall position={[4.8, lowerWallH / 2, -3.3]} size={[0.18, lowerWallH, 4.6]} travertine textures={textures} photoMaps={photoMaps} />
 
             {/* RIGHT WING (10 Master Bed & 11 Kid's Bed: balanced 4.0m × 5.0m suites!) */}
-            <ArchWall position={[4.8, wallH / 2, 3.4]} size={[0.18, wallH, 4.4]} travertine textures={textures} photoMaps={photoMaps} />
-            <ArchWall position={[6.8, wallH / 2, 4.1]} size={[0.18, wallH, 3.0]} travertine textures={textures} photoMaps={photoMaps} />
-            <ArchWall position={[5.8, wallH / 2, 1.2]} size={[2.0, wallH, 0.18]} travertine textures={textures} photoMaps={photoMaps} />
-            <ArchWall position={[9.5, wallH / 2, 0.6]} size={[2.6, wallH, 0.18]} textures={textures} photoMaps={photoMaps} />
-            <ArchWall position={[9.5, wallH / 2, -0.6]} size={[2.6, wallH, 0.18]} textures={textures} photoMaps={photoMaps} />
-            <ArchWall position={[6.8, wallH / 2, -4.0]} size={[0.16, wallH, 3.2]} travertine textures={textures} photoMaps={photoMaps} />
+            <ArchWall position={[4.8, lowerWallH / 2, 3.4]} size={[0.18, lowerWallH, 4.4]} travertine textures={textures} photoMaps={photoMaps} />
+            <ArchWall position={[6.8, lowerWallH / 2, 4.1]} size={[0.18, lowerWallH, 3.0]} travertine textures={textures} photoMaps={photoMaps} />
+            <ArchWall position={[5.8, lowerWallH / 2, 1.2]} size={[2.0, lowerWallH, 0.18]} travertine textures={textures} photoMaps={photoMaps} />
+            <ArchWall position={[9.5, lowerWallH / 2, 0.6]} size={[2.6, lowerWallH, 0.18]} textures={textures} photoMaps={photoMaps} />
+            <ArchWall position={[9.5, lowerWallH / 2, -0.6]} size={[2.6, lowerWallH, 0.18]} textures={textures} photoMaps={photoMaps} />
+            <ArchWall position={[6.8, lowerWallH / 2, -4.0]} size={[0.16, lowerWallH, 3.2]} travertine textures={textures} photoMaps={photoMaps} />
           </group>
 
           {/* ===================== LAKEFRONT & EAST WING FLOOR-TO-CEILING GLASS ===================== */}
