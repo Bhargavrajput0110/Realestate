@@ -74,7 +74,7 @@ const WALL_COLLIDERS: [number, number, number, number][] = [
   [6.7, 6.9, -5.6, -2.4],
   // Interior furniture colliders (tight around sofa, dining table & kitchen peninsula — keeps aisles wide open)
   [-1.15, -0.38, 2.65, 4.85],
-  [1.05, 2.75, 3.55, 4.55],
+  [0.65, 2.65, 3.55, 4.55],
   [-4.75, -4.05, -3.35, -0.35],
 ];
 
@@ -471,7 +471,7 @@ function SunsetSkylinePanorama({
   offsetY: number;
 }) {
   const skyTex = useLoader(THREE.TextureLoader, '/images/skyline-dusk.jpg');
-  const meshRef = useRef<THREE.Mesh | null>(null);
+  const groupRef = useRef<THREE.Group | null>(null);
 
   useMemo(() => {
     skyTex.colorSpace = THREE.SRGBColorSpace;
@@ -481,10 +481,10 @@ function SunsetSkylinePanorama({
 
   // Smoothly animate exterior horizon height when switching floors (Level 08 -> Level 26)
   useFrame((_, rawDelta) => {
-    if (!meshRef.current) return;
+    if (!groupRef.current) return;
     const dt = Math.min(rawDelta, 0.05);
-    meshRef.current.position.y = THREE.MathUtils.lerp(
-      meshRef.current.position.y,
+    groupRef.current.position.y = THREE.MathUtils.lerp(
+      groupRef.current.position.y,
       offsetY,
       1 - Math.exp(-3.5 * dt)
     );
@@ -493,10 +493,17 @@ function SunsetSkylinePanorama({
   if (!visible) return null;
 
   return (
-    <mesh ref={meshRef} position={[0, offsetY, 0]} rotation={[0, Math.PI * 0.35, 0]}>
-      <cylinderGeometry args={[34, 34, 28, 48, 1, true]} />
-      <meshBasicMaterial map={skyTex} color={tint} side={THREE.BackSide} toneMapped={false} />
-    </mesh>
+    <group ref={groupRef} position={[0, offsetY, 0]} rotation={[0, Math.PI * 0.35, 0]}>
+      <mesh>
+        <cylinderGeometry args={[34, 34, 40, 48, 1, true]} />
+        <meshBasicMaterial map={skyTex} color={tint} side={THREE.BackSide} toneMapped={false} />
+      </mesh>
+      {/* Matching sky zenith cap so looking steeply upward never reveals a dark skybox void */}
+      <mesh position={[0, 19.9, 0]} rotation={[Math.PI / 2, 0, 0]}>
+        <circleGeometry args={[34.5, 48]} />
+        <meshBasicMaterial color={tint} toneMapped={false} />
+      </mesh>
+    </group>
   );
 }
 
