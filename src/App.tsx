@@ -1,0 +1,293 @@
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { getStopsForFloor, RESIDENCE_FLOORS, ResidenceFloor } from './data/residences';
+import { TimeOfDay, WeatherMode } from './data/atmosphere';
+import { FlooringFinish, WoodFinish } from './data/finishesAndUnits';
+import { RenderCategory } from './data/ellementoGallery';
+import { HeroSection } from './components/HeroSection';
+import { ApartmentScene, ViewerMode } from './three/ApartmentScene';
+import { TourHUD } from './components/TourHUD';
+import { RealRendersShowcase } from './components/RealRendersShowcase';
+import { ProjectInfoModal } from './components/ProjectInfoModal';
+import { LocationMapModal } from './components/LocationMapModal';
+import { RenderLightbox } from './components/RenderLightbox';
+import { BookingModal } from './components/BookingModal';
+
+type AppStage = 'hero' | 'viewer' | 'gallery';
+
+export function App() {
+  // Default to Level 14 ("Horizon Residence") or Sky Duplex on ELLEMENTO
+  const [selectedFloor, setSelectedFloor] = useState<ResidenceFloor>(RESIDENCE_FLOORS[3]);
+  const [stage, setStage] = useState<AppStage>('hero');
+  const [galleryCategory, setGalleryCategory] = useState<RenderCategory>('all');
+  const [isZooming, setIsZooming] = useState(false);
+  const [viewerMode, setViewerMode] = useState<ViewerMode>('dollhouse');
+  const [timeOfDay, setTimeOfDay] = useState<TimeOfDay>('sunset');
+  const [weather, setWeather] = useState<WeatherMode>('clear');
+  const [flooringFinish, setFlooringFinish] = useState<FlooringFinish>('travertine');
+  const [woodFinish, setWoodFinish] = useState<WoodFinish>('natural-oak');
+  const [activeStopIndex, setActiveStopIndex] = useState(0);
+  const [duplexLevel, setDuplexLevel] = useState<'lower' | 'upper'>('lower');
+  const floorStops = getStopsForFloor(selectedFloor);
+  const [isAutoPlaying, setIsAutoPlaying] = useState(false);
+  const [dossierOpen, setDossierOpen] = useState(false);
+  const [locationOpen, setLocationOpen] = useState(false);
+  const [bookingOpen, setBookingOpen] = useState(false);
+  const [inspectedRender, setInspectedRender] = useState<{
+    src: string;
+    title: string;
+    subtitle?: string;
+  } | null>(null);
+  const [isPointerLocked, setIsPointerLocked] = useState(false);
+  const [customGlbUrl, setCustomGlbUrl] = useState<string | null>(null);
+  const [useCyclesBaked, setUseCyclesBaked] = useState(true);
+  const [fpvTeleportTarget, setFpvTeleportTarget] = useState<{
+    pos: [number, number, number];
+    target: [number, number, number];
+    seq: number;
+  } | null>(null);
+
+  const [cameraState, setCameraState] = useState<{ x: number; z: number; angleDeg: number }>();
+  const lastCamUpdateRef = useRef(0);
+
+  const handleCameraUpdate = useCallback((x: number, z: number, angleDeg: number) => {
+    const now = performance.now();
+    if (now - lastCamUpdateRef.current > 120) {
+      lastCamUpdateRef.current = now;
+      setCameraState({ x, z, angleDeg });
+    }
+  }, []);
+
+  const handleUploadGlb = useCallback((file: File) => {
+    setCustomGlbUrl((prev) => {
+      if (prev) URL.revokeObjectURL(prev);
+      return URL.createObjectURL(file);
+    });
+  }, []);
+
+  const handleClearGlb = useCallback(() => {
+    setCustomGlbUrl((prev) => {
+      if (prev) URL.revokeObjectURL(prev);
+      return null;
+    });
+  }, []);
+
+  const handleEnterResidence = useCallback((floor: ResidenceFloor) => {
+    setSelectedFloor(floor);
+    setIsZooming(true);
+    setTimeout(() => {
+      setStage('viewer');
+      setViewerMode('dollhouse');
+      setActiveStopIndex(0);
+      setIsAutoPlaying(false);
+      setIsZooming(false);
+    }, 1050);
+  }, []);
+
+  const handleOpenGallery = useCallback((category: RenderCategory = 'all') => {
+    setIsAutoPlaying(false);
+    setGalleryCategory(category);
+    setStage('gallery');
+  }, []);
+
+  const handleSelectStop = useCallback((index: number) => {
+    setActiveStopIndex(index);
+    setViewerMode('walkthrough');
+  }, []);
+
+  useEffect(() => {
+    if (!isAutoPlaying || stage !== 'viewer') return;
+
+    if (viewerMode === 'dollhouse') {
+      const startTimer = setTimeout(() => {
+        setViewerMode('walkthrough');
+        setActiveStopIndex(0);
+      }, 900);
+      return () => clearTimeout(startTimer);
+    }
+
+    const interval = setInterval(() => {
+      setActiveStopIndex((prev) => {
+        if (prev >= floorStops.length - 1) {
+          setViewerMode('dollhouse');
+          setIsAutoPlaying(false);
+          return 0;
+        }
+        return prev + 1;
+      });
+    }, 5200);
+
+    return () => clearInterval(interval);
+  }, [isAutoPlaying, stage, viewerMode, floorStops.length]);
+
+  useEffect(() => {
+    if (stage !== 'viewer' || bookingOpen) return;
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (viewerMode === 'fpv') {
+        if (e.key === 'Escape' && !isPointerLocked) {
+          setViewerMode('dollhouse');
+        }
+        return;
+      }
+
+      if (e.key === 'ArrowRight') {
+        setIsAutoPlaying(false);
+        setViewerMode('walkthrough');
+        setActiveStopIndex((prev) => (prev + 1) % floorStops.length);
+      } else if (e.key === 'ArrowLeft') {
+        setIsAutoPlaying(false);
+        setViewerMode('walkthrough');
+        setActiveStopIndex((prev) => (prev - 1 + floorStops.length) % floorStops.length);
+      } else if (e.key === 'Escape') {
+        setIsAutoPlaying(false);
+        if (viewerMode === 'walkthrough') {
+          setViewerMode('dollhouse');
+        } else {
+          setStage('hero');
+        }
+      }
+    };
+
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [stage, viewerMode, bookingOpen, isPointerLocked]);
+
+  return (
+    <main className="w-screen h-screen overflow-hidden relative bg-[#0b0c10]">
+      {stage === 'hero' ? (
+        <HeroSection
+          selectedFloor={selectedFloor}
+          onSelectFloor={setSelectedFloor}
+          onEnterResidence={handleEnterResidence}
+          onOpenGallery={handleOpenGallery}
+          onOpenDossier={() => setDossierOpen(true)}
+          onOpenLocation={() => setLocationOpen(true)}
+          onOpenBooking={() => setBookingOpen(true)}
+          isZooming={isZooming}
+        />
+      ) : stage === 'gallery' ? (
+        <RealRendersShowcase
+          floor={selectedFloor}
+          initialCategory={galleryCategory}
+          onBackToHero={() => setStage('hero')}
+          onSwitchTo3D={(mode) => {
+            setViewerMode(mode);
+            setStage('viewer');
+          }}
+          onOpenBooking={() => setBookingOpen(true)}
+        />
+      ) : (
+        <div className="w-full h-full relative">
+          <ApartmentScene
+            floor={selectedFloor}
+            mode={viewerMode}
+            timeOfDay={timeOfDay}
+            weather={weather}
+            flooringFinish={flooringFinish}
+            woodFinish={woodFinish}
+            activeStopIndex={activeStopIndex}
+            duplexLevel={duplexLevel}
+            onDuplexLevelChange={setDuplexLevel}
+            onSelectStop={handleSelectStop}
+            onCameraUpdate={handleCameraUpdate}
+            onPointerLockChange={setIsPointerLocked}
+            fpvTeleportTarget={fpvTeleportTarget}
+            customGlbUrl={customGlbUrl}
+            useCyclesBaked={useCyclesBaked}
+            onInspectRealRender={(src, title) => setInspectedRender({ src, title })}
+          />
+          <TourHUD
+            floor={selectedFloor}
+            onSelectFloor={(f) => {
+              setSelectedFloor(f);
+              setDuplexLevel('lower');
+              setActiveStopIndex(0);
+            }}
+            mode={viewerMode}
+            onChangeMode={(m) => {
+              setIsAutoPlaying(false);
+              setViewerMode(m);
+            }}
+            timeOfDay={timeOfDay}
+            onChangeTimeOfDay={setTimeOfDay}
+            weather={weather}
+            onChangeWeather={setWeather}
+            flooringFinish={flooringFinish}
+            onChangeFlooringFinish={(f) => {
+              setFlooringFinish(f);
+              setUseCyclesBaked(false);
+            }}
+            woodFinish={woodFinish}
+            onChangeWoodFinish={(w) => {
+              setWoodFinish(w);
+              setUseCyclesBaked(false);
+            }}
+            useCyclesBaked={useCyclesBaked}
+            onToggleCyclesBaked={() => setUseCyclesBaked((v) => !v)}
+            activeStopIndex={activeStopIndex}
+            duplexLevel={duplexLevel}
+            onChangeDuplexLevel={setDuplexLevel}
+            onSelectStop={(idx) => {
+              setIsAutoPlaying(false);
+              handleSelectStop(idx);
+            }}
+            isAutoPlaying={isAutoPlaying}
+            onToggleAutoPlay={() => setIsAutoPlaying((v) => !v)}
+            onBackToHero={() => {
+              setIsAutoPlaying(false);
+              setStage('hero');
+            }}
+            onOpenGallery={() => handleOpenGallery('all')}
+            onOpenBooking={() => setBookingOpen(true)}
+            onInspectRealRender={(src, title, subtitle) =>
+              setInspectedRender({ src, title, subtitle })
+            }
+            cameraState={cameraState}
+            isPointerLocked={isPointerLocked}
+            hasCustomGlb={Boolean(customGlbUrl)}
+            onUploadGlb={handleUploadGlb}
+            onClearGlb={handleClearGlb}
+            onMinimapTeleport={(idx) => {
+              const stop = floorStops[idx];
+              if (!stop) return;
+              setActiveStopIndex(idx);
+              setDuplexLevel(stop.cameraPos[1] > 3.0 ? 'upper' : 'lower');
+              setFpvTeleportTarget({
+                pos: stop.cameraPos,
+                target: stop.cameraTarget,
+                seq: Date.now(),
+              });
+            }}
+          />
+        </div>
+      )}
+
+      <RenderLightbox
+        render={inspectedRender}
+        floor={selectedFloor}
+        onClose={() => setInspectedRender(null)}
+        onOpenBooking={() => setBookingOpen(true)}
+      />
+
+      <LocationMapModal
+        open={locationOpen}
+        onClose={() => setLocationOpen(false)}
+        onOpenBooking={() => setBookingOpen(true)}
+      />
+
+      <ProjectInfoModal
+        open={dossierOpen}
+        onClose={() => setDossierOpen(false)}
+        onOpenBooking={() => setBookingOpen(true)}
+      />
+
+      <BookingModal
+        open={bookingOpen}
+        floor={selectedFloor}
+        onClose={() => setBookingOpen(false)}
+      />
+    </main>
+  );
+}
+
+export default App;

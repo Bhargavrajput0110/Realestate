@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.env
+.env.local
+.DS_Store
+*.log
+optix7cache.db
+blender/*.blend
+blender/*.blend1
+blender/*.glb
