@@ -28,12 +28,12 @@ export const Minimap: React.FC<MinimapProps> = ({
   const camAngle = cameraState ? cameraState.angleDeg : activeStop.mapAngleDeg;
 
   return (
-    <div className="glass-light rounded-2xl p-3 w-[205px] sm:w-[228px] select-none">
-      <div className="flex items-center justify-between mb-1.5 px-0.5">
-        <span className="text-[9px] font-semibold tracking-[0.16em] uppercase text-[#5b5348] truncate max-w-[115px]">
+    <div className="glass-light rounded-2xl p-3 w-[216px] sm:w-[244px] select-none">
+      <div className="flex items-center justify-between gap-2 mb-1.5 px-0.5">
+        <span className="text-[9px] font-semibold tracking-[0.12em] uppercase text-[#5b5348] truncate">
           L{floor.levelLabel} · {floor.isDuplex ? '5BE2HK Duplex' : floor.planType === 'combined' ? 'Combined AB/CD' : '4B2HK Plan'}
         </span>
-        <span className="text-[9px] font-semibold tracking-[0.1em] uppercase text-[#9a7337] shrink-0">
+        <span className="text-[9px] font-semibold tracking-[0.08em] uppercase text-[#9a7337] shrink-0">
           {floor.totalSqft}
         </span>
       </div>
@@ -90,41 +90,41 @@ export const Minimap: React.FC<MinimapProps> = ({
         <line x1="85" y1="30" x2="97" y2="30" stroke="#6c6257" strokeWidth="0.85" />
 
         {/* Brochure Room Labels */}
-        <text x="23.8" y="21" fontSize="3.1" fill="#8b8071" textAnchor="middle">02 FOYER</text>
-        <text x="20.5" y="52" fontSize="3.2" fill="#8b8071" textAnchor="middle">04 PARENT</text>
-        <text x="41.5" y="25" fontSize="3.2" fill="#8b8071" textAnchor="middle">06 KITCHEN</text>
-        <text x="63" y="17" fontSize="3.2" fill="#8b8071" textAnchor="middle">09 GUEST</text>
-        <text x="41" y="52" fontSize="3.3" fill="#8b8071" textAnchor="middle">03 LIVING</text>
-        <text x="60" y="52" fontSize="3.3" fill="#8b8071" textAnchor="middle">05 DINING</text>
-        <text x="88" y="52" fontSize="3.2" fill="#8b8071" textAnchor="middle">10 MASTER</text>
-        <text x="88" y="18" fontSize="3.2" fill="#8b8071" textAnchor="middle">11 KID&apos;S</text>
-        <text x="54" y="75" fontSize="3.3" fill="#7c6e5d" textAnchor="middle" letterSpacing="0.5">
+        <text x="23.8" y="21" fontSize="2.7" fill="#8b8071" textAnchor="middle">02 FOYER</text>
+        <text x="20.5" y="52" fontSize="2.9" fill="#8b8071" textAnchor="middle">04 PARENT</text>
+        <text x="41.5" y="21" fontSize="2.8" fill="#8b8071" textAnchor="middle">06 KITCHEN</text>
+        <text x="63" y="17" fontSize="2.9" fill="#8b8071" textAnchor="middle">09 GUEST</text>
+        <text x="41" y="52" fontSize="3.0" fill="#8b8071" textAnchor="middle">03 LIVING</text>
+        <text x="60" y="52" fontSize="3.0" fill="#8b8071" textAnchor="middle">05 DINING</text>
+        <text x="88" y="52" fontSize="2.9" fill="#8b8071" textAnchor="middle">10 MASTER</text>
+        <text x="88" y="18" fontSize="2.9" fill="#8b8071" textAnchor="middle">11 KID&apos;S</text>
+        <text x="54" y="75" fontSize="2.7" fill="#7c6e5d" textAnchor="middle" letterSpacing="0.3">
           5A BIG BALCONY
         </text>
 
-        {/* Live Camera FOV Cone */}
-        <g transform={`translate(${camSvgX}, ${camSvgY}) rotate(${camAngle})`}>
-          <path d="M 0 0 L 14 -6.5 A 15 15 0 0 1 14 6.5 Z" fill="rgba(198, 152, 82, 0.34)" />
-          <circle r="2.2" fill="#b8843b" stroke="#ffffff" strokeWidth="0.8" />
-        </g>
-
         {/* Clickable Room Pins */}
         {stops.map((stop, idx) => {
-          const isCurrent = idx === activeStopIndex;
+          const isCurrent = !cameraState && idx === activeStopIndex;
           const cy = stop.mapY * 0.82 + 2;
           return (
             <g key={stop.id} className="cursor-pointer" onClick={() => onSelectStop(idx)}>
               <circle
                 cx={stop.mapX}
                 cy={cy}
-                r={isCurrent ? 3.1 : 2.0}
-                fill={isCurrent ? '#1d1a16' : 'rgba(40, 34, 28, 0.35)'}
+                r={isCurrent ? 2.8 : 1.7}
+                fill={isCurrent ? '#1d1a16' : 'rgba(40, 34, 28, 0.28)'}
                 stroke="#ffffff"
-                strokeWidth="0.7"
+                strokeWidth="0.6"
               />
             </g>
           );
         })}
+
+        {/* Live Camera FOV Cone & Player Dot (always rendered on top!) */}
+        <g transform={`translate(${camSvgX}, ${camSvgY}) rotate(${camAngle})`}>
+          <path d="M 0 0 L 14 -6.5 A 15 15 0 0 1 14 6.5 Z" fill="rgba(198, 152, 82, 0.36)" />
+          <circle r="2.4" fill="#b8843b" stroke="#ffffff" strokeWidth="0.85" />
+        </g>
       </svg>
     </div>
   );

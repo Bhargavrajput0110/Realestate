@@ -39,7 +39,7 @@ export function App() {
   } | null>(null);
   const [isPointerLocked, setIsPointerLocked] = useState(false);
   const [customGlbUrl, setCustomGlbUrl] = useState<string | null>(null);
-  const [useCyclesBaked, setUseCyclesBaked] = useState(true);
+  const [useCyclesBaked, setUseCyclesBaked] = useState(false);
   const [fpvTeleportTarget, setFpvTeleportTarget] = useState<{
     pos: [number, number, number];
     target: [number, number, number];

@@ -67,11 +67,15 @@ const WALL_COLLIDERS: [number, number, number, number][] = [
   [0.8, 3.3, -1.1, -0.9],
   [4.7, 4.9, -5.6, -1.0],
   [4.7, 4.9, 1.2, 5.6],
-  [6.7, 6.9, 2.6, 5.6],
+  [6.7, 6.9, 2.0, 5.6],
   [4.8, 6.8, 1.1, 1.3],
   [8.2, 10.8, 0.5, 0.7],
   [8.2, 10.8, -0.7, -0.5],
   [6.7, 6.9, -5.6, -2.4],
+  // Interior furniture colliders (prevents walking through sofa, dining table & kitchen peninsula)
+  [-1.35, -0.25, 2.25, 5.05],
+  [1.25, 3.25, 3.45, 4.65],
+  [-4.75, -3.95, -3.35, -0.25],
 ];
 
 const PLAYER_RADIUS = 0.34;
@@ -829,12 +833,12 @@ function CyclesBakedApartment({
   useEffect(() => {
     const targetEmissive =
       timeOfDay === 'night'
-        ? 0.30
+        ? 0.24
         : timeOfDay === 'morning'
-          ? 0.80
+          ? 0.54
           : timeOfDay === 'noon'
-            ? 0.88
-            : 0.76;
+            ? 0.58
+            : 0.50;
     cloned.traverse((child) => {
       if (
         child.name &&
@@ -844,6 +848,9 @@ function CyclesBakedApartment({
           child.name.includes('Cove_'))
       ) {
         child.visible = isInterior && !isDuplex;
+      }
+      if (child.name && child.name.includes('Chandelier_')) {
+        child.visible = !isDuplex;
       }
       if ((child as THREE.Mesh).isMesh) {
         const mat = (child as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined;
@@ -862,6 +869,7 @@ function CyclesBakedApartment({
 function ApartmentModel({
   floor,
   mode,
+  activeStopIndex,
   timeOfDay,
   weather,
   flooringFinish,
@@ -873,6 +881,7 @@ function ApartmentModel({
 }: {
   floor: ResidenceFloor;
   mode: ViewerMode;
+  activeStopIndex: number;
   timeOfDay: TimeOfDay;
   weather: WeatherMode;
   flooringFinish: FlooringFinish;
@@ -917,8 +926,8 @@ function ApartmentModel({
   const isInvertedSkyGarden = floor.planType === 'inverted-duplex';
   const isRegularDuplex = floor.planType === 'regular-duplex';
   const wallH = isDuplex ? 5.6 : floor.ceilingMeters;
-  // Lower-level walls stop cleanly below the y=3.32m Duplex Upper Mezzanine slab (prevents Z-fighting & floor clipping!)
-  const lowerWallH = isDuplex ? 3.22 : floor.ceilingMeters;
+  // Lower-level walls meet the y=3.32m Duplex Mezzanine soffit cleanly with zero gap & zero Z-fighting
+  const lowerWallH = isDuplex ? 3.28 : floor.ceilingMeters + 0.04;
   // Regular & Inverted Duplexes have the wider 32'-9" double-height balcony (8.8m wide)
   const balconyWidth = isRegularDuplex || isInvertedSkyGarden ? 8.8 : 6.8;
   const balconyCenterX = isRegularDuplex || isInvertedSkyGarden ? 0.2 : 1.0;
@@ -1049,6 +1058,17 @@ function ApartmentModel({
             <GlassCurtainWall start={[4.8, 5.6]} end={[10.8, 5.6]} height={wallH} mullions={3} showGlass={isInterior} />
             <GlassCurtainWall start={[10.8, -5.6]} end={[10.8, 5.6]} height={wallH} mullions={6} showGlass={isInterior} />
           </group>
+          {/* Balcony glass railing + Duplex double-height ceiling slab when Cycles GI is ON */}
+          <mesh position={[balconyCenterX, 0.56, 8.05]}>
+            <boxGeometry args={[balconyWidth, 1.08, 0.03]} />
+            <meshStandardMaterial color="#d9e5ed" transparent opacity={0.24} roughness={0.08} />
+          </mesh>
+          {isInterior && isDuplex && (
+            <mesh position={[0, wallH + 0.04, 0]} receiveShadow>
+              <boxGeometry args={[21.8, 0.12, 11.4]} />
+              <meshStandardMaterial color="#f4f0e8" roughness={0.88} />
+            </mesh>
+          )}
           {/* 5BE2HK + WFH Double-Height Duplex Upper Mezzanine */}
           {isDuplex && (
             <DuplexUpperLevel
@@ -1236,7 +1256,7 @@ function ApartmentModel({
 
             {/* RIGHT WING (10 Master Bed & 11 Kid's Bed: balanced 4.0m × 5.0m suites!) */}
             <ArchWall position={[4.8, lowerWallH / 2, 3.4]} size={[0.18, lowerWallH, 4.4]} travertine textures={textures} photoMaps={photoMaps} />
-            <ArchWall position={[6.8, lowerWallH / 2, 4.1]} size={[0.18, lowerWallH, 3.0]} travertine textures={textures} photoMaps={photoMaps} />
+            <ArchWall position={[6.8, lowerWallH / 2, 3.85]} size={[0.18, lowerWallH, 3.5]} travertine textures={textures} photoMaps={photoMaps} />
             <ArchWall position={[5.8, lowerWallH / 2, 1.2]} size={[2.0, lowerWallH, 0.18]} travertine textures={textures} photoMaps={photoMaps} />
             <ArchWall position={[9.5, lowerWallH / 2, 0.6]} size={[2.6, lowerWallH, 0.18]} textures={textures} photoMaps={photoMaps} />
             <ArchWall position={[9.5, lowerWallH / 2, -0.6]} size={[2.6, lowerWallH, 0.18]} textures={textures} photoMaps={photoMaps} />
@@ -1268,8 +1288,8 @@ function ApartmentModel({
             />
           )}
 
-          {/* Sleek Compact 3D "4K Render" Hotspots in Walkthrough Mode */}
-          {mode === 'walkthrough' && onInspectRealRender && (
+          {/* Sleek Compact 3D "4K Render" Hotspots in Walkthrough Mode (only in Living / Dining / Balcony so they never bleed into Bedrooms!) */}
+          {mode === 'walkthrough' && activeStopIndex <= 2 && onInspectRealRender && (
             <group>
               {[
                 {
@@ -1407,6 +1427,7 @@ export const ApartmentScene: React.FC<ApartmentSceneProps> = React.memo(
             <ApartmentModel
               floor={floor}
               mode={mode}
+              activeStopIndex={activeStopIndex}
               timeOfDay={timeOfDay}
               weather={weather}
               flooringFinish={flooringFinish}

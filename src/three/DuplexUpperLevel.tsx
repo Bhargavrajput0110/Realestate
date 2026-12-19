@@ -25,8 +25,8 @@ export const DuplexUpperLevel: React.FC<DuplexUpperLevelProps> = ({
 
   return (
     <group>
-      {/* ===================== LOWER LEVEL: 03 OFFICE (WFH) (8'-0" × 11'-3") ===================== */}
-      <group position={[-3.35, 0, -0.55]}>
+      {/* ===================== LOWER LEVEL: 03 OFFICE (WFH) (Quiet Study Alcove next to Foyer, clear of Kitchen) ===================== */}
+      <group position={[-6.05, 0, -2.05]}>
         {/* Glass & Bronze Executive WFH Partition Frame */}
         <mesh position={[0, 1.55, 0.92]}>
           <boxGeometry args={[2.55, 3.05, 0.03]} />
@@ -123,6 +123,24 @@ export const DuplexUpperLevel: React.FC<DuplexUpperLevelProps> = ({
           <boxGeometry args={[21.8, 0.16, 6.1]} />
           <meshStandardMaterial color="#efeae1" roughness={0.78} />
         </mesh>
+        {/* Solid Ceiling Slabs over Lower-Level Front Bedroom Wings (Parent's Bed & Master Bed — keeps ONLY Center Salon double-height!) */}
+        {isInterior && (
+          <>
+            <mesh position={[-7.8, -0.04, 3.0]} receiveShadow>
+              <boxGeometry args={[6.1, 0.14, 5.25]} />
+              <meshStandardMaterial color="#f4f0e8" roughness={0.86} />
+            </mesh>
+            <mesh position={[7.8, -0.04, 3.0]} receiveShadow>
+              <boxGeometry args={[6.1, 0.14, 5.25]} />
+              <meshStandardMaterial color="#f4f0e8" roughness={0.86} />
+            </mesh>
+            {/* Upper Mezzanine Roof / Ceiling Slab (y = 3.32 + 2.48 = 5.80m) so looking up never reveals open sky */}
+            <mesh position={[0, 2.50, -2.6]} receiveShadow>
+              <boxGeometry args={[21.8, 0.12, 6.1]} />
+              <meshStandardMaterial color="#f4f0e8" roughness={0.88} />
+            </mesh>
+          </>
+        )}
         {/* Warm Timber Underside Soffit visible from the Double-Height Living/Dining Void (Ellemento-16.jpeg!) */}
         <mesh position={[0, -0.15, -2.6]}>
           <boxGeometry args={[21.6, 0.03, 6.0]} />
