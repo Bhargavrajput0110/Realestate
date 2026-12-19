@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { startTransition, useCallback, useEffect, useRef, useState } from 'react';
 import { getStopsForFloor, RESIDENCE_FLOORS, ResidenceFloor } from './data/residences';
 import { TimeOfDay, WeatherMode } from './data/atmosphere';
 import { FlooringFinish, WoodFinish } from './data/finishesAndUnits';
@@ -89,9 +89,15 @@ export function App() {
     setStage('gallery');
   }, []);
 
+  const handleInspectRealRender = useCallback((src: string, title: string, subtitle?: string) => {
+    setInspectedRender({ src, title, subtitle });
+  }, []);
+
   const handleSelectStop = useCallback((index: number) => {
-    setActiveStopIndex(index);
-    setViewerMode('walkthrough');
+    startTransition(() => {
+      setActiveStopIndex(index);
+      setViewerMode('walkthrough');
+    });
   }, []);
 
   useEffect(() => {
@@ -131,20 +137,26 @@ export function App() {
       }
 
       if (e.key === 'ArrowRight') {
-        setIsAutoPlaying(false);
-        setViewerMode('walkthrough');
-        setActiveStopIndex((prev) => (prev + 1) % floorStops.length);
+        startTransition(() => {
+          setIsAutoPlaying(false);
+          setViewerMode('walkthrough');
+          setActiveStopIndex((prev) => (prev + 1) % floorStops.length);
+        });
       } else if (e.key === 'ArrowLeft') {
-        setIsAutoPlaying(false);
-        setViewerMode('walkthrough');
-        setActiveStopIndex((prev) => (prev - 1 + floorStops.length) % floorStops.length);
+        startTransition(() => {
+          setIsAutoPlaying(false);
+          setViewerMode('walkthrough');
+          setActiveStopIndex((prev) => (prev - 1 + floorStops.length) % floorStops.length);
+        });
       } else if (e.key === 'Escape') {
-        setIsAutoPlaying(false);
-        if (viewerMode === 'walkthrough') {
-          setViewerMode('dollhouse');
-        } else {
-          setStage('hero');
-        }
+        startTransition(() => {
+          setIsAutoPlaying(false);
+          if (viewerMode === 'walkthrough') {
+            setViewerMode('dollhouse');
+          } else {
+            setStage('hero');
+          }
+        });
       }
     };
 
@@ -194,36 +206,44 @@ export function App() {
             fpvTeleportTarget={fpvTeleportTarget}
             customGlbUrl={customGlbUrl}
             useCyclesBaked={useCyclesBaked}
-            onInspectRealRender={(src, title) => setInspectedRender({ src, title })}
+            onInspectRealRender={handleInspectRealRender}
           />
           <TourHUD
             floor={selectedFloor}
             onSelectFloor={(f) => {
-              setSelectedFloor(f);
-              setDuplexLevel('lower');
-              setActiveStopIndex(0);
+              startTransition(() => {
+                setSelectedFloor(f);
+                setDuplexLevel('lower');
+                setActiveStopIndex(0);
+              });
             }}
             mode={viewerMode}
             onChangeMode={(m) => {
-              setIsAutoPlaying(false);
-              setViewerMode(m);
+              startTransition(() => {
+                setIsAutoPlaying(false);
+                setViewerMode(m);
+              });
             }}
             timeOfDay={timeOfDay}
-            onChangeTimeOfDay={setTimeOfDay}
+            onChangeTimeOfDay={(t) => startTransition(() => setTimeOfDay(t))}
             weather={weather}
-            onChangeWeather={setWeather}
+            onChangeWeather={(w) => startTransition(() => setWeather(w))}
             flooringFinish={flooringFinish}
             onChangeFlooringFinish={(f) => {
-              setFlooringFinish(f);
-              setUseCyclesBaked(false);
+              startTransition(() => {
+                setFlooringFinish(f);
+                setUseCyclesBaked(false);
+              });
             }}
             woodFinish={woodFinish}
             onChangeWoodFinish={(w) => {
-              setWoodFinish(w);
-              setUseCyclesBaked(false);
+              startTransition(() => {
+                setWoodFinish(w);
+                setUseCyclesBaked(false);
+              });
             }}
             useCyclesBaked={useCyclesBaked}
-            onToggleCyclesBaked={() => setUseCyclesBaked((v) => !v)}
+            onToggleCyclesBaked={() => startTransition(() => setUseCyclesBaked((v) => !v))}
             activeStopIndex={activeStopIndex}
             duplexLevel={duplexLevel}
             onChangeDuplexLevel={setDuplexLevel}
