@@ -154,12 +154,12 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
 
       {/* ===================== UI OVERLAY ===================== */}
       <div
-        className={`relative z-10 w-full h-full flex flex-col justify-between px-6 sm:px-10 lg:px-14 py-6 sm:py-8 transition-opacity duration-500 ${
-          isZooming ? 'opacity-0 pointer-events-none' : 'opacity-100'
+        className={`relative z-10 w-full h-full flex flex-col justify-between px-6 sm:px-10 lg:px-14 py-6 sm:py-8 pointer-events-none transition-opacity duration-500 ${
+          isZooming ? 'opacity-0' : 'opacity-100'
         }`}
       >
         {/* Top Navigation Bar */}
-        <header className="flex items-center justify-between">
+        <header className="flex items-center justify-between pointer-events-auto">
           <div className="flex items-center gap-3">
             <div className="w-6 h-6 rotate-45 border border-[#e3c07d]/85 flex items-center justify-center">
               <div className="w-2 h-2 bg-[#e3c07d]" />
@@ -213,7 +213,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
         {/* Main Middle Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-12 items-center gap-8 my-auto">
           {/* Left Hero Typography */}
-          <div className="lg:col-span-4 space-y-5 max-w-md">
+          <div className="lg:col-span-4 space-y-5 max-w-md pointer-events-auto">
             <div className="inline-flex items-center gap-2 text-[10px] tracking-[0.26em] uppercase text-[#e6c484]">
               <span className="w-5 h-px bg-[#e6c484]" />
               Sevasi, Vadodara · 20 Storeys High
@@ -252,7 +252,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
 
           {/* Center spacer open for the real ELLEMENTO Tower */}
           <div className="hidden lg:flex lg:col-span-4 justify-center items-end self-end pb-2">
-            <div className="glass-dark rounded-full p-1 inline-flex items-center gap-1">
+            <div className="glass-dark rounded-full p-1 inline-flex items-center gap-1 pointer-events-auto">
               <button
                 onClick={() => setHeroView('elevation')}
                 className={`px-3.5 py-1.5 rounded-full text-[10px] font-semibold tracking-[0.14em] uppercase transition-all cursor-pointer ${
@@ -278,7 +278,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
           </div>
 
           {/* Right Interactive Floor Selector Card */}
-          <div className="lg:col-span-4 flex lg:justify-end">
+          <div className="lg:col-span-4 flex lg:justify-end pointer-events-auto">
             <div className="glass-dark rounded-2xl p-5 sm:p-6 w-full max-w-[330px] text-white shadow-2xl">
               <div className="flex items-start justify-between pb-4 border-b border-white/10">
                 <div>

@@ -92,5 +92,3 @@ export const REAL_MODELS = {
   ceramicVase: '/models/ceramic_vase_01/ceramic_vase_01.gltf',
 } as const;
 
-Object.values(REAL_MODELS).forEach((url) => useGLTF.preload(url));
-

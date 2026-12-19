@@ -7,6 +7,7 @@ import {
   Html,
   OrbitControls,
   useGLTF,
+  useProgress,
   useTexture,
 } from '@react-three/drei';
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
@@ -263,9 +264,9 @@ function CameraRig({
     autoLevelSyncRef.current = duplexLevel;
     if (mode !== 'fpv') return;
     if (duplexLevel === 'upper') {
-      floorHeightRef.current = 3.15;
-      const p = new THREE.Vector3(-1.4, 3.15 + EYE_HEIGHT, -1.35);
-      const t = new THREE.Vector3(1.5, 3.6, 2.8);
+      floorHeightRef.current = 3.32;
+      const p = new THREE.Vector3(-1.4, 3.32 + EYE_HEIGHT, -1.35);
+      const t = new THREE.Vector3(1.5, 3.7, 2.8);
       camera.position.copy(p);
       syncEulerFromLookAt(p, t);
     } else if (camera.position.y > 2.4) {
@@ -277,7 +278,7 @@ function CameraRig({
   // Teleport in FPV when clicking a minimap pin
   useEffect(() => {
     if (mode === 'fpv' && fpvTeleportTarget) {
-      const targetFloor = fpvTeleportTarget.pos[1] > 3.0 ? 3.15 : 0;
+      const targetFloor = fpvTeleportTarget.pos[1] > 3.0 ? 3.32 : 0;
       floorHeightRef.current = targetFloor;
       autoLevelSyncRef.current = targetFloor > 2.0 ? 'upper' : 'lower';
       const p = new THREE.Vector3(fpvTeleportTarget.pos[0], targetFloor + EYE_HEIGHT, fpvTeleportTarget.pos[2]);
@@ -368,9 +369,9 @@ function CameraRig({
       let targetFloorY = floorHeightRef.current;
       if (nowOnStairs) {
         const stairT = THREE.MathUtils.clamp((0.95 - finalZ) / 3.90, 0, 1);
-        targetFloorY = stairT * 3.15;
+        targetFloorY = stairT * 3.32;
       } else if (isDuplex && floorHeightRef.current >= 2.2) {
-        targetFloorY = 3.15;
+        targetFloorY = 3.32;
       } else {
         targetFloorY = 0;
       }
@@ -1329,6 +1330,31 @@ function ApartmentModel({
   );
 }
 
+/** Crisp architectural loading overlay while 3D residence GLB & HDRI download */
+function SceneLoadingOverlay() {
+  const { active, progress } = useProgress();
+  if (!active && progress >= 100) return null;
+  const pct = Math.min(100, Math.max(5, Math.round(progress)));
+  return (
+    <div className="pointer-events-none absolute inset-0 z-30 flex items-center justify-center bg-[#efece6]/88 backdrop-blur-sm transition-opacity">
+      <div className="flex flex-col items-center gap-3 px-6 py-5 rounded-2xl bg-white/85 border border-[#d6c9b4]/60 shadow-xl">
+        <span className="text-[10px] font-semibold tracking-[0.26em] uppercase text-[#a47c3e]">
+          Raamah Ellemento · 3D Residence
+        </span>
+        <div className="w-52 h-1.5 rounded-full bg-[#e3ddd2] overflow-hidden">
+          <div
+            className="h-full bg-[#1d1915] transition-all duration-300"
+            style={{ width: `${pct}%` }}
+          />
+        </div>
+        <span className="text-[11px] font-medium tracking-[0.14em] uppercase text-[#5b5246]">
+          Loading 3D Architecture · {pct}%
+        </span>
+      </div>
+    </div>
+  );
+}
+
 export const ApartmentScene: React.FC<ApartmentSceneProps> = React.memo(
   ({
     floor,
@@ -1400,6 +1426,7 @@ export const ApartmentScene: React.FC<ApartmentSceneProps> = React.memo(
             />
           </React.Suspense>
         </Canvas>
+        <SceneLoadingOverlay />
       </div>
     );
   }
