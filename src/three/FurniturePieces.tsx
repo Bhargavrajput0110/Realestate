@@ -465,7 +465,7 @@ export const ApartmentFurniture: React.FC<FurnitureProps> = ({
 
       {/* ===================== 05. FAMILY SITTING & DINING (x: 0.0..+4.6, z: 0.2..6.4) ===================== */}
       <group>
-        <group position={[isDuplex ? 1.45 : 2.15, 0, 4.1]}>
+        <group position={[2.15, 0, 4.1]}>
           <SoftShadowDecal position={[0, 0, 0]} size={[3.2, 1.9]} opacity={0.32} />
           <RoundedBox args={[2.6, 0.065, 1.08]} radius={0.028} smoothness={3} position={[0, 0.76, 0]} castShadow receiveShadow>
             <meshStandardMaterial map={textures.walnutSmoothAlbedo} roughness={0.34} metalness={0.05} />
@@ -512,7 +512,7 @@ export const ApartmentFurniture: React.FC<FurnitureProps> = ({
         <PleatedCurtain position={[4.05, 0, 5.42]} rotationY={Math.PI / 2} />
 
         <Suspense fallback={null}>
-          <RealModel url={REAL_MODELS.plantTall} position={[isDuplex ? 0.35 : 4.15, 0, isDuplex ? 0.95 : 1.75]} targetHeight={1.6} />
+          <RealModel url={REAL_MODELS.plantTall} position={[4.15, 0, 1.75]} targetHeight={1.6} />
         </Suspense>
       </group>
 

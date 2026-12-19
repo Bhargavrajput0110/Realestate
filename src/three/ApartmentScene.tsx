@@ -74,7 +74,7 @@ const WALL_COLLIDERS: [number, number, number, number][] = [
   [6.7, 6.9, -5.6, -2.4],
   // Interior furniture colliders (tight around sofa, dining table & kitchen peninsula — keeps aisles wide open)
   [-1.15, -0.38, 2.65, 4.85],
-  [0.65, 2.65, 3.55, 4.55],
+  [1.15, 3.15, 3.55, 4.55],
   [-4.75, -4.05, -3.35, -0.35],
 ];
 
@@ -332,8 +332,8 @@ function CameraRig({
       const curX = camera.position.x;
       const curZ = camera.position.z;
 
-      // Floating Walnut Staircase Corridor on Duplex floors:
-      // Hugs solid dining wall (x: 3.52..4.68), rising from bottom z = +4.35 (y = 0) to top arrival z = +0.45 (y = 3.32)
+      // Floating Walnut Staircase Corridor pushed INSIDE rear core per Brochure Page 25:
+      // Lane x: 3.35..4.65, bottom entry at z = -0.65 (y = 0) rising toward rear landing at z = -4.55 (y = 3.32)
       const onUpperDeck = isDuplex && floorHeightRef.current >= 2.85;
       const onMidStairs = isDuplex && floorHeightRef.current > 0.25 && floorHeightRef.current < 2.85;
 
@@ -347,21 +347,26 @@ function CameraRig({
         const nextZ = curZ + stepZ;
 
         if (onMidStairs) {
-          // Safely guided between the dining wall (x=4.68) and glass balustrade (x=3.55)
-          camera.position.x = THREE.MathUtils.clamp(nextX, 3.65, 4.52);
-          camera.position.z = THREE.MathUtils.clamp(nextZ, -0.4, 4.65);
+          // Safely guided inside the rear stairwell shaft (x: 3.50..4.50, z: -5.15..-0.40)
+          camera.position.x = THREE.MathUtils.clamp(nextX, 3.5, 4.5);
+          camera.position.z = THREE.MathUtils.clamp(nextZ, -5.15, -0.4);
         } else if (onUpperDeck) {
-          // Freely walk the entire Upper Mezzanine (Sky Terrace, Entertainment, WFH Study, Upper Master)
-          // Step forward (+z) through the open stair arrival (x: 3.55..4.65) to descend cleanly!
-          if (nextX > -10.2 && nextX < 10.2) camera.position.x = nextX;
-          const enteringStairTop = nextX >= 3.55 && nextX <= 4.65 && nextZ >= 0.0 && nextZ <= 4.55;
-          if ((nextZ > -5.2 && nextZ <= 0.12) || enteringStairTop) {
+          // Walk freely across the entire Upper Mezzanine & continuous front overlook passage (z: -0.55..+0.12).
+          // Guardrail blocks walking into the stair hole from the sides/front; enter stair descent cleanly from rear landing (z <= -4.55)!
+          const hitsStairHole =
+            nextX > 3.22 && nextX < 4.78 && nextZ > -4.52 && nextZ < -0.55;
+          if (!hitsStairHole) {
+            if (nextX > -10.2 && nextX < 10.2) camera.position.x = nextX;
+            if (nextZ > -5.25 && nextZ <= 0.12) camera.position.z = nextZ;
+          } else if (curZ <= -4.45 && nextX >= 3.4 && nextX <= 4.6) {
+            // Intentionally stepping down from the rear top landing into the stair flight
+            camera.position.x = THREE.MathUtils.clamp(nextX, 3.5, 4.5);
             camera.position.z = nextZ;
           }
         } else {
-          // Lower level navigation + open entry onto bottom of staircase (x: 3.55..4.65, z: 4.35..0.45)
+          // Lower level navigation + open entry onto bottom of rear staircase (x: 3.40..4.60, z: -0.55..-4.65)
           const nextInStairs =
-            isDuplex && nextX >= 3.55 && nextX <= 4.65 && nextZ >= 0.35 && nextZ <= 4.55;
+            isDuplex && nextX >= 3.4 && nextX <= 4.6 && nextZ >= -4.65 && nextZ <= -0.55;
           if (nextInStairs || !collidesAt(nextX, curZ)) {
             camera.position.x = nextX;
           }
@@ -372,16 +377,17 @@ function CameraRig({
       }
 
       // Compute exact target floor elevation:
-      // Upper Mezzanine (z <= 0.35) is ALWAYS solidly y = 3.32m; stairs ramp smoothly from z = 4.35 (y = 0) -> z = 0.45 (y = 3.32).
+      // Front overlook passage (z >= -0.55) & all upper rooms stay solidly y = 3.32m.
+      // Rear stairwell shaft (x: 3.35..4.65, z: -0.65 -> -4.55) ramps smoothly 0m -> 3.32m.
       const finalX = camera.position.x;
       const finalZ = camera.position.z;
-      const inStairLane = isDuplex && finalX >= 3.52 && finalX <= 4.68 && finalZ > 0.35 && finalZ <= 4.45;
+      const inStairShaft = isDuplex && finalX >= 3.35 && finalX <= 4.65 && finalZ <= -0.65 && finalZ >= -4.55;
       let targetFloorY = floorHeightRef.current;
 
-      if (inStairLane) {
-        const stairT = THREE.MathUtils.clamp((4.35 - finalZ) / 3.90, 0, 1);
+      if (inStairShaft) {
+        const stairT = THREE.MathUtils.clamp((-0.65 - finalZ) / 3.9, 0, 1);
         targetFloorY = stairT * 3.32;
-      } else if (isDuplex && finalZ <= 0.35 && floorHeightRef.current >= 2.2) {
+      } else if (isDuplex && floorHeightRef.current >= 2.2) {
         targetFloorY = 3.32;
       } else {
         targetFloorY = 0;
