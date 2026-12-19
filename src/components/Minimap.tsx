@@ -90,7 +90,7 @@ export const Minimap: React.FC<MinimapProps> = ({
         <line x1="85" y1="30" x2="97" y2="30" stroke="#6c6257" strokeWidth="0.85" />
 
         {/* Brochure Room Labels */}
-        <text x="23.8" y="21" fontSize="2.7" fill="#8b8071" textAnchor="middle">02 FOYER</text>
+        <text x="24.2" y="21" fontSize="2.35" fill="#8b8071" textAnchor="middle">02 FOYER</text>
         <text x="20.5" y="52" fontSize="2.9" fill="#8b8071" textAnchor="middle">04 PARENT</text>
         <text x="41.5" y="21" fontSize="2.8" fill="#8b8071" textAnchor="middle">06 KITCHEN</text>
         <text x="63" y="17" fontSize="2.9" fill="#8b8071" textAnchor="middle">09 GUEST</text>

@@ -25,19 +25,15 @@ export const DuplexUpperLevel: React.FC<DuplexUpperLevelProps> = ({
 
   return (
     <group>
-      {/* ===================== LOWER LEVEL: 03 OFFICE (WFH) (Quiet Study Alcove next to Foyer, clear of Kitchen) ===================== */}
-      <group position={[-6.05, 0, -2.05]}>
-        {/* Glass & Bronze Executive WFH Partition Frame */}
-        <mesh position={[0, 1.55, 0.92]}>
-          <boxGeometry args={[2.55, 3.05, 0.03]} />
-          <meshStandardMaterial color="#dce6ed" transparent opacity={0.18} roughness={0.08} />
+      {/* ===================== 03. OFFICE (WFH) — Upper-level study alcove against rear wall (x: 1.35..3.75, z: -5.5..-3.85) ===================== */}
+      <group position={[2.55, upperY, -4.7]}>
+        {/* Acoustic glass side partition separating study from Entertainment Room */}
+        <mesh position={[-1.2, 1.2, -0.05]}>
+          <boxGeometry args={[0.03, 2.4, 1.8]} />
+          <meshStandardMaterial color="#dce6ed" transparent opacity={0.2} roughness={0.08} />
         </mesh>
-        <mesh position={[-1.28, 1.55, 0.92]}>
-          <boxGeometry args={[0.05, 3.1, 0.06]} />
-          <meshStandardMaterial color="#2a241f" metalness={0.7} roughness={0.3} />
-        </mesh>
-        <mesh position={[1.28, 1.55, 0.92]}>
-          <boxGeometry args={[0.05, 3.1, 0.06]} />
+        <mesh position={[-1.2, 1.2, 0.85]}>
+          <boxGeometry args={[0.06, 2.44, 0.05]} />
           <meshStandardMaterial color="#2a241f" metalness={0.7} roughness={0.3} />
         </mesh>
 
@@ -82,59 +78,50 @@ export const DuplexUpperLevel: React.FC<DuplexUpperLevelProps> = ({
         </Suspense>
       </group>
 
-      {/* ===================== FLOATING WALNUT & GLASS ARCHITECTURAL STAIRCASE (Lower -> Upper) ===================== */}
-      <group position={[3.95, 0, 0.45]}>
-        {/* Central dark steel spine stringer */}
-        <mesh position={[0, 1.55, -1.6]} rotation={[0.68, 0, 0]} castShadow>
-          <boxGeometry args={[0.16, 0.18, 4.65]} />
+      {/* ===================== FLOATING WALNUT STAIRCASE — hugs solid dining wall (x = 4.8) ===================== */}
+      {/* Lane x: 3.55..4.65. Bottom step at z = 4.35 (y = 0) rising toward the mezzanine edge at z = 0.45 (y = 3.32). */}
+      {/* 14 risers × 237mm, 13 treads × 300mm — a code-compliant residential stair. */}
+      <group position={[4.1, 0, 0]}>
+        <mesh position={[0.32, 1.56, 2.4]} rotation={[0.705, 0, 0]} castShadow>
+          <boxGeometry args={[0.08, 0.22, 5.12]} />
           <meshStandardMaterial color="#232220" metalness={0.72} roughness={0.32} />
         </mesh>
-
-        {/* 14 Floating Solid Walnut Treads rising from y = 0.22 to y = 3.32 */}
-        {Array.from({ length: 14 }).map((_, i) => {
-          const ty = 0.24 + i * 0.222;
-          const tz = 0.35 - i * 0.28;
-          return (
-            <RoundedBox
-              key={i}
-              args={[1.18, 0.065, 0.29]}
-              radius={0.012}
-              smoothness={2}
-              position={[0, ty, tz]}
-              castShadow
-              receiveShadow
-            >
-              <meshStandardMaterial map={textures.walnutSmoothAlbedo} roughness={0.4} />
-            </RoundedBox>
-          );
-        })}
-
-        {/* Frameless Glass Staircase Balustrade */}
-        <mesh position={[-0.6, 2.05, -1.55]} rotation={[0.68, 0, 0]}>
-          <boxGeometry args={[0.025, 0.98, 4.6]} />
+        <mesh position={[-0.32, 1.56, 2.4]} rotation={[0.705, 0, 0]} castShadow>
+          <boxGeometry args={[0.08, 0.22, 5.12]} />
+          <meshStandardMaterial color="#232220" metalness={0.72} roughness={0.32} />
+        </mesh>
+        {Array.from({ length: 13 }).map((_, i) => (
+          <RoundedBox
+            key={i}
+            args={[1.08, 0.06, 0.3]}
+            radius={0.012}
+            smoothness={2}
+            position={[0, (i + 1) * 0.237 - 0.03, 4.35 - (i + 0.5) * 0.3]}
+            castShadow
+            receiveShadow
+          >
+            <meshStandardMaterial map={textures.walnutSmoothAlbedo} roughness={0.4} />
+          </RoundedBox>
+        ))}
+        {/* Glass balustrade on the open (dining) side + walnut handrail */}
+        <mesh position={[-0.55, 2.1, 2.4]} rotation={[0.705, 0, 0]}>
+          <boxGeometry args={[0.025, 0.95, 5.1]} />
           <meshStandardMaterial color="#dce6ed" transparent opacity={0.22} roughness={0.08} />
+        </mesh>
+        <mesh position={[-0.55, 2.6, 2.4]} rotation={[0.705, 0, 0]}>
+          <boxGeometry args={[0.05, 0.05, 5.12]} />
+          <meshStandardMaterial map={textures.walnutSmoothAlbedo} roughness={0.4} />
         </mesh>
       </group>
 
-      {/* ===================== UPPER MEZZANINE LEVEL (y = 3.32m — with real open stairwell cutout x: 3.30..4.60, z: -2.85..+0.45!) ===================== */}
+      {/* ===================== UPPER MEZZANINE LEVEL (floor at y = 3.32m over rear wing z: -5.6..+0.45) ===================== */}
       <group position={[0, upperY, 0]}>
-        {/* 1. Left Mezzanine Floor Slab (Sky Terrace + Entertainment Room: x: -10.8..+3.30, z: -5.6..+0.45) */}
-        <mesh position={[-3.75, -0.06, -2.575]} castShadow receiveShadow>
-          <boxGeometry args={[14.1, 0.16, 6.05]} />
-          <meshStandardMaterial color="#efeae1" roughness={0.78} />
-        </mesh>
-        {/* 2. Right Mezzanine Floor Slab (Upper Master Suite: x: +4.60..+10.8, z: -5.6..+0.45) */}
-        <mesh position={[7.7, -0.06, -2.575]} castShadow receiveShadow>
-          <boxGeometry args={[6.2, 0.16, 6.05]} />
-          <meshStandardMaterial color="#efeae1" roughness={0.78} />
-        </mesh>
-        {/* 3. Rear Top Staircase Landing Bridge (behind open stairwell: x: 3.30..4.60, z: -5.6..-2.85) */}
-        <mesh position={[3.95, -0.06, -4.225]} castShadow receiveShadow>
-          <boxGeometry args={[1.3, 0.16, 2.75]} />
+        <mesh position={[0, -0.06, -2.575]} castShadow receiveShadow>
+          <boxGeometry args={[21.8, 0.16, 6.05]} />
           <meshStandardMaterial color="#efeae1" roughness={0.78} />
         </mesh>
 
-        {/* Solid Ceiling Slabs over Lower-Level Front Bedroom Wings (Parent's Bed & Master Bed — keeps ONLY Center Salon double-height!) */}
+        {/* Ceilings over lower-level bedroom wings (only the central salon is double-height) */}
         {isInterior && (
           <>
             <mesh position={[-7.8, -0.04, 3.0]} receiveShadow>
@@ -145,82 +132,51 @@ export const DuplexUpperLevel: React.FC<DuplexUpperLevelProps> = ({
               <boxGeometry args={[6.1, 0.14, 5.25]} />
               <meshStandardMaterial color="#f4f0e8" roughness={0.86} />
             </mesh>
-            {/* Upper Mezzanine Roof / Ceiling Slab (y = 3.32 + 2.48 = 5.80m) so looking up never reveals open sky */}
-            <mesh position={[0, 2.50, -2.6]} receiveShadow>
+            {/* Upper-level ceiling (y = 5.82m) */}
+            <mesh position={[0, 2.5, -2.6]} receiveShadow>
               <boxGeometry args={[21.8, 0.12, 6.1]} />
               <meshStandardMaterial color="#f4f0e8" roughness={0.88} />
             </mesh>
           </>
         )}
 
-        {/* Warm Timber Underside Soffit (split cleanly around the open stairwell!) */}
-        <mesh position={[-3.75, -0.15, -2.575]}>
-          <boxGeometry args={[14.1, 0.03, 6.0]} />
-          <meshStandardMaterial
-            map={isDarkWalnut ? textures.walnutFlutedAlbedo : textures.ellementoOakPanelAlbedo}
-            roughness={0.5}
-          />
+        {/* Double-height salon side walls continuing above the bedroom ceilings (x = ±4.8, z: 0.45..5.6) */}
+        <mesh position={[-4.8, 1.14, 3.03]} castShadow receiveShadow>
+          <boxGeometry args={[0.18, 2.28, 5.15]} />
+          <meshStandardMaterial color="#efe9df" roughness={0.82} />
         </mesh>
-        <mesh position={[7.7, -0.15, -2.575]}>
-          <boxGeometry args={[6.2, 0.03, 6.0]} />
-          <meshStandardMaterial
-            map={isDarkWalnut ? textures.walnutFlutedAlbedo : textures.ellementoOakPanelAlbedo}
-            roughness={0.5}
-          />
+        <mesh position={[4.8, 1.14, 3.03]} castShadow receiveShadow>
+          <boxGeometry args={[0.18, 2.28, 5.15]} />
+          <meshStandardMaterial color="#efe9df" roughness={0.82} />
         </mesh>
-        <mesh position={[3.95, -0.15, -4.225]}>
-          <boxGeometry args={[1.3, 0.03, 2.75]} />
+        {/* Clerestory glass above the balcony portal (z = 5.6) */}
+        <mesh position={[1.1, 1.14, 5.6]}>
+          <boxGeometry args={[7.4, 2.28, 0.03]} />
+          <meshStandardMaterial color="#dce6ed" transparent opacity={0.16} roughness={0.08} />
+        </mesh>
+        <mesh position={[1.1, 0.0, 5.6]}>
+          <boxGeometry args={[7.4, 0.12, 0.1]} />
+          <meshStandardMaterial color="#2a2927" metalness={0.7} roughness={0.3} />
+        </mesh>
+
+        {/* Warm timber soffit visible from the salon */}
+        <mesh position={[0, -0.15, -2.575]}>
+          <boxGeometry args={[21.6, 0.03, 6.0]} />
           <meshStandardMaterial
             map={isDarkWalnut ? textures.walnutFlutedAlbedo : textures.ellementoOakPanelAlbedo}
             roughness={0.5}
           />
         </mesh>
 
-        {/* Creamy Italian Travertine Floor on Upper Level (split cleanly around the open stairwell!) */}
-        <mesh position={[-1.35, 0.025, -2.575]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
-          <planeGeometry args={[9.3, 5.95]} />
+        {/* Travertine floor (Entertainment + Study + Upper Master, x: -6.0..+10.8) */}
+        <mesh position={[2.4, 0.025, -2.6]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+          <planeGeometry args={[16.8, 5.8]} />
           <meshStandardMaterial
             map={textures.ivoryMarbleAlbedo}
             roughnessMap={textures.ivoryMarbleRoughness}
             roughness={0.42}
             envMapIntensity={1.0}
           />
-        </mesh>
-        <mesh position={[7.7, 0.025, -2.575]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
-          <planeGeometry args={[6.2, 5.95]} />
-          <meshStandardMaterial
-            map={textures.ivoryMarbleAlbedo}
-            roughnessMap={textures.ivoryMarbleRoughness}
-            roughness={0.42}
-            envMapIntensity={1.0}
-          />
-        </mesh>
-        <mesh position={[3.95, 0.025, -4.225]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
-          <planeGeometry args={[1.3, 2.75]} />
-          <meshStandardMaterial
-            map={textures.ivoryMarbleAlbedo}
-            roughnessMap={textures.ivoryMarbleRoughness}
-            roughness={0.42}
-            envMapIntensity={1.0}
-          />
-        </mesh>
-
-        {/* Frameless Glass Safety Balustrades lining BOTH sides of the open stairwell cutout */}
-        <mesh position={[3.30, 0.54, -1.245]}>
-          <boxGeometry args={[0.03, 1.04, 3.21]} />
-          <meshStandardMaterial color="#dce6ed" transparent opacity={0.24} roughness={0.08} />
-        </mesh>
-        <mesh position={[3.30, 1.07, -1.245]}>
-          <boxGeometry args={[0.055, 0.04, 3.24]} />
-          <meshStandardMaterial color="#2a2927" metalness={0.78} roughness={0.26} />
-        </mesh>
-        <mesh position={[4.60, 0.54, -1.245]}>
-          <boxGeometry args={[0.03, 1.04, 3.21]} />
-          <meshStandardMaterial color="#dce6ed" transparent opacity={0.24} roughness={0.08} />
-        </mesh>
-        <mesh position={[4.60, 1.07, -1.245]}>
-          <boxGeometry args={[0.055, 0.04, 3.24]} />
-          <meshStandardMaterial color="#2a2927" metalness={0.78} roughness={0.26} />
         </mesh>
 
         {/* ===================== UPPER MEZZANINE COMPLETE ARCHITECTURAL ENCLOSURE & PARTITIONS ===================== */}
@@ -248,8 +204,8 @@ export const DuplexUpperLevel: React.FC<DuplexUpperLevelProps> = ({
           <boxGeometry args={[0.18, 2.48, 1.5]} />
           <meshStandardMaterial color="#efe9df" roughness={0.82} />
         </mesh>
-        <mesh position={[-6.0, 1.24, -2.2]}>
-          <boxGeometry args={[0.04, 2.42, 2.2]} />
+        <mesh position={[-6.0, 1.24, -2.75]}>
+          <boxGeometry args={[0.04, 2.42, 1.1]} />
           <meshStandardMaterial color="#dce6ed" transparent opacity={0.22} roughness={0.08} />
         </mesh>
         {/* Upper Master Front Partition Wall facing Double-Height Void (z = +0.36, x: +6.1..+10.8) */}
@@ -271,21 +227,21 @@ export const DuplexUpperLevel: React.FC<DuplexUpperLevelProps> = ({
           <meshStandardMaterial color="#dce6ed" transparent opacity={0.2} roughness={0.08} />
         </mesh>
 
-        {/* Frameless Glass Mezzanine Overlook Balustrade along z = 0.36 (leaves open stairwell entry at x: 3.3..4.6!) */}
-        <mesh position={[-1.35, 0.54, 0.36]}>
-          <boxGeometry args={[9.3, 1.04, 0.03]} />
+        {/* Mezzanine overlook balustrade along z = 0.36 (opening x: 3.55..4.65 is the stair arrival) */}
+        <mesh position={[-1.225, 0.54, 0.36]}>
+          <boxGeometry args={[9.55, 1.04, 0.03]} />
           <meshStandardMaterial color="#dce6ed" transparent opacity={0.22} roughness={0.08} />
         </mesh>
-        <mesh position={[-1.35, 1.07, 0.36]}>
-          <boxGeometry args={[9.34, 0.04, 0.055]} />
+        <mesh position={[-1.225, 1.07, 0.36]}>
+          <boxGeometry args={[9.59, 0.04, 0.055]} />
           <meshStandardMaterial color="#2a2927" metalness={0.78} roughness={0.26} />
         </mesh>
-        <mesh position={[5.35, 0.54, 0.36]}>
-          <boxGeometry args={[1.5, 1.04, 0.03]} />
+        <mesh position={[5.375, 0.54, 0.36]}>
+          <boxGeometry args={[1.45, 1.04, 0.03]} />
           <meshStandardMaterial color="#dce6ed" transparent opacity={0.22} roughness={0.08} />
         </mesh>
-        <mesh position={[5.35, 1.07, 0.36]}>
-          <boxGeometry args={[1.54, 0.04, 0.055]} />
+        <mesh position={[5.375, 1.07, 0.36]}>
+          <boxGeometry args={[1.49, 0.04, 0.055]} />
           <meshStandardMaterial color="#2a2927" metalness={0.78} roughness={0.26} />
         </mesh>
 
@@ -350,9 +306,9 @@ export const DuplexUpperLevel: React.FC<DuplexUpperLevelProps> = ({
 
         {/* ===================== 05. UPPER MASTER SUITE (12'-0" × 20'-0") ===================== */}
         <group position={[8.2, 0, -2.6]}>
-          {/* Partition wall separating Upper Master from Entertainment Gallery */}
-          <mesh position={[-2.1, 1.25, 0]} castShadow receiveShadow>
-            <boxGeometry args={[0.16, 2.48, 5.8]} />
+          {/* Partition wall with 1.7m doorway (z: -1.4..+0.3) into Upper Master Suite */}
+          <mesh position={[-2.1, 1.25, -0.85]} castShadow receiveShadow>
+            <boxGeometry args={[0.16, 2.48, 4.1]} />
             <meshStandardMaterial color="#f2ece2" roughness={0.84} />
           </mesh>
           {/* Upper Master King Bed */}
