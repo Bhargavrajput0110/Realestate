@@ -64,7 +64,7 @@ const WALL_COLLIDERS: [number, number, number, number][] = [
   [-4.8, -1.9, -3.9, -3.7],
   [-0.6, 0.8, -3.9, -3.7],
   [0.7, 0.9, -5.6, -1.0],
-  [0.8, 3.3, -1.1, -0.9],
+  [2.1, 3.3, -1.1, -0.9],
   [4.7, 4.9, -5.6, -1.0],
   [4.7, 4.9, 1.2, 5.6],
   [6.7, 6.9, 2.0, 5.6],
@@ -350,11 +350,10 @@ function CameraRig({
           camera.position.x = THREE.MathUtils.clamp(nextX, 3.44, 4.46);
           camera.position.z = THREE.MathUtils.clamp(nextZ, -3.25, 1.15);
         } else if (onUpperDeck) {
-          // Freely walk the Upper Mezzanine (Entertainment Room + Upper Master + Sky Terrace)
-          // and allow walking straight onto the top of the staircase (x: 3.30..4.60) to descend!
+          // Freely walk the entire Upper Mezzanine (Entertainment Room + Upper Master + Sky Terrace)
+          // Only allow stepping onto the staircase from the top landing (z: -3.25..-2.65, x: 3.35..4.55)!
           if (nextX > -10.2 && nextX < 10.2) camera.position.x = nextX;
-          const allowStairDescent = nextX >= 3.28 && nextX <= 4.62 && nextZ <= 1.05;
-          if ((nextZ > -5.2 && nextZ < 0.05) || allowStairDescent) {
+          if (nextZ > -5.2 && nextZ < 0.05) {
             camera.position.z = nextZ;
           }
         } else {
@@ -370,17 +369,25 @@ function CameraRig({
         }
       }
 
-      // Compute exact target floor elevation (smooth ramp climbing up/down all 14 floating treads!)
+      // Compute exact target floor elevation:
+      // - If already on Upper Mezzanine (y >= 2.95), NEVER drop onto the stairs unless stepping forward from the top landing (z <= -2.55)!
+      // - If climbing up from Lower Level or mid-stairs, smoothly follow the 14 treads from z=+0.95 (y=0) -> z=-2.95 (y=3.32).
       const finalX = camera.position.x;
       const finalZ = camera.position.z;
-      const nowOnStairs =
-        isDuplex && finalX >= 3.28 && finalX <= 4.62 && finalZ >= -3.10 && finalZ <= 1.05;
+      const inStairLane = isDuplex && finalX >= 3.35 && finalX <= 4.55 && finalZ >= -3.05 && finalZ <= 1.05;
+      const atTopLanding = isDuplex && finalX >= 3.35 && finalX <= 4.55 && finalZ >= -3.05 && finalZ <= -2.45;
       let targetFloorY = floorHeightRef.current;
-      if (nowOnStairs) {
+
+      if (onUpperDeck) {
+        if (atTopLanding && (keys.current['KeyW'] || keys.current['ArrowUp'] || keys.current['KeyS'] || keys.current['ArrowDown'])) {
+          const stairT = THREE.MathUtils.clamp((0.95 - finalZ) / 3.90, 0, 1);
+          targetFloorY = stairT * 3.32;
+        } else {
+          targetFloorY = 3.32;
+        }
+      } else if (inStairLane) {
         const stairT = THREE.MathUtils.clamp((0.95 - finalZ) / 3.90, 0, 1);
         targetFloorY = stairT * 3.32;
-      } else if (isDuplex && floorHeightRef.current >= 2.2) {
-        targetFloorY = 3.32;
       } else {
         targetFloorY = 0;
       }
@@ -1256,7 +1263,7 @@ function ApartmentModel({
             <ArchWall position={[-3.35, lowerWallH / 2, -3.8]} size={[2.9, lowerWallH, 0.16]} textures={textures} photoMaps={photoMaps} />
             <ArchWall position={[0.1, lowerWallH / 2, -3.8]} size={[1.4, lowerWallH, 0.16]} textures={textures} photoMaps={photoMaps} />
             <ArchWall position={[0.8, lowerWallH / 2, -3.3]} size={[0.18, lowerWallH, 4.6]} textures={textures} photoMaps={photoMaps} />
-            <ArchWall position={[2.05, lowerWallH / 2, -1.0]} size={[2.5, lowerWallH, 0.18]} textures={textures} photoMaps={photoMaps} />
+            <ArchWall position={[2.7, lowerWallH / 2, -1.0]} size={[1.2, lowerWallH, 0.18]} textures={textures} photoMaps={photoMaps} />
             <ArchWall position={[4.8, lowerWallH / 2, -3.3]} size={[0.18, lowerWallH, 4.6]} travertine textures={textures} photoMaps={photoMaps} />
 
             {/* RIGHT WING (10 Master Bed & 11 Kid's Bed: balanced 4.0m × 5.0m suites!) */}
