@@ -116,13 +116,24 @@ export const DuplexUpperLevel: React.FC<DuplexUpperLevelProps> = ({
         </mesh>
       </group>
 
-      {/* ===================== UPPER MEZZANINE LEVEL (y = 3.32m — clears 3.25m lower walls cleanly!) ===================== */}
+      {/* ===================== UPPER MEZZANINE LEVEL (y = 3.32m — with real open stairwell cutout x: 3.30..4.60, z: -2.85..+0.45!) ===================== */}
       <group position={[0, upperY, 0]}>
-        {/* Upper Mezzanine Structural Floor Slab over Rear Wing (z: -5.6..+0.4, x: -10.8..+10.8) */}
-        <mesh position={[0, -0.06, -2.6]} castShadow receiveShadow>
-          <boxGeometry args={[21.8, 0.16, 6.1]} />
+        {/* 1. Left Mezzanine Floor Slab (Sky Terrace + Entertainment Room: x: -10.8..+3.30, z: -5.6..+0.45) */}
+        <mesh position={[-3.75, -0.06, -2.575]} castShadow receiveShadow>
+          <boxGeometry args={[14.1, 0.16, 6.05]} />
           <meshStandardMaterial color="#efeae1" roughness={0.78} />
         </mesh>
+        {/* 2. Right Mezzanine Floor Slab (Upper Master Suite: x: +4.60..+10.8, z: -5.6..+0.45) */}
+        <mesh position={[7.7, -0.06, -2.575]} castShadow receiveShadow>
+          <boxGeometry args={[6.2, 0.16, 6.05]} />
+          <meshStandardMaterial color="#efeae1" roughness={0.78} />
+        </mesh>
+        {/* 3. Rear Top Staircase Landing Bridge (behind open stairwell: x: 3.30..4.60, z: -5.6..-2.85) */}
+        <mesh position={[3.95, -0.06, -4.225]} castShadow receiveShadow>
+          <boxGeometry args={[1.3, 0.16, 2.75]} />
+          <meshStandardMaterial color="#efeae1" roughness={0.78} />
+        </mesh>
+
         {/* Solid Ceiling Slabs over Lower-Level Front Bedroom Wings (Parent's Bed & Master Bed — keeps ONLY Center Salon double-height!) */}
         {isInterior && (
           <>
@@ -141,24 +152,75 @@ export const DuplexUpperLevel: React.FC<DuplexUpperLevelProps> = ({
             </mesh>
           </>
         )}
-        {/* Warm Timber Underside Soffit visible from the Double-Height Living/Dining Void (Ellemento-16.jpeg!) */}
-        <mesh position={[0, -0.15, -2.6]}>
-          <boxGeometry args={[21.6, 0.03, 6.0]} />
+
+        {/* Warm Timber Underside Soffit (split cleanly around the open stairwell!) */}
+        <mesh position={[-3.75, -0.15, -2.575]}>
+          <boxGeometry args={[14.1, 0.03, 6.0]} />
+          <meshStandardMaterial
+            map={isDarkWalnut ? textures.walnutFlutedAlbedo : textures.ellementoOakPanelAlbedo}
+            roughness={0.5}
+          />
+        </mesh>
+        <mesh position={[7.7, -0.15, -2.575]}>
+          <boxGeometry args={[6.2, 0.03, 6.0]} />
+          <meshStandardMaterial
+            map={isDarkWalnut ? textures.walnutFlutedAlbedo : textures.ellementoOakPanelAlbedo}
+            roughness={0.5}
+          />
+        </mesh>
+        <mesh position={[3.95, -0.15, -4.225]}>
+          <boxGeometry args={[1.3, 0.03, 2.75]} />
           <meshStandardMaterial
             map={isDarkWalnut ? textures.walnutFlutedAlbedo : textures.ellementoOakPanelAlbedo}
             roughness={0.5}
           />
         </mesh>
 
-        {/* Creamy Italian Travertine Floor on Upper Level (Entertainment + Upper Master, x: -6.0..+10.8) */}
-        <mesh position={[2.4, 0.025, -2.6]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
-          <planeGeometry args={[16.8, 5.8]} />
+        {/* Creamy Italian Travertine Floor on Upper Level (split cleanly around the open stairwell!) */}
+        <mesh position={[-1.35, 0.025, -2.575]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+          <planeGeometry args={[9.3, 5.95]} />
           <meshStandardMaterial
             map={textures.ivoryMarbleAlbedo}
             roughnessMap={textures.ivoryMarbleRoughness}
             roughness={0.42}
             envMapIntensity={1.0}
           />
+        </mesh>
+        <mesh position={[7.7, 0.025, -2.575]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+          <planeGeometry args={[6.2, 5.95]} />
+          <meshStandardMaterial
+            map={textures.ivoryMarbleAlbedo}
+            roughnessMap={textures.ivoryMarbleRoughness}
+            roughness={0.42}
+            envMapIntensity={1.0}
+          />
+        </mesh>
+        <mesh position={[3.95, 0.025, -4.225]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+          <planeGeometry args={[1.3, 2.75]} />
+          <meshStandardMaterial
+            map={textures.ivoryMarbleAlbedo}
+            roughnessMap={textures.ivoryMarbleRoughness}
+            roughness={0.42}
+            envMapIntensity={1.0}
+          />
+        </mesh>
+
+        {/* Frameless Glass Safety Balustrades lining BOTH sides of the open stairwell cutout */}
+        <mesh position={[3.30, 0.54, -1.245]}>
+          <boxGeometry args={[0.03, 1.04, 3.21]} />
+          <meshStandardMaterial color="#dce6ed" transparent opacity={0.24} roughness={0.08} />
+        </mesh>
+        <mesh position={[3.30, 1.07, -1.245]}>
+          <boxGeometry args={[0.055, 0.04, 3.24]} />
+          <meshStandardMaterial color="#2a2927" metalness={0.78} roughness={0.26} />
+        </mesh>
+        <mesh position={[4.60, 0.54, -1.245]}>
+          <boxGeometry args={[0.03, 1.04, 3.21]} />
+          <meshStandardMaterial color="#dce6ed" transparent opacity={0.24} roughness={0.08} />
+        </mesh>
+        <mesh position={[4.60, 1.07, -1.245]}>
+          <boxGeometry args={[0.055, 0.04, 3.24]} />
+          <meshStandardMaterial color="#2a2927" metalness={0.78} roughness={0.26} />
         </mesh>
 
         {/* ===================== UPPER MEZZANINE COMPLETE ARCHITECTURAL ENCLOSURE & PARTITIONS ===================== */}
