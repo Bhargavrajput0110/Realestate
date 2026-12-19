@@ -72,10 +72,10 @@ const WALL_COLLIDERS: [number, number, number, number][] = [
   [8.2, 10.8, 0.5, 0.7],
   [8.2, 10.8, -0.7, -0.5],
   [6.7, 6.9, -5.6, -2.4],
-  // Interior furniture colliders (prevents walking through sofa, dining table & kitchen peninsula)
-  [-1.35, -0.25, 2.25, 5.05],
-  [1.25, 3.25, 3.45, 4.65],
-  [-4.75, -3.95, -3.35, -0.25],
+  // Interior furniture colliders (tight around sofa, dining table & kitchen peninsula — keeps aisles wide open)
+  [-1.15, -0.38, 2.65, 4.85],
+  [1.45, 3.05, 3.55, 4.55],
+  [-4.75, -4.05, -3.35, -0.35],
 ];
 
 const PLAYER_RADIUS = 0.34;
@@ -242,15 +242,20 @@ function CameraRig({
       desiredTarget.current.set(...activeStop.cameraTarget);
       isTransitioning.current = true;
     } else if (mode === 'fpv') {
-      // Spawn cleanly inside Formal Living if entering FPV from Dollhouse
+      // Spawn cleanly in the open central Salon aisle (100% clear of sofa, dining table & walls)
       if (prevModeRef.current === 'dollhouse') {
-        const spawn = new THREE.Vector3(-1.2, EYE_HEIGHT, 3.2);
-        const look = new THREE.Vector3(1.8, 1.4, 4.2);
+        const spawn = new THREE.Vector3(0.45, EYE_HEIGHT, 2.05);
+        const look = new THREE.Vector3(-1.5, 1.35, 3.8);
         camera.position.copy(spawn);
         syncEulerFromLookAt(spawn, look);
       } else {
-        const x = THREE.MathUtils.clamp(camera.position.x, -8.2, 8.2);
-        const z = THREE.MathUtils.clamp(camera.position.z, -5.2, 7.6);
+        let x = THREE.MathUtils.clamp(camera.position.x, -8.2, 8.2);
+        let z = THREE.MathUtils.clamp(camera.position.z, -5.2, 7.6);
+        // Never trap player inside a furniture/wall collider when switching from Walkthrough -> Free Walk
+        if (collidesAt(x, z)) {
+          x = 0.45;
+          z = 2.05;
+        }
         camera.position.set(x, EYE_HEIGHT, z);
         const dir = new THREE.Vector3();
         camera.getWorldDirection(dir);
@@ -275,7 +280,7 @@ function CameraRig({
       syncEulerFromLookAt(p, t);
     } else if (camera.position.y > 2.4) {
       floorHeightRef.current = 0;
-      camera.position.set(-1.2, EYE_HEIGHT, 3.2);
+      camera.position.set(0.45, EYE_HEIGHT, 2.05);
     }
   }, [duplexLevel, mode, camera]);
 
@@ -849,8 +854,8 @@ function CyclesBakedApartment({
       ) {
         child.visible = isInterior && !isDuplex;
       }
-      if (child.name && child.name.includes('Chandelier_')) {
-        child.visible = !isDuplex;
+      if (child.name && (child.name.includes('Chandelier_') || child.name.includes('DiningTable') || child.name.includes('table1'))) {
+        child.visible = false;
       }
       if ((child as THREE.Mesh).isMesh) {
         const mat = (child as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined;
