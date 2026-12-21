@@ -8,6 +8,7 @@ import {
   Building2,
   Compass,
   Eye,
+  Film,
   Footprints,
   Images,
   Sparkles,
@@ -305,6 +306,7 @@ interface Panorama360ViewerProps {
   floor: ResidenceFloor;
   onBackToHero: () => void;
   onSwitchTo3D: (mode: ViewerMode) => void;
+  onOpenCinema?: () => void;
   onOpenGallery: () => void;
   onOpenBooking: () => void;
 }
@@ -313,6 +315,7 @@ export const Panorama360Viewer: React.FC<Panorama360ViewerProps> = ({
   floor,
   onBackToHero,
   onSwitchTo3D,
+  onOpenCinema,
   onOpenGallery,
   onOpenBooking,
 }) => {
@@ -372,6 +375,15 @@ export const Panorama360Viewer: React.FC<Panorama360ViewerProps> = ({
 
           {/* Mode Switcher */}
           <div className="pointer-events-auto hidden md:flex items-center glass-pill-light p-1 rounded-full">
+            {onOpenCinema && (
+              <button
+                onClick={onOpenCinema}
+                className="px-3 py-1.5 rounded-full text-[11px] font-bold tracking-[0.11em] uppercase inline-flex items-center gap-1.5 bg-[#e3c07d]/30 text-[#5e4110] hover:bg-[#1d1915] hover:text-[#ebd09c] cursor-pointer"
+              >
+                <Film className="w-3.5 h-3.5" />
+                AI Cinema
+              </button>
+            )}
             <button
               onClick={() => onSwitchTo3D('tower')}
               className="px-3 py-1.5 rounded-full text-[11px] font-medium tracking-[0.11em] uppercase inline-flex items-center gap-1.5 text-[#5b5246] hover:text-[#1d1915] cursor-pointer"

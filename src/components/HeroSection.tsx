@@ -5,6 +5,7 @@ import {
   ChevronUp,
   Compass,
   FileText,
+  Film,
   Images,
   Layers,
   MapPin,
@@ -21,6 +22,7 @@ interface HeroSectionProps {
   onEnterResidence: (floor: ResidenceFloor) => void;
   onOpen3DTower: () => void;
   onOpen360: () => void;
+  onOpenCinema: () => void;
   onOpenGallery: (category?: RenderCategory) => void;
   onOpenDossier: () => void;
   onOpenLocation: () => void;
@@ -34,6 +36,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
   onEnterResidence,
   onOpen3DTower,
   onOpen360,
+  onOpenCinema,
   onOpenGallery,
   onOpenDossier,
   onOpenLocation,
@@ -236,34 +239,34 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
               palatial combined residences overlooking serene lake waters in Sevasi.
             </p>
 
-            <div className="flex flex-wrap items-center gap-2.5 pt-2">
+            <div className="flex flex-wrap items-center gap-2 pt-2">
+              <button
+                onClick={onOpenCinema}
+                className="group inline-flex items-center gap-2 bg-[#e3c07d] text-[#141210] hover:bg-white px-5 py-3 rounded-full text-[11px] font-bold tracking-[0.14em] uppercase transition-all duration-300 shadow-xl cursor-pointer"
+              >
+                <Film className="w-3.5 h-3.5" />
+                AI Cinema Tour
+              </button>
               <button
                 onClick={onOpen360}
-                className="group inline-flex items-center gap-2 bg-[#e3c07d] text-[#141210] hover:bg-white px-5 py-3 rounded-full text-[11px] font-bold tracking-[0.15em] uppercase transition-all duration-300 shadow-xl cursor-pointer"
+                className="inline-flex items-center gap-2 bg-white text-[#101116] hover:bg-[#ebd09c] px-4 py-3 rounded-full text-[11px] font-semibold tracking-[0.14em] uppercase transition-all duration-300 shadow-xl cursor-pointer"
               >
                 <Sparkles className="w-3.5 h-3.5" />
                 360° Ray-Traced
               </button>
               <button
                 onClick={() => onEnterResidence(selectedFloor)}
-                className="group inline-flex items-center gap-2 bg-white text-[#101116] hover:bg-[#ebd09c] px-5 py-3 rounded-full text-[11px] font-semibold tracking-[0.15em] uppercase transition-all duration-300 shadow-xl cursor-pointer"
+                className="group inline-flex items-center gap-2 px-4 py-3 rounded-full text-[11px] font-semibold tracking-[0.14em] uppercase bg-white/12 text-white border border-white/30 hover:border-[#e3c07d] hover:text-[#f0d9ad] transition-all cursor-pointer"
               >
                 3D Plan · L{selectedFloor.levelLabel}
                 <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
               </button>
               <button
                 onClick={onOpen3DTower}
-                className="inline-flex items-center gap-2 px-4 py-3 rounded-full text-[11px] font-semibold tracking-[0.15em] uppercase bg-white/10 text-white border border-white/30 hover:border-[#e3c07d] hover:text-[#f0d9ad] transition-all cursor-pointer"
+                className="inline-flex items-center gap-2 px-4 py-3 rounded-full text-[11px] font-medium tracking-[0.14em] uppercase text-white border border-white/25 hover:border-[#e3c07d] hover:text-[#f0d9ad] hover:bg-black/25 transition-all cursor-pointer"
               >
                 <Layers className="w-3.5 h-3.5" />
                 3D Building
-              </button>
-              <button
-                onClick={() => onOpenGallery('all')}
-                className="inline-flex items-center gap-2 px-4 py-3 rounded-full text-[11px] font-medium tracking-[0.15em] uppercase text-white border border-white/25 hover:border-[#e3c07d] hover:text-[#f0d9ad] hover:bg-black/25 transition-all cursor-pointer"
-              >
-                <Images className="w-3.5 h-3.5" />
-                4K Renders
               </button>
             </div>
           </div>

@@ -10,6 +10,7 @@ import {
   Cloud,
   CloudRain,
   Eye,
+  Film,
   Footprints,
   Images,
   Moon,
@@ -54,6 +55,7 @@ interface TourHUDProps {
   onToggleAutoPlay: () => void;
   onBackToHero: () => void;
   onOpen360?: () => void;
+  onOpenCinema?: () => void;
   onOpenGallery: () => void;
   onOpenBooking: () => void;
   onInspectRealRender?: (src: string, title: string, subtitle?: string) => void;
@@ -121,6 +123,7 @@ export const TourHUD: React.FC<TourHUDProps> = ({
   onToggleAutoPlay,
   onBackToHero,
   onOpen360,
+  onOpenCinema,
   onOpenGallery,
   onOpenBooking,
   onInspectRealRender,
@@ -260,6 +263,15 @@ export const TourHUD: React.FC<TourHUDProps> = ({
               <Footprints className="w-3.5 h-3.5" />
               Free Walk
             </button>
+            {onOpenCinema && (
+              <button
+                onClick={onOpenCinema}
+                className="px-3 py-1.5 rounded-full text-[11px] font-bold tracking-[0.11em] uppercase inline-flex items-center gap-1.5 bg-[#1d1915] text-[#ebd09c] hover:bg-[#b58a48] hover:text-[#141210] transition-all cursor-pointer"
+              >
+                <Film className="w-3.5 h-3.5" />
+                AI Cinema
+              </button>
+            )}
             {onOpen360 && (
               <button
                 onClick={onOpen360}

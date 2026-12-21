@@ -12,8 +12,9 @@ import { LocationMapModal } from './components/LocationMapModal';
 import { RenderLightbox } from './components/RenderLightbox';
 import { BookingModal } from './components/BookingModal';
 import { Panorama360Viewer } from './three/Panorama360Viewer';
+import { CinematicWalkthrough } from './components/CinematicWalkthrough';
 
-type AppStage = 'hero' | 'viewer' | 'gallery' | 'pano360';
+type AppStage = 'hero' | 'viewer' | 'gallery' | 'pano360' | 'cinema';
 
 export function App() {
   // Default to Level 14 ("Horizon Residence") or Sky Duplex on ELLEMENTO
@@ -83,6 +84,11 @@ export function App() {
   const handleOpen360 = useCallback(() => {
     setIsAutoPlaying(false);
     setStage('pano360');
+  }, []);
+
+  const handleOpenCinema = useCallback(() => {
+    setIsAutoPlaying(false);
+    setStage('cinema');
   }, []);
 
   const handleInspectRealRender = useCallback((src: string, title: string, subtitle?: string) => {
@@ -169,11 +175,24 @@ export function App() {
           onEnterResidence={handleEnterResidence}
           onOpen3DTower={handleOpen3DTower}
           onOpen360={handleOpen360}
+          onOpenCinema={handleOpenCinema}
           onOpenGallery={handleOpenGallery}
           onOpenDossier={() => setDossierOpen(true)}
           onOpenLocation={() => setLocationOpen(true)}
           onOpenBooking={() => setBookingOpen(true)}
           isZooming={isZooming}
+        />
+      ) : stage === 'cinema' ? (
+        <CinematicWalkthrough
+          floor={selectedFloor}
+          onBackToHero={() => setStage('hero')}
+          onSwitchTo3D={(mode) => {
+            setViewerMode(mode);
+            setStage('viewer');
+          }}
+          onOpen360={handleOpen360}
+          onOpenGallery={() => handleOpenGallery('all')}
+          onOpenBooking={() => setBookingOpen(true)}
         />
       ) : stage === 'pano360' ? (
         <Panorama360Viewer
@@ -183,6 +202,7 @@ export function App() {
             setViewerMode(mode);
             setStage('viewer');
           }}
+          onOpenCinema={handleOpenCinema}
           onOpenGallery={() => handleOpenGallery('all')}
           onOpenBooking={() => setBookingOpen(true)}
         />
@@ -262,6 +282,7 @@ export function App() {
               setStage('hero');
             }}
             onOpen360={handleOpen360}
+            onOpenCinema={handleOpenCinema}
             onOpenGallery={() => handleOpenGallery('all')}
             onOpenBooking={() => setBookingOpen(true)}
             onInspectRealRender={(src, title, subtitle) =>
