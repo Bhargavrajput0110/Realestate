@@ -1,12 +1,12 @@
 import React, { useEffect, useState } from 'react';
 import {
   ArrowRight,
+  Building2,
   ChevronDown,
   ChevronUp,
   Compass,
   FileText,
-  Film,
-  Images,
+  Footprints,
   Layers,
   MapPin,
   Sparkles,
@@ -20,9 +20,8 @@ interface HeroSectionProps {
   selectedFloor: ResidenceFloor;
   onSelectFloor: (floor: ResidenceFloor) => void;
   onEnterResidence: (floor: ResidenceFloor) => void;
+  onEnterFreeWalk: (floor: ResidenceFloor) => void;
   onOpen3DTower: () => void;
-  onOpen360: () => void;
-  onOpenCinema: () => void;
   onOpenGallery: (category?: RenderCategory) => void;
   onOpenDossier: () => void;
   onOpenLocation: () => void;
@@ -34,9 +33,8 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
   selectedFloor,
   onSelectFloor,
   onEnterResidence,
+  onEnterFreeWalk,
   onOpen3DTower,
-  onOpen360,
-  onOpenCinema,
   onOpenGallery,
   onOpenDossier,
   onOpenLocation,
@@ -122,13 +120,12 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                         left: '34.4%',
                         width: '31.2%',
                       }}
-                      className={`absolute pointer-events-auto cursor-pointer transition-all duration-300 rounded-[2px] ${
-                        isSelected
+                      className={`absolute pointer-events-auto cursor-pointer transition-all duration-300 rounded-[2px] ${isSelected
                           ? 'floor-band-active bg-[#e5bd73]/28 border border-[#f5d594]/95'
                           : isHovered
-                          ? 'bg-[#e5bd73]/16 border border-[#f5d594]/55'
-                          : 'bg-transparent border border-transparent hover:border-[#f5d594]/40'
-                      }`}
+                            ? 'bg-[#e5bd73]/16 border border-[#f5d594]/55'
+                            : 'bg-transparent border border-transparent hover:border-[#f5d594]/40'
+                        }`}
                     >
                       {isSelected && !isZooming && (
                         <div className="hidden lg:flex items-center absolute left-full top-1/2 -translate-y-1/2 pl-2 pointer-events-none">
@@ -149,9 +146,8 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
 
       {/* Warm golden architectural flash during zoom transition */}
       <div
-        className={`absolute inset-0 pointer-events-none transition-opacity duration-700 ${
-          isZooming ? 'opacity-100' : 'opacity-0'
-        }`}
+        className={`absolute inset-0 pointer-events-none transition-opacity duration-700 ${isZooming ? 'opacity-100' : 'opacity-0'
+          }`}
         style={{
           background:
             'radial-gradient(circle at 50% 50%, rgba(248, 236, 214, 0.96) 0%, rgba(239, 236, 230, 1) 70%)',
@@ -161,9 +157,8 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
 
       {/* ===================== UI OVERLAY ===================== */}
       <div
-        className={`relative z-10 w-full h-full flex flex-col justify-between px-6 sm:px-10 lg:px-14 py-6 sm:py-8 pointer-events-none transition-opacity duration-500 ${
-          isZooming ? 'opacity-0' : 'opacity-100'
-        }`}
+        className={`relative z-10 w-full h-full flex flex-col justify-between px-6 sm:px-10 lg:px-14 py-6 sm:py-8 pointer-events-none transition-opacity duration-500 ${isZooming ? 'opacity-0' : 'opacity-100'
+          }`}
       >
         {/* Top Navigation Bar */}
         <header className="flex items-center justify-between pointer-events-auto">
@@ -239,34 +234,28 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
               palatial combined residences overlooking serene lake waters in Sevasi.
             </p>
 
-            <div className="flex flex-wrap items-center gap-2 pt-2">
+            <div className="flex flex-wrap items-center gap-2.5 pt-2">
               <button
-                onClick={onOpenCinema}
+                onClick={() => onEnterFreeWalk(selectedFloor)}
                 className="group inline-flex items-center gap-2 bg-[#e3c07d] text-[#141210] hover:bg-white px-5 py-3 rounded-full text-[11px] font-bold tracking-[0.14em] uppercase transition-all duration-300 shadow-xl cursor-pointer"
               >
-                <Film className="w-3.5 h-3.5" />
-                AI Cinema Tour
-              </button>
-              <button
-                onClick={onOpen360}
-                className="inline-flex items-center gap-2 bg-white text-[#101116] hover:bg-[#ebd09c] px-4 py-3 rounded-full text-[11px] font-semibold tracking-[0.14em] uppercase transition-all duration-300 shadow-xl cursor-pointer"
-              >
-                <Sparkles className="w-3.5 h-3.5" />
-                360° Ray-Traced
+                <Footprints className="w-3.5 h-3.5" />
+                Free Walk · L{selectedFloor.levelLabel}
               </button>
               <button
                 onClick={() => onEnterResidence(selectedFloor)}
-                className="group inline-flex items-center gap-2 px-4 py-3 rounded-full text-[11px] font-semibold tracking-[0.14em] uppercase bg-white/12 text-white border border-white/30 hover:border-[#e3c07d] hover:text-[#f0d9ad] transition-all cursor-pointer"
+                className="group inline-flex items-center gap-2 bg-white text-[#101116] hover:bg-[#ebd09c] px-5 py-3 rounded-full text-[11px] font-semibold tracking-[0.14em] uppercase transition-all duration-300 shadow-xl cursor-pointer"
               >
-                3D Plan · L{selectedFloor.levelLabel}
+                <Layers className="w-3.5 h-3.5" />
+                3D Floorplan
                 <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
               </button>
               <button
                 onClick={onOpen3DTower}
-                className="inline-flex items-center gap-2 px-4 py-3 rounded-full text-[11px] font-medium tracking-[0.14em] uppercase text-white border border-white/25 hover:border-[#e3c07d] hover:text-[#f0d9ad] hover:bg-black/25 transition-all cursor-pointer"
+                className="inline-flex items-center gap-2 px-4 py-3 rounded-full text-[11px] font-medium tracking-[0.14em] uppercase text-white border border-white/30 hover:border-[#e3c07d] hover:text-[#f0d9ad] hover:bg-black/30 transition-all cursor-pointer"
               >
-                <Layers className="w-3.5 h-3.5" />
-                3D Building
+                <Building2 className="w-3.5 h-3.5" />
+                3D Tower
               </button>
             </div>
           </div>
@@ -276,21 +265,19 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             <div className="glass-dark rounded-full p-1 inline-flex items-center gap-1 pointer-events-auto">
               <button
                 onClick={() => setHeroView('elevation')}
-                className={`px-3.5 py-1.5 rounded-full text-[10px] font-semibold tracking-[0.14em] uppercase transition-all cursor-pointer ${
-                  heroView === 'elevation'
+                className={`px-3.5 py-1.5 rounded-full text-[10px] font-semibold tracking-[0.14em] uppercase transition-all cursor-pointer ${heroView === 'elevation'
                     ? 'bg-[#e3c07d] text-[#141210]'
                     : 'text-white/75 hover:text-white'
-                }`}
+                  }`}
               >
                 Tower Elevation
               </button>
               <button
                 onClick={() => setHeroView('lakefront')}
-                className={`px-3.5 py-1.5 rounded-full text-[10px] font-semibold tracking-[0.14em] uppercase inline-flex items-center gap-1.5 transition-all cursor-pointer ${
-                  heroView === 'lakefront'
+                className={`px-3.5 py-1.5 rounded-full text-[10px] font-semibold tracking-[0.14em] uppercase inline-flex items-center gap-1.5 transition-all cursor-pointer ${heroView === 'lakefront'
                     ? 'bg-[#e3c07d] text-[#141210]'
                     : 'text-white/75 hover:text-white'
-                }`}
+                  }`}
               >
                 <Waves className="w-3 h-3" />
                 Lakefront View
@@ -349,11 +336,10 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                         setHeroView('elevation');
                         onSelectFloor(f);
                       }}
-                      className={`flex-1 py-1.5 rounded-lg text-[11px] font-medium transition-all cursor-pointer ${
-                        active
+                      className={`flex-1 py-1.5 rounded-lg text-[11px] font-medium transition-all cursor-pointer ${active
                           ? 'bg-[#e3c07d] text-[#12110f] shadow-md'
                           : 'text-white/65 hover:text-white hover:bg-white/10'
-                      }`}
+                        }`}
                     >
                       {f.levelLabel}
                     </button>
@@ -370,8 +356,8 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                       activeUnit.status === 'Available'
                         ? 'text-emerald-400 font-semibold'
                         : activeUnit.status === 'Reserved'
-                        ? 'text-amber-300 font-semibold'
-                        : 'text-rose-400 font-semibold'
+                          ? 'text-amber-300 font-semibold'
+                          : 'text-rose-400 font-semibold'
                     }
                   >
                     ● {activeUnit.status}
@@ -384,17 +370,16 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                       u.status === 'Available'
                         ? 'bg-emerald-400'
                         : u.status === 'Reserved'
-                        ? 'bg-amber-300'
-                        : 'bg-rose-400';
+                          ? 'bg-amber-300'
+                          : 'bg-rose-400';
                     return (
                       <button
                         key={u.code}
                         onClick={() => setSelectedUnitCode(u.code)}
-                        className={`py-1.5 px-2 rounded-lg text-[11px] font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer border ${
-                          isCurrent
+                        className={`py-1.5 px-2 rounded-lg text-[11px] font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer border ${isCurrent
                             ? 'bg-white text-[#141210] border-white'
                             : 'bg-white/5 text-white/80 border-white/10 hover:bg-white/12'
-                        }`}
+                          }`}
                       >
                         <span className={`w-1.5 h-1.5 rounded-full ${dotColor}`} />
                         {u.code}

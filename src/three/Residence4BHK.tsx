@@ -14,6 +14,15 @@ export interface ResidencePhotoMaps {
   plasterDiff: THREE.Texture;
   plasterNor: THREE.Texture;
   plasterRough: THREE.Texture;
+  marbleDiff: THREE.Texture;
+  marbleNor: THREE.Texture;
+  marbleRough: THREE.Texture;
+  walnutDiff: THREE.Texture;
+  walnutNor: THREE.Texture;
+  walnutRough: THREE.Texture;
+  concreteDiff: THREE.Texture;
+  concreteNor: THREE.Texture;
+  concreteRough: THREE.Texture;
 }
 
 interface Residence4BHKProps {
@@ -114,38 +123,6 @@ function GlassFacade({
           <meshStandardMaterial color="#d8e7f0" transparent opacity={0.14} roughness={0.08} metalness={0.18} />
         </mesh>
       )}
-    </group>
-  );
-}
-
-/** Terracotta / Burnt-Peach Curved Velvet Dining Chair (Video 1:37–1:47 & living-dining.jpg) */
-function TerracottaDiningChair({
-  position,
-  rotation,
-}: {
-  position: [number, number, number];
-  rotation?: [number, number, number];
-}) {
-  return (
-    <group position={position} rotation={rotation}>
-      {[
-        [-0.19, 0.22, -0.18],
-        [0.19, 0.22, -0.18],
-        [-0.19, 0.22, 0.18],
-        [0.19, 0.22, 0.18],
-      ].map(([x, y, z], i) => (
-        <mesh key={i} position={[x, y, z]} castShadow>
-          <cylinderGeometry args={[0.016, 0.011, 0.44, 8]} />
-          <meshStandardMaterial color="#3b2619" roughness={0.44} />
-        </mesh>
-      ))}
-      <RoundedBox args={[0.48, 0.08, 0.46]} radius={0.036} smoothness={3} position={[0, 0.46, 0]} castShadow>
-        <meshStandardMaterial color="#c07046" roughness={0.82} />
-      </RoundedBox>
-      <mesh position={[0, 0.68, -0.04]} castShadow>
-        <cylinderGeometry args={[0.25, 0.24, 0.36, 18, 1, true, Math.PI * 0.68, Math.PI * 0.64]} />
-        <meshStandardMaterial color="#c07046" roughness={0.82} side={THREE.DoubleSide} />
-      </mesh>
     </group>
   );
 }
@@ -288,43 +265,60 @@ export const Residence4BHK: React.FC<Residence4BHKProps> = ({
         <meshStandardMaterial color="#e7e3dc" roughness={0.85} />
       </mesh>
 
-      {/* Main Interior Flooring */}
+      {/* Main Interior Flooring — Real CC0 Italian Veined Marble with Physical Clearcoat Reflections */}
       <mesh position={[0, 0.002, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
         <planeGeometry args={[21.6, 11.2]} />
         {flooringFinish === 'herringbone' ? (
-          <meshStandardMaterial
+          <meshPhysicalMaterial
             map={photoMaps.oakDiff}
             normalMap={photoMaps.oakNor}
-            normalScale={new THREE.Vector2(0.42, 0.42)}
+            normalScale={new THREE.Vector2(0.45, 0.45)}
             roughnessMap={photoMaps.oakRough}
-            roughness={0.62}
-            envMapIntensity={0.85}
+            roughness={0.55}
+            clearcoat={0.22}
+            clearcoatRoughness={0.35}
+            envMapIntensity={1.1}
           />
         ) : flooringFinish === 'sand-marble' ? (
-          <meshStandardMaterial
-            color="#e7dac7"
-            map={textures.ivoryMarbleAlbedo}
-            roughnessMap={textures.ivoryMarbleRoughness}
-            roughness={0.28}
-            metalness={0.07}
-            envMapIntensity={1.25}
+          <meshPhysicalMaterial
+            color="#e5d5be"
+            map={photoMaps.marbleDiff}
+            normalMap={photoMaps.marbleNor}
+            normalScale={new THREE.Vector2(0.18, 0.18)}
+            roughnessMap={photoMaps.marbleRough}
+            roughness={0.26}
+            metalness={0.04}
+            clearcoat={0.48}
+            clearcoatRoughness={0.18}
+            envMapIntensity={1.35}
           />
         ) : (
-          <meshStandardMaterial
-            color="#f0eae0"
-            map={textures.ivoryMarbleAlbedo}
-            roughnessMap={textures.ivoryMarbleRoughness}
-            roughness={0.38}
+          <meshPhysicalMaterial
+            color="#f5f0e8"
+            map={photoMaps.marbleDiff}
+            normalMap={photoMaps.marbleNor}
+            normalScale={new THREE.Vector2(0.16, 0.16)}
+            roughnessMap={photoMaps.marbleRough}
+            roughness={0.2}
             metalness={0.04}
-            envMapIntensity={1.08}
+            clearcoat={0.58}
+            clearcoatRoughness={0.14}
+            envMapIntensity={1.55}
           />
         )}
       </mesh>
 
-      {/* 5A Big Balcony Matte Slate-Grey Porcelain Tiles & Frameless Glass Balustrade (Video 1:52–1:55) */}
+      {/* 5A Big Balcony Real Architectural Stone Tiles & Frameless Glass Balustrade (Video 1:52–1:55) */}
       <mesh position={[balconyCenterX, -0.01, 6.85]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
         <planeGeometry args={[balconyWidth, 2.45]} />
-        <meshStandardMaterial color="#8f8c86" roughness={0.78} />
+        <meshStandardMaterial
+          color="#9e988f"
+          map={photoMaps.concreteDiff}
+          normalMap={photoMaps.concreteNor}
+          normalScale={new THREE.Vector2(0.35, 0.35)}
+          roughnessMap={photoMaps.concreteRough}
+          roughness={0.76}
+        />
       </mesh>
       <mesh position={[balconyCenterX, 0.56, 8.05]}>
         <boxGeometry args={[balconyWidth, 1.08, 0.03]} />
@@ -360,19 +354,30 @@ export const Residence4BHK: React.FC<Residence4BHKProps> = ({
               roughness={0.52}
             />
           </mesh>
-          {/* Continuous Warm Perimeter LED Cove Strips */}
+          {/* Continuous Warm Perimeter LED Cove Strips (triggers soft architectural Bloom) */}
           <mesh position={[-4.64, H - 0.02, 3.0]}>
             <boxGeometry args={[0.05, 0.025, 4.9]} />
-            <meshStandardMaterial color="#fff4dd" emissive="#ffd28a" emissiveIntensity={timeOfDay === 'night' ? 2.4 : 1.15} />
+            <meshStandardMaterial color="#fff6e2" emissive="#ffd082" emissiveIntensity={timeOfDay === 'night' ? 2.8 : 1.55} toneMapped={false} />
           </mesh>
           <mesh position={[4.64, H - 0.02, 3.0]}>
             <boxGeometry args={[0.05, 0.025, 4.9]} />
-            <meshStandardMaterial color="#fff4dd" emissive="#ffd28a" emissiveIntensity={timeOfDay === 'night' ? 2.4 : 1.15} />
+            <meshStandardMaterial color="#fff6e2" emissive="#ffd082" emissiveIntensity={timeOfDay === 'night' ? 2.8 : 1.55} toneMapped={false} />
           </mesh>
           <mesh position={[0, H - 0.02, 5.44]}>
             <boxGeometry args={[9.2, 0.025, 0.05]} />
-            <meshStandardMaterial color="#fff4dd" emissive="#ffd28a" emissiveIntensity={timeOfDay === 'night' ? 2.2 : 1.0} />
+            <meshStandardMaterial color="#fff6e2" emissive="#ffd082" emissiveIntensity={timeOfDay === 'night' ? 2.6 : 1.45} toneMapped={false} />
           </mesh>
+          {/* Sheer Floor-to-Ceiling Pleated Linen Curtains framing the Lakefront Glass Portal */}
+          {[-4.38, 4.38].map((cx, cIdx) => (
+            <group key={cIdx} position={[cx, H / 2, 5.44]}>
+              {[-0.22, -0.11, 0, 0.11, 0.22].map((dx, fIdx) => (
+                <mesh key={fIdx} position={[dx, 0, fIdx % 2 === 0 ? 0.03 : -0.02]} castShadow>
+                  <cylinderGeometry args={[0.06, 0.068, H - 0.06, 10]} />
+                  <meshStandardMaterial color="#f2ede4" roughness={0.92} transparent opacity={0.84} />
+                </mesh>
+              ))}
+            </group>
+          ))}
           {/* Two Sleek Matte-White 3-Blade Designer Ceiling Fans (Video 1:45 & panoramic-salon.jpg!) */}
           <WhiteDesignerFan position={[-2.65, H, 3.45]} />
           <WhiteDesignerFan position={[2.85, H, 3.45]} />
@@ -433,43 +438,33 @@ export const Residence4BHK: React.FC<Residence4BHKProps> = ({
           <meshStandardMaterial map={textures.foyerArtwork} roughness={0.7} />
         </RoundedBox>
 
-        {/* --- LEFT ZONE: 03 FORMAL LIVING (Cream L-Sectional, Olive Cushions, Twin Travertine Pedestal Tables & Freestanding TV Divider) --- */}
-        <RoundedBox args={[3.0, 0.02, 3.6]} radius={0.008} position={[-3.15, 0.01, 3.7]} receiveShadow>
+        {/* --- LEFT ZONE: 03 FORMAL LIVING (Real Sculpted 3D Sofa, Coffee Table, Lounge Chair & Freestanding TV Divider) --- */}
+        <RoundedBox args={[3.2, 0.018, 3.8]} radius={0.008} position={[-3.15, 0.009, 3.7]} receiveShadow>
           <meshStandardMaterial map={textures.rugAlbedo} roughness={0.96} />
         </RoundedBox>
-        {/* Cream Channel-Tufted L-Sectional along left oak wall */}
-        <RoundedBox args={[0.96, 0.36, 2.75]} radius={0.08} smoothness={3} position={[-3.75, 0.22, 3.75]} castShadow receiveShadow>
-          <meshStandardMaterial map={textures.boucleAlbedo} color="#ebe5da" roughness={0.92} />
-        </RoundedBox>
-        <RoundedBox args={[0.24, 0.42, 2.75]} radius={0.07} smoothness={3} position={[-4.16, 0.52, 3.75]} castShadow>
-          <meshStandardMaterial map={textures.boucleAlbedo} color="#ebe5da" roughness={0.92} />
-        </RoundedBox>
-        <RoundedBox args={[1.3, 0.36, 0.92]} radius={0.08} smoothness={3} position={[-3.25, 0.22, 4.78]} castShadow receiveShadow>
-          <meshStandardMaterial map={textures.boucleAlbedo} color="#ebe5da" roughness={0.92} />
-        </RoundedBox>
-        {/* Olive-Mustard Accent Cushions (Video 1:45 & panoramic-salon.jpg!) */}
-        {[2.85, 3.85, 4.65].map((pz, i) => (
-          <RoundedBox key={i} args={[0.16, 0.34, 0.42]} radius={0.06} position={[-3.95, 0.55, pz]} rotation={[0, 0.12, -0.15]} castShadow>
-            <meshStandardMaterial color={i === 1 ? '#e2dac9' : '#7b7c32'} roughness={0.86} />
-          </RoundedBox>
-        ))}
-        {/* Twin Staggered Travertine Cylindrical Pedestal Nesting Coffee Tables */}
-        <mesh position={[-2.78, 0.22, 3.32]} castShadow>
-          <cylinderGeometry args={[0.38, 0.36, 0.04, 24]} />
-          <meshStandardMaterial map={textures.travertineAlbedo} roughness={0.42} />
-        </mesh>
-        <mesh position={[-2.78, 0.11, 3.32]} castShadow>
-          <cylinderGeometry args={[0.14, 0.14, 0.22, 16]} />
-          <meshStandardMaterial map={textures.travertineAlbedo} roughness={0.5} />
-        </mesh>
-        <mesh position={[-2.42, 0.32, 3.78]} castShadow>
-          <cylinderGeometry args={[0.26, 0.25, 0.04, 22]} />
-          <meshStandardMaterial map={textures.travertineAlbedo} roughness={0.42} />
-        </mesh>
-        <mesh position={[-2.42, 0.16, 3.78]} castShadow>
-          <cylinderGeometry args={[0.11, 0.11, 0.32, 16]} />
-          <meshStandardMaterial map={textures.travertineAlbedo} roughness={0.5} />
-        </mesh>
+        <Suspense fallback={null}>
+          {/* Real Sculpted Poly Haven 3D Sofa along left oak feature wall */}
+          <RealModel
+            url={REAL_MODELS.sofa}
+            position={[-3.78, 0.018, 3.75]}
+            rotation={[0, Math.PI / 2, 0]}
+            targetWidth={2.65}
+          />
+          {/* Real Sculpted Mid-Century Lounge Chair + Coffee Table + Vase */}
+          <RealModel
+            url={REAL_MODELS.loungeChair}
+            position={[-3.15, 0.018, 5.05]}
+            rotation={[0, 2.55, 0]}
+            targetHeight={0.84}
+          />
+          <RealModel
+            url={REAL_MODELS.coffeeTable}
+            position={[-2.62, 0.018, 3.65]}
+            rotation={[0, Math.PI / 2, 0]}
+            targetHeight={0.42}
+          />
+          <RealModel url={REAL_MODELS.ceramicVase} position={[-2.62, 0.44, 3.55]} targetHeight={0.26} />
+        </Suspense>
 
         {/* Freestanding Low Matte-Charcoal Minimalist TV Divider Console (panoramic-salon.jpg!) */}
         <RoundedBox args={[0.48, 0.36, 2.25]} radius={0.015} position={[-1.65, 0.2, 3.6]} castShadow receiveShadow>
@@ -479,10 +474,10 @@ export const Residence4BHK: React.FC<Residence4BHKProps> = ({
           <meshStandardMaterial color="#121316" roughness={0.14} metalness={0.58} envMapIntensity={1.4} />
         </RoundedBox>
 
-        {/* --- CENTER ZONE: DINING TABLE + 6 TERRACOTTA VELVET CHAIRS + 16-ORB LINEAR BRASS CHANDELIER (Video 1:37–1:47!) --- */}
+        {/* --- CENTER ZONE: DINING TABLE + 6 REAL SCULPTED 3D DINING CHAIRS + 16-ORB LINEAR BRASS CHANDELIER --- */}
         <group position={[0.75, 0, 4.05]}>
           <RoundedBox args={[2.35, 0.06, 1.06]} radius={0.025} position={[0, 0.76, 0]} castShadow receiveShadow>
-            <meshStandardMaterial map={textures.walnutSmoothAlbedo} roughness={0.34} />
+            <meshStandardMaterial map={textures.walnutSmoothAlbedo} roughness={0.3} />
           </RoundedBox>
           {[
             [-0.95, 0.37, -0.36],
@@ -492,39 +487,39 @@ export const Residence4BHK: React.FC<Residence4BHKProps> = ({
           ].map(([lx, ly, lz], i) => (
             <mesh key={i} position={[lx, ly, lz]} castShadow>
               <cylinderGeometry args={[0.032, 0.022, 0.74, 12]} />
-              <meshStandardMaterial map={textures.walnutSmoothAlbedo} roughness={0.42} />
+              <meshStandardMaterial map={textures.walnutSmoothAlbedo} roughness={0.38} />
             </mesh>
           ))}
-          {[-0.75, 0, 0.75].map((cx, i) => (
-            <React.Fragment key={i}>
-              <TerracottaDiningChair position={[cx, 0, -0.68]} rotation={[0, 0, 0]} />
-              <TerracottaDiningChair position={[cx, 0, 0.68]} rotation={[0, Math.PI, 0]} />
-            </React.Fragment>
-          ))}
           <Suspense fallback={null}>
+            {[-0.75, 0, 0.75].map((cx, i) => (
+              <React.Fragment key={i}>
+                <RealModel url={REAL_MODELS.diningChair} position={[cx, 0, -0.68]} rotation={[0, 0, 0]} targetHeight={0.86} />
+                <RealModel url={REAL_MODELS.diningChair} position={[cx, 0, 0.68]} rotation={[0, Math.PI, 0]} targetHeight={0.86} />
+              </React.Fragment>
+            ))}
             <RealModel url={REAL_MODELS.ceramicVase} position={[0, 0.79, 0]} targetHeight={0.3} />
           </Suspense>
           <LinearGlobeChandelier position={[0, H - 1.02, 0]} />
         </group>
 
-        {/* --- RIGHT ZONE: 05 FAMILY SITTING (Cream L-Sectional, Olive Pillows, Smoked-Glass Round Table & Pebble Lamp) --- */}
-        <RoundedBox args={[2.9, 0.02, 3.6]} radius={0.008} position={[3.4, 0.01, 3.6]} receiveShadow>
+        {/* --- RIGHT ZONE: 05 FAMILY SITTING (Real Sculpted 3D Sofa, Armchair, Smoked-Glass Round Table & Pebble Lamp) --- */}
+        <RoundedBox args={[3.0, 0.018, 3.8]} radius={0.008} position={[3.4, 0.009, 3.6]} receiveShadow>
           <meshStandardMaterial map={textures.rugAlbedo} roughness={0.96} />
         </RoundedBox>
-        <RoundedBox args={[0.98, 0.36, 2.85]} radius={0.08} smoothness={3} position={[3.95, 0.22, 3.55]} castShadow receiveShadow>
-          <meshStandardMaterial map={textures.boucleAlbedo} color="#ebe5da" roughness={0.92} />
-        </RoundedBox>
-        <RoundedBox args={[0.24, 0.42, 2.85]} radius={0.07} smoothness={3} position={[4.38, 0.52, 3.55]} castShadow>
-          <meshStandardMaterial map={textures.boucleAlbedo} color="#ebe5da" roughness={0.92} />
-        </RoundedBox>
-        <RoundedBox args={[1.55, 0.36, 0.92]} radius={0.08} smoothness={3} position={[3.3, 0.22, 4.72]} castShadow receiveShadow>
-          <meshStandardMaterial map={textures.boucleAlbedo} color="#ebe5da" roughness={0.92} />
-        </RoundedBox>
-        {[2.6, 3.55, 4.45].map((pz, i) => (
-          <RoundedBox key={i} args={[0.16, 0.34, 0.42]} radius={0.06} position={[4.15, 0.55, pz]} rotation={[0, -0.12, 0.15]} castShadow>
-            <meshStandardMaterial color={i === 1 ? '#e2dac9' : '#7b7c32'} roughness={0.86} />
-          </RoundedBox>
-        ))}
+        <Suspense fallback={null}>
+          <RealModel
+            url={REAL_MODELS.sofa}
+            position={[3.92, 0.018, 3.55]}
+            rotation={[0, -Math.PI / 2, 0]}
+            targetWidth={2.75}
+          />
+          <RealModel
+            url={REAL_MODELS.modernArmchair}
+            position={[3.25, 0.018, 4.95]}
+            rotation={[0, -2.55, 0]}
+            targetHeight={0.82}
+          />
+        </Suspense>
         {/* Integrated Dark Walnut Side Shelf + Glowing Frosted Pebble Floor Lamp */}
         <RoundedBox args={[0.56, 0.34, 0.52]} radius={0.015} position={[2.22, 0.18, 4.72]} castShadow>
           <meshStandardMaterial map={textures.walnutSmoothAlbedo} roughness={0.38} />
@@ -544,26 +539,22 @@ export const Residence4BHK: React.FC<Residence4BHKProps> = ({
         </mesh>
       </group>
 
-      {/* ===================== 5A BIG BALCONY (Video 1:52–1:55) ===================== */}
+      {/* ===================== 5A BIG BALCONY (Real Sculpted Outdoor Armchairs & Lush Palms) ===================== */}
       <group position={[balconyCenterX, 0, 6.85]}>
-        <RoundedBox args={[0.88, 0.34, 0.84]} radius={0.09} position={[-1.15, 0.24, 0]} rotation={[0, 0.35, 0]} castShadow>
-          <meshStandardMaterial color="#c4bfb6" roughness={0.86} />
-        </RoundedBox>
-        <RoundedBox args={[0.88, 0.34, 0.84]} radius={0.09} position={[1.15, 0.24, 0]} rotation={[0, -0.35, 0]} castShadow>
-          <meshStandardMaterial color="#c4bfb6" roughness={0.86} />
-        </RoundedBox>
-        <mesh position={[0, 0.24, 0.05]} castShadow>
-          <cylinderGeometry args={[0.38, 0.36, 0.04, 22]} />
-          <meshStandardMaterial color="#26272a" roughness={0.4} metalness={0.6} />
-        </mesh>
-        <mesh position={[0, 0.12, 0.05]}>
-          <cylinderGeometry args={[0.04, 0.16, 0.24, 14]} />
-          <meshStandardMaterial color="#26272a" roughness={0.45} metalness={0.6} />
-        </mesh>
         <Suspense fallback={null}>
+          <RealModel url={REAL_MODELS.modernArmchair} position={[-1.18, 0, 0]} rotation={[0, 0.45, 0]} targetHeight={0.82} />
+          <RealModel url={REAL_MODELS.modernArmchair} position={[1.18, 0, 0]} rotation={[0, -0.45, 0]} targetHeight={0.82} />
           <RealModel url={REAL_MODELS.plantTall} position={[-2.85, 0, 0.45]} targetHeight={1.68} />
           <RealModel url={REAL_MODELS.plantTall} position={[2.85, 0, 0.45]} targetHeight={1.68} />
         </Suspense>
+        <mesh position={[0, 0.34, 0.05]} castShadow>
+          <cylinderGeometry args={[0.38, 0.36, 0.04, 22]} />
+          <meshStandardMaterial color="#26272a" roughness={0.35} metalness={0.65} />
+        </mesh>
+        <mesh position={[0, 0.17, 0.05]}>
+          <cylinderGeometry args={[0.04, 0.16, 0.34, 14]} />
+          <meshStandardMaterial color="#26272a" roughness={0.4} metalness={0.65} />
+        </mesh>
       </group>
 
       {/* ===================== 06 MODULAR KITCHEN (Video 1:50: Handleless Walnut + White Square Tile Backsplash + Quartz Counter) ===================== */}

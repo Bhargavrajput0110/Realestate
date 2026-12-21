@@ -4,10 +4,12 @@ import { useFrame } from '@react-three/fiber';
 import { Html, RoundedBox } from '@react-three/drei';
 import { RESIDENCE_FLOORS, ResidenceFloor } from '../data/residences';
 import { TimeOfDay } from '../data/atmosphere';
+import { ResidencePhotoMaps } from './Residence4BHK';
 
 interface EllementoTower3DProps {
   selectedFloor: ResidenceFloor;
   timeOfDay: TimeOfDay;
+  photoMaps?: ResidencePhotoMaps;
   onSelectFloor: (floor: ResidenceFloor) => void;
   onEnterFloor: (floor: ResidenceFloor) => void;
 }
@@ -28,6 +30,7 @@ interface EllementoTower3DProps {
 export const EllementoTower3D: React.FC<EllementoTower3DProps> = ({
   selectedFloor,
   timeOfDay,
+  photoMaps,
   onSelectFloor,
   onEnterFloor,
 }) => {
@@ -106,7 +109,14 @@ export const EllementoTower3D: React.FC<EllementoTower3DProps> = ({
       {/* Podium concrete plinth (under tower + amenities) */}
       <mesh position={[0, 0.06, 2.2]} receiveShadow>
         <boxGeometry args={[28, 0.14, 20]} />
-        <meshStandardMaterial color="#cfc9be" roughness={0.82} />
+        <meshStandardMaterial
+          color="#d5cfc4"
+          map={photoMaps?.concreteDiff}
+          normalMap={photoMaps?.concreteNor}
+          normalScale={new THREE.Vector2(0.32, 0.32)}
+          roughnessMap={photoMaps?.concreteRough}
+          roughness={0.78}
+        />
       </mesh>
 
       {/* 24m Wide Sevasi Approach Road (South side, z = -11.5) + Green Divider Median */}
@@ -245,14 +255,16 @@ export const EllementoTower3D: React.FC<EllementoTower3DProps> = ({
         </group>
       </group>
 
-      {/* Serene Sevasi Lake Waters (North, z = +16.5) + Lush Tree Line (tower-lake.jpg!) */}
+      {/* Serene Sevasi Lake Waters (North, z = +16.5) — Physical Mirror-Reflective Water (tower-lake.jpg!) */}
       <mesh ref={waterRef} position={[0, -0.02, 16.5]} rotation={[-Math.PI / 2, 0, 0]}>
         <planeGeometry args={[46, 9.5]} />
-        <meshStandardMaterial
-          color={isNight ? '#0e2236' : isSunset ? '#275978' : '#2d7696'}
-          roughness={0.14}
-          metalness={0.62}
-          envMapIntensity={1.5}
+        <meshPhysicalMaterial
+          color={isNight ? '#0c2035' : isSunset ? '#1f4f70' : '#256c8e'}
+          roughness={0.07}
+          metalness={0.38}
+          clearcoat={1.0}
+          clearcoatRoughness={0.06}
+          envMapIntensity={1.95}
         />
       </mesh>
       {/* Lakefront green tree canopy buffer */}
@@ -300,25 +312,50 @@ export const EllementoTower3D: React.FC<EllementoTower3DProps> = ({
 
       {/* ===================== MONUMENTAL 20-STOREY H-PLAN TOWER FRAME (tower-front.jpg!) ===================== */}
       <group position={[0, PODIUM_H, 0]}>
-        {/* Main recessed warm-grey concrete structural core */}
+        {/* Main recessed warm-grey architectural concrete structural core */}
         <mesh position={[0, (20 * F) / 2, 0]} castShadow receiveShadow>
           <boxGeometry args={[TOWER_W - 0.5, 20 * F, TOWER_D - 0.4]} />
-          <meshStandardMaterial color="#73767d" roughness={0.78} />
+          <meshStandardMaterial
+            color="#7a7c82"
+            map={photoMaps?.concreteDiff}
+            normalMap={photoMaps?.concreteNor}
+            roughnessMap={photoMaps?.concreteRough}
+            roughness={0.74}
+          />
         </mesh>
 
-        {/* Signature Outer Light-Grey/White Monumental Portal Frame (Left & Right Vertical Towers + Top Beam) */}
+        {/* Signature Outer Architectural Concrete Monumental Portal Frame (Left & Right Vertical Towers + Top Beam) */}
         <mesh position={[-TOWER_W / 2 + 0.68, (21.5 * F) / 2, 0]} castShadow receiveShadow>
           <boxGeometry args={[1.38, 21.5 * F, TOWER_D + 0.15]} />
-          <meshStandardMaterial color="#d2d0cc" roughness={0.72} />
+          <meshStandardMaterial
+            color="#dcd9d3"
+            map={photoMaps?.concreteDiff}
+            normalMap={photoMaps?.concreteNor}
+            normalScale={new THREE.Vector2(0.25, 0.25)}
+            roughnessMap={photoMaps?.concreteRough}
+            roughness={0.68}
+          />
         </mesh>
         <mesh position={[TOWER_W / 2 - 0.68, (21.5 * F) / 2, 0]} castShadow receiveShadow>
           <boxGeometry args={[1.38, 21.5 * F, TOWER_D + 0.15]} />
-          <meshStandardMaterial color="#d2d0cc" roughness={0.72} />
+          <meshStandardMaterial
+            color="#dcd9d3"
+            map={photoMaps?.concreteDiff}
+            normalMap={photoMaps?.concreteNor}
+            normalScale={new THREE.Vector2(0.25, 0.25)}
+            roughnessMap={photoMaps?.concreteRough}
+            roughness={0.68}
+          />
         </mesh>
         {/* Top Monumental Crown Beam (above 21st Floor Sky Lounge) */}
         <mesh position={[0, 21.5 * F, 0]} castShadow>
           <boxGeometry args={[TOWER_W + 0.05, 0.48, TOWER_D + 0.25]} />
-          <meshStandardMaterial color="#d8d5cf" roughness={0.7} />
+          <meshStandardMaterial
+            color="#e2dfd8"
+            map={photoMaps?.concreteDiff}
+            normalMap={photoMaps?.concreteNor}
+            roughness={0.66}
+          />
         </mesh>
 
         {/* Central Dark Anthracite Vertical Fluted Core Spine (Floors 1–12, matching tower-front.jpg!) */}
@@ -378,18 +415,21 @@ export const EllementoTower3D: React.FC<EllementoTower3DProps> = ({
                 </React.Fragment>
               ))}
 
-              {/* Main Central Facade Glass Band (North & South) */}
+              {/* Main Central Facade Architectural Curtain-Wall Glass Band (North & South) */}
               {[TOWER_D / 2 - 0.14, -TOWER_D / 2 + 0.14].map((gz, gi) => (
                 <mesh key={gi} position={[0, F * 0.5, gz]}>
                   <boxGeometry args={[8.5, F * 0.84, 0.06]} />
-                  <meshStandardMaterial
+                  <meshPhysicalMaterial
                     color={glassColor}
                     emissive="#ffcf87"
                     emissiveIntensity={
-                      isInvertedSkyGarden ? warmGlow * 1.15 : (fl + gi) % 2 === 0 ? warmGlow * 0.75 : warmGlow * 0.35
+                      isInvertedSkyGarden ? warmGlow * 1.25 : (fl + gi) % 2 === 0 ? warmGlow * 0.85 : warmGlow * 0.32
                     }
-                    roughness={0.14}
-                    metalness={0.5}
+                    roughness={0.09}
+                    metalness={0.45}
+                    clearcoat={0.95}
+                    clearcoatRoughness={0.08}
+                    envMapIntensity={1.65}
                   />
                 </mesh>
               ))}

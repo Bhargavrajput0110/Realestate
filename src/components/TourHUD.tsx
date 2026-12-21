@@ -10,7 +10,6 @@ import {
   Cloud,
   CloudRain,
   Eye,
-  Film,
   Footprints,
   Images,
   Moon,
@@ -18,7 +17,6 @@ import {
   Palette,
   Pause,
   Play,
-  Sparkles,
   Sun,
   Sunrise,
   Sunset,
@@ -54,9 +52,6 @@ interface TourHUDProps {
   isAutoPlaying: boolean;
   onToggleAutoPlay: () => void;
   onBackToHero: () => void;
-  onOpen360?: () => void;
-  onOpenCinema?: () => void;
-  onOpenGallery: () => void;
   onOpenBooking: () => void;
   onInspectRealRender?: (src: string, title: string, subtitle?: string) => void;
   cameraState?: { x: number; z: number; angleDeg: number };
@@ -122,9 +117,6 @@ export const TourHUD: React.FC<TourHUDProps> = ({
   isAutoPlaying,
   onToggleAutoPlay,
   onBackToHero,
-  onOpen360,
-  onOpenCinema,
-  onOpenGallery,
   onOpenBooking,
   onInspectRealRender,
   cameraState,
@@ -255,38 +247,13 @@ export const TourHUD: React.FC<TourHUDProps> = ({
             </button>
             <button
               onClick={() => onChangeMode('fpv')}
-              className={`px-3 py-1.5 rounded-full text-[11px] font-medium tracking-[0.11em] uppercase inline-flex items-center gap-1.5 transition-all cursor-pointer ${mode === 'fpv'
+              className={`px-3.5 py-1.5 rounded-full text-[11px] font-medium tracking-[0.11em] uppercase inline-flex items-center gap-1.5 transition-all cursor-pointer ${mode === 'fpv'
                 ? 'bg-[#1d1915] text-[#ebd09c] shadow-sm'
                 : 'text-[#5b5246] hover:text-[#1d1915]'
                 }`}
             >
               <Footprints className="w-3.5 h-3.5" />
               Free Walk
-            </button>
-            {onOpenCinema && (
-              <button
-                onClick={onOpenCinema}
-                className="px-3 py-1.5 rounded-full text-[11px] font-bold tracking-[0.11em] uppercase inline-flex items-center gap-1.5 bg-[#1d1915] text-[#ebd09c] hover:bg-[#b58a48] hover:text-[#141210] transition-all cursor-pointer"
-              >
-                <Film className="w-3.5 h-3.5" />
-                AI Cinema
-              </button>
-            )}
-            {onOpen360 && (
-              <button
-                onClick={onOpen360}
-                className="px-3 py-1.5 rounded-full text-[11px] font-semibold tracking-[0.11em] uppercase inline-flex items-center gap-1.5 bg-[#e3c07d]/25 text-[#6d4c14] hover:bg-[#1d1915] hover:text-[#ebd09c] transition-all cursor-pointer"
-              >
-                <Sparkles className="w-3.5 h-3.5" />
-                360° Ray-Traced
-              </button>
-            )}
-            <button
-              onClick={onOpenGallery}
-              className="px-3 py-1.5 rounded-full text-[11px] font-medium tracking-[0.11em] uppercase inline-flex items-center gap-1.5 text-[#8a6328] hover:bg-[#1d1915] hover:text-[#ebd09c] transition-all cursor-pointer"
-            >
-              <Images className="w-3.5 h-3.5" />
-              Real Renders
             </button>
           </div>
 
@@ -316,82 +283,80 @@ export const TourHUD: React.FC<TourHUDProps> = ({
         <div className="flex justify-end gap-2 mt-2.5 relative">
           {/* Live 3D Interior Finish Customizer Pill (hidden in exterior 3D Tower mode) */}
           {mode !== 'tower' && (
-          <div className="pointer-events-auto flex flex-col items-end">
-            <button
-              onClick={() => {
-                setFinishesOpen((v) => !v);
-                setAtmosphereOpen(false);
-              }}
-              className="glass-pill-light rounded-full px-3.5 py-1.5 inline-flex items-center gap-2 text-[10px] font-semibold tracking-[0.14em] uppercase text-[#1d1915] hover:bg-[#1d1915] hover:text-[#ebd09c] transition-all cursor-pointer"
-            >
-              <Palette className="w-3.5 h-3.5 text-[#a47c3e]" />
-              <span>Finishes</span>
-              <ChevronDown
-                className={`w-3 h-3 transition-transform ${finishesOpen ? 'rotate-180' : ''}`}
-              />
-            </button>
+            <div className="pointer-events-auto flex flex-col items-end">
+              <button
+                onClick={() => {
+                  setFinishesOpen((v) => !v);
+                  setAtmosphereOpen(false);
+                }}
+                className="glass-pill-light rounded-full px-3.5 py-1.5 inline-flex items-center gap-2 text-[10px] font-semibold tracking-[0.14em] uppercase text-[#1d1915] hover:bg-[#1d1915] hover:text-[#ebd09c] transition-all cursor-pointer"
+              >
+                <Palette className="w-3.5 h-3.5 text-[#a47c3e]" />
+                <span>Finishes</span>
+                <ChevronDown
+                  className={`w-3 h-3 transition-transform ${finishesOpen ? 'rotate-180' : ''}`}
+                />
+              </button>
 
-            {finishesOpen && (
-              <div className="mt-2 glass-light rounded-2xl p-3.5 w-64 space-y-3 text-[#1d1915] animate-fade-up">
-                <div>
-                  <span className="text-[9px] font-semibold tracking-[0.2em] uppercase text-[#8a7d6d] block mb-2">
-                    Flooring Material
-                  </span>
-                  <div className="space-y-1.5">
-                    {FLOORING_OPTIONS.map((opt) => {
-                      const active = flooringFinish === opt.id;
-                      return (
-                        <button
-                          key={opt.id}
-                          onClick={() => onChangeFlooringFinish(opt.id)}
-                          className={`w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-xl text-left transition-all cursor-pointer ${
-                            active ? 'bg-[#1d1915] text-white' : 'hover:bg-black/5 text-[#1d1915]'
-                          }`}
-                        >
-                          <span
-                            className="w-5 h-5 rounded-full border border-black/20 shrink-0"
-                            style={{ background: opt.swatch }}
-                          />
-                          <div className="min-w-0">
-                            <div className="text-[11px] font-medium leading-tight">{opt.label}</div>
-                            <div className={`text-[9px] truncate ${active ? 'text-white/65' : 'text-[#7c7061]'}`}>
-                              {opt.subtitle}
+              {finishesOpen && (
+                <div className="mt-2 glass-light rounded-2xl p-3.5 w-64 space-y-3 text-[#1d1915] animate-fade-up">
+                  <div>
+                    <span className="text-[9px] font-semibold tracking-[0.2em] uppercase text-[#8a7d6d] block mb-2">
+                      Flooring Material
+                    </span>
+                    <div className="space-y-1.5">
+                      {FLOORING_OPTIONS.map((opt) => {
+                        const active = flooringFinish === opt.id;
+                        return (
+                          <button
+                            key={opt.id}
+                            onClick={() => onChangeFlooringFinish(opt.id)}
+                            className={`w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-xl text-left transition-all cursor-pointer ${active ? 'bg-[#1d1915] text-white' : 'hover:bg-black/5 text-[#1d1915]'
+                              }`}
+                          >
+                            <span
+                              className="w-5 h-5 rounded-full border border-black/20 shrink-0"
+                              style={{ background: opt.swatch }}
+                            />
+                            <div className="min-w-0">
+                              <div className="text-[11px] font-medium leading-tight">{opt.label}</div>
+                              <div className={`text-[9px] truncate ${active ? 'text-white/65' : 'text-[#7c7061]'}`}>
+                                {opt.subtitle}
+                              </div>
                             </div>
-                          </div>
-                        </button>
-                      );
-                    })}
+                          </button>
+                        );
+                      })}
+                    </div>
                   </div>
-                </div>
 
-                <div className="pt-2 border-t border-[#1d1915]/10">
-                  <span className="text-[9px] font-semibold tracking-[0.2em] uppercase text-[#8a7d6d] block mb-2">
-                    Woodwork &amp; Cabinetry
-                  </span>
-                  <div className="grid grid-cols-2 gap-1.5">
-                    {WOOD_OPTIONS.map((opt) => {
-                      const active = woodFinish === opt.id;
-                      return (
-                        <button
-                          key={opt.id}
-                          onClick={() => onChangeWoodFinish(opt.id)}
-                          className={`flex items-center gap-2 px-2.5 py-1.5 rounded-xl text-left transition-all cursor-pointer ${
-                            active ? 'bg-[#1d1915] text-[#ebd09c]' : 'hover:bg-black/5 text-[#1d1915]'
-                          }`}
-                        >
-                          <span
-                            className="w-4 h-4 rounded-full border border-black/20 shrink-0"
-                            style={{ background: opt.swatch }}
-                          />
-                          <span className="text-[10px] font-medium leading-tight">{opt.label}</span>
-                        </button>
-                      );
-                    })}
+                  <div className="pt-2 border-t border-[#1d1915]/10">
+                    <span className="text-[9px] font-semibold tracking-[0.2em] uppercase text-[#8a7d6d] block mb-2">
+                      Woodwork &amp; Cabinetry
+                    </span>
+                    <div className="grid grid-cols-2 gap-1.5">
+                      {WOOD_OPTIONS.map((opt) => {
+                        const active = woodFinish === opt.id;
+                        return (
+                          <button
+                            key={opt.id}
+                            onClick={() => onChangeWoodFinish(opt.id)}
+                            className={`flex items-center gap-2 px-2.5 py-1.5 rounded-xl text-left transition-all cursor-pointer ${active ? 'bg-[#1d1915] text-[#ebd09c]' : 'hover:bg-black/5 text-[#1d1915]'
+                              }`}
+                          >
+                            <span
+                              className="w-4 h-4 rounded-full border border-black/20 shrink-0"
+                              style={{ background: opt.swatch }}
+                            />
+                            <span className="text-[10px] font-medium leading-tight">{opt.label}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
                   </div>
                 </div>
-              </div>
-            )}
-          </div>
+              )}
+            </div>
           )}
 
           <div className="pointer-events-auto flex flex-col items-end">
@@ -587,21 +552,19 @@ export const TourHUD: React.FC<TourHUDProps> = ({
               <div className="flex items-center gap-1.5 mb-3">
                 <button
                   onClick={() => onChangeDuplexLevel('lower')}
-                  className={`flex-1 py-1.5 rounded-lg text-[10px] font-semibold tracking-[0.12em] uppercase transition-all cursor-pointer ${
-                    duplexLevel === 'lower'
+                  className={`flex-1 py-1.5 rounded-lg text-[10px] font-semibold tracking-[0.12em] uppercase transition-all cursor-pointer ${duplexLevel === 'lower'
                       ? 'bg-[#1d1915] text-[#ebd09c]'
                       : 'bg-[#1d1915]/8 text-[#4a4238] hover:bg-[#1d1915]/15'
-                  }`}
+                    }`}
                 >
                   Lower Level (WFH &amp; Salon)
                 </button>
                 <button
                   onClick={() => onChangeDuplexLevel('upper')}
-                  className={`flex-1 py-1.5 rounded-lg text-[10px] font-semibold tracking-[0.12em] uppercase transition-all cursor-pointer ${
-                    duplexLevel === 'upper'
+                  className={`flex-1 py-1.5 rounded-lg text-[10px] font-semibold tracking-[0.12em] uppercase transition-all cursor-pointer ${duplexLevel === 'upper'
                       ? 'bg-[#1d1915] text-[#ebd09c]'
                       : 'bg-[#1d1915]/8 text-[#4a4238] hover:bg-[#1d1915]/15'
-                  }`}
+                    }`}
                 >
                   Upper Mezzanine
                 </button>

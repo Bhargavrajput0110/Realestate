@@ -9,6 +9,14 @@ import {
   useProgress,
   useTexture,
 } from '@react-three/drei';
+import {
+  Bloom,
+  EffectComposer,
+  N8AO,
+  ToneMapping,
+  Vignette,
+} from '@react-three/postprocessing';
+import { ToneMappingMode } from 'postprocessing';
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
 import {
   DOLLHOUSE_CAMERA,
@@ -553,6 +561,15 @@ function SceneContent({
     plasterDiff: '/textures/plaster/diff.jpg',
     plasterNor: '/textures/plaster/nor.jpg',
     plasterRough: '/textures/plaster/rough.jpg',
+    marbleDiff: '/textures/marble/diff.jpg',
+    marbleNor: '/textures/marble/nor.jpg',
+    marbleRough: '/textures/marble/rough.jpg',
+    walnutDiff: '/textures/walnut/diff.jpg',
+    walnutNor: '/textures/walnut/nor.jpg',
+    walnutRough: '/textures/walnut/rough.jpg',
+    concreteDiff: '/textures/concrete/diff.jpg',
+    concreteNor: '/textures/concrete/nor.jpg',
+    concreteRough: '/textures/concrete/rough.jpg',
   });
 
   const photoMaps = useMemo(() => {
@@ -560,7 +577,7 @@ function SceneContent({
       tex.wrapS = THREE.RepeatWrapping;
       tex.wrapT = THREE.RepeatWrapping;
       tex.repeat.set(rx, ry);
-      tex.anisotropy = 8;
+      tex.anisotropy = 12;
       if (isColor) tex.colorSpace = THREE.SRGBColorSpace;
       tex.needsUpdate = true;
       return tex;
@@ -572,6 +589,15 @@ function SceneContent({
       plasterDiff: setup(rawPhotoMaps.plasterDiff, 2.5, 1.2, true),
       plasterNor: setup(rawPhotoMaps.plasterNor, 2.5, 1.2, false),
       plasterRough: setup(rawPhotoMaps.plasterRough, 2.5, 1.2, false),
+      marbleDiff: setup(rawPhotoMaps.marbleDiff, 7.5, 4.2, true),
+      marbleNor: setup(rawPhotoMaps.marbleNor, 7.5, 4.2, false),
+      marbleRough: setup(rawPhotoMaps.marbleRough, 7.5, 4.2, false),
+      walnutDiff: setup(rawPhotoMaps.walnutDiff, 2.2, 1.6, true),
+      walnutNor: setup(rawPhotoMaps.walnutNor, 2.2, 1.6, false),
+      walnutRough: setup(rawPhotoMaps.walnutRough, 2.2, 1.6, false),
+      concreteDiff: setup(rawPhotoMaps.concreteDiff, 3.0, 2.0, true),
+      concreteNor: setup(rawPhotoMaps.concreteNor, 3.0, 2.0, false),
+      concreteRough: setup(rawPhotoMaps.concreteRough, 3.0, 2.0, false),
     };
   }, [rawPhotoMaps]);
 
@@ -607,7 +633,7 @@ function SceneContent({
         intensity={sunIntensity}
         color={timePreset.sunColor}
         castShadow
-        shadow-mapSize={[1024, 1024]}
+        shadow-mapSize={[2048, 2048]}
         shadow-camera-left={isTower ? -22 : -12}
         shadow-camera-right={isTower ? 22 : 12}
         shadow-camera-top={isTower ? 22 : 10}
@@ -635,6 +661,7 @@ function SceneContent({
         <EllementoTower3D
           selectedFloor={floor}
           timeOfDay={timeOfDay}
+          photoMaps={photoMaps}
           onSelectFloor={(f) => onSelectFloor?.(f)}
           onEnterFloor={(f) => onEnterFromTower?.(f)}
         />
@@ -683,6 +710,25 @@ function SceneContent({
         <ContactShadows position={[0, -0.29, 0]} frames={1} resolution={512} opacity={0.34} scale={28} blur={2.2} far={8} color="#3a332a" />
       )}
       <DollhousePins visible={mode === 'dollhouse'} stops={stops} onSelectStop={onSelectStop} />
+
+      {/* Architectural V-Ray-grade Post-Processing: N8AO real-time contact shadows + warm fixture bloom + ACES Filmic */}
+      <EffectComposer multisampling={4}>
+        <N8AO
+          aoRadius={isTower ? 1.5 : 0.85}
+          intensity={isTower ? 1.45 : 1.75}
+          distanceFalloff={0.85}
+          quality="medium"
+          color="#211b15"
+        />
+        <Bloom
+          mipmapBlur
+          luminanceThreshold={1.12}
+          intensity={timeOfDay === 'night' ? 0.52 : 0.34}
+          radius={0.62}
+        />
+        <Vignette eskil={false} offset={0.22} darkness={0.24} />
+        <ToneMapping mode={ToneMappingMode.ACES_FILMIC} />
+      </EffectComposer>
     </group>
   );
 }
@@ -750,12 +796,12 @@ export const ApartmentScene: React.FC<ApartmentSceneProps> = React.memo(
       <div className={`w-full h-full relative ${mode === 'fpv' ? 'cursor-grab active:cursor-grabbing' : ''}`}>
         <Canvas
           shadows
-          dpr={[1, 1.5]}
+          dpr={[1, 2]}
           camera={{ position: DOLLHOUSE_CAMERA.position, fov: 44, near: 0.1, far: 160 }}
           gl={{
-            antialias: true,
+            antialias: false,
             powerPreference: 'high-performance',
-            toneMapping: THREE.ACESFilmicToneMapping,
+            toneMapping: THREE.NoToneMapping,
             toneMappingExposure: timePreset.exposure,
           }}
         >
