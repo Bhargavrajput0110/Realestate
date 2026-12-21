@@ -269,8 +269,8 @@ function EquirectangularSphere({
 
   return (
     <group>
-      {/* Inverted 360° Ray-Traced Equirectangular Sphere (scale X = -1 maps inside cleanly) */}
-      <mesh scale={[-1, 1, 1]}>
+      {/* Inverted 360° Ray-Traced Equirectangular Sphere (rotation -90° maps u=0.50 dead center to -Z!) */}
+      <mesh scale={[-1, 1, 1]} rotation={[0, -Math.PI / 2, 0]}>
         <sphereGeometry args={[20, 64, 40]} />
         <meshBasicMaterial map={texture} side={THREE.BackSide} toneMapped={false} />
       </mesh>
@@ -288,7 +288,7 @@ function EquirectangularSphere({
               e.stopPropagation();
               onNavigate(hs.targetRoomId);
             }}
-            className="group flex items-center gap-2 rounded-full bg-[#141210]/82 hover:bg-[#e3c07d] text-white hover:text-[#141210] px-3.5 py-2 text-[10px] font-semibold tracking-[0.14em] uppercase border border-[#e3c07d]/70 backdrop-blur-md shadow-2xl transition-all cursor-pointer whitespace-nowrap"
+            className="group flex items-center gap-2 rounded-full bg-[#141210]/85 hover:bg-[#e3c07d] text-white hover:text-[#141210] px-3.5 py-2 text-[10px] font-semibold tracking-[0.14em] uppercase border border-[#e3c07d]/70 backdrop-blur-md shadow-2xl transition-all cursor-pointer whitespace-nowrap"
           >
             <span className="w-3.5 h-3.5 rounded-full border-2 border-[#e3c07d] group-hover:border-[#141210] flex items-center justify-center">
               <span className="w-1.5 h-1.5 rounded-full bg-[#e3c07d] group-hover:bg-[#141210]" />
