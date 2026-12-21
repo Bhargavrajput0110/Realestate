@@ -19,6 +19,7 @@ interface HeroSectionProps {
   selectedFloor: ResidenceFloor;
   onSelectFloor: (floor: ResidenceFloor) => void;
   onEnterResidence: (floor: ResidenceFloor) => void;
+  onOpen3DTower: () => void;
   onOpenGallery: (category?: RenderCategory) => void;
   onOpenDossier: () => void;
   onOpenLocation: () => void;
@@ -30,6 +31,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
   selectedFloor,
   onSelectFloor,
   onEnterResidence,
+  onOpen3DTower,
   onOpenGallery,
   onOpenDossier,
   onOpenLocation,
@@ -232,17 +234,24 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
               palatial combined residences overlooking serene lake waters in Sevasi.
             </p>
 
-            <div className="flex flex-wrap items-center gap-3 pt-2">
+            <div className="flex flex-wrap items-center gap-2.5 pt-2">
               <button
                 onClick={() => onEnterResidence(selectedFloor)}
-                className="group inline-flex items-center gap-2.5 bg-white text-[#101116] hover:bg-[#ebd09c] px-5 py-3 rounded-full text-[11px] font-semibold tracking-[0.16em] uppercase transition-all duration-300 shadow-xl cursor-pointer"
+                className="group inline-flex items-center gap-2 bg-white text-[#101116] hover:bg-[#ebd09c] px-5 py-3 rounded-full text-[11px] font-semibold tracking-[0.15em] uppercase transition-all duration-300 shadow-xl cursor-pointer"
               >
                 3D Tour · L{selectedFloor.levelLabel}
                 <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
               </button>
               <button
+                onClick={onOpen3DTower}
+                className="inline-flex items-center gap-2 px-5 py-3 rounded-full text-[11px] font-semibold tracking-[0.15em] uppercase bg-[#e3c07d]/18 text-[#f2dba9] border border-[#e3c07d]/60 hover:bg-[#e3c07d] hover:text-[#141210] transition-all cursor-pointer"
+              >
+                <Layers className="w-3.5 h-3.5" />
+                3D Building
+              </button>
+              <button
                 onClick={() => onOpenGallery('all')}
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-full text-[11px] font-medium tracking-[0.16em] uppercase text-white border border-white/30 hover:border-[#e3c07d] hover:text-[#f0d9ad] hover:bg-black/25 transition-all cursor-pointer"
+                className="inline-flex items-center gap-2 px-5 py-3 rounded-full text-[11px] font-medium tracking-[0.15em] uppercase text-white border border-white/30 hover:border-[#e3c07d] hover:text-[#f0d9ad] hover:bg-black/25 transition-all cursor-pointer"
               >
                 <Images className="w-3.5 h-3.5" />
                 Real Renders

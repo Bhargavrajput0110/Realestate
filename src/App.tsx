@@ -38,8 +38,6 @@ export function App() {
     subtitle?: string;
   } | null>(null);
   const [isPointerLocked, setIsPointerLocked] = useState(false);
-  const [customGlbUrl, setCustomGlbUrl] = useState<string | null>(null);
-  const [useCyclesBaked, setUseCyclesBaked] = useState(false);
   const [fpvTeleportTarget, setFpvTeleportTarget] = useState<{
     pos: [number, number, number];
     target: [number, number, number];
@@ -57,18 +55,10 @@ export function App() {
     }
   }, []);
 
-  const handleUploadGlb = useCallback((file: File) => {
-    setCustomGlbUrl((prev) => {
-      if (prev) URL.revokeObjectURL(prev);
-      return URL.createObjectURL(file);
-    });
-  }, []);
-
-  const handleClearGlb = useCallback(() => {
-    setCustomGlbUrl((prev) => {
-      if (prev) URL.revokeObjectURL(prev);
-      return null;
-    });
+  const handleOpen3DTower = useCallback(() => {
+    setIsAutoPlaying(false);
+    setViewerMode('tower');
+    setStage('viewer');
   }, []);
 
   const handleEnterResidence = useCallback((floor: ResidenceFloor) => {
@@ -171,6 +161,7 @@ export function App() {
           selectedFloor={selectedFloor}
           onSelectFloor={setSelectedFloor}
           onEnterResidence={handleEnterResidence}
+          onOpen3DTower={handleOpen3DTower}
           onOpenGallery={handleOpenGallery}
           onOpenDossier={() => setDossierOpen(true)}
           onOpenLocation={() => setLocationOpen(true)}
@@ -200,12 +191,19 @@ export function App() {
             activeStopIndex={activeStopIndex}
             duplexLevel={duplexLevel}
             onDuplexLevelChange={setDuplexLevel}
+            onSelectFloor={(f) => startTransition(() => setSelectedFloor(f))}
+            onEnterFromTower={(f) => {
+              startTransition(() => {
+                setSelectedFloor(f);
+                setDuplexLevel('lower');
+                setActiveStopIndex(0);
+                setViewerMode('dollhouse');
+              });
+            }}
             onSelectStop={handleSelectStop}
             onCameraUpdate={handleCameraUpdate}
             onPointerLockChange={setIsPointerLocked}
             fpvTeleportTarget={fpvTeleportTarget}
-            customGlbUrl={customGlbUrl}
-            useCyclesBaked={useCyclesBaked}
             onInspectRealRender={handleInspectRealRender}
           />
           <TourHUD
@@ -229,21 +227,9 @@ export function App() {
             weather={weather}
             onChangeWeather={(w) => startTransition(() => setWeather(w))}
             flooringFinish={flooringFinish}
-            onChangeFlooringFinish={(f) => {
-              startTransition(() => {
-                setFlooringFinish(f);
-                setUseCyclesBaked(false);
-              });
-            }}
+            onChangeFlooringFinish={(f) => startTransition(() => setFlooringFinish(f))}
             woodFinish={woodFinish}
-            onChangeWoodFinish={(w) => {
-              startTransition(() => {
-                setWoodFinish(w);
-                setUseCyclesBaked(false);
-              });
-            }}
-            useCyclesBaked={useCyclesBaked}
-            onToggleCyclesBaked={() => startTransition(() => setUseCyclesBaked((v) => !v))}
+            onChangeWoodFinish={(w) => startTransition(() => setWoodFinish(w))}
             activeStopIndex={activeStopIndex}
             duplexLevel={duplexLevel}
             onChangeDuplexLevel={setDuplexLevel}
@@ -264,9 +250,6 @@ export function App() {
             }
             cameraState={cameraState}
             isPointerLocked={isPointerLocked}
-            hasCustomGlb={Boolean(customGlbUrl)}
-            onUploadGlb={handleUploadGlb}
-            onClearGlb={handleClearGlb}
             onMinimapTeleport={(idx) => {
               const stop = floorStops[idx];
               if (!stop) return;

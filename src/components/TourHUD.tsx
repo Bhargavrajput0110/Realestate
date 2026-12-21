@@ -3,6 +3,7 @@ import {
   ArrowLeft,
   ArrowRight,
   Box,
+  Building2,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
@@ -16,12 +17,9 @@ import {
   Palette,
   Pause,
   Play,
-  Sparkles,
   Sun,
   Sunrise,
   Sunset,
-  Upload,
-  X,
 } from 'lucide-react';
 import { getStopsForFloor, RESIDENCE_FLOORS, ResidenceFloor } from '../data/residences';
 import { TimeOfDay, WeatherMode } from '../data/atmosphere';
@@ -60,17 +58,32 @@ interface TourHUDProps {
   cameraState?: { x: number; z: number; angleDeg: number };
   isPointerLocked?: boolean;
   onMinimapTeleport?: (index: number) => void;
-  hasCustomGlb?: boolean;
-  onUploadGlb?: (file: File) => void;
-  onClearGlb?: () => void;
-  useCyclesBaked?: boolean;
-  onToggleCyclesBaked?: () => void;
 }
 
-function detectRoomName(cam?: { x: number; z: number }): string {
-  if (!cam) return '03 · Formal Living';
+function detectRoomName(cam: { x: number; z: number } | undefined, floor: ResidenceFloor): string {
+  if (!cam) return floor.isDuplex ? '04 & 05 · Double-Height Salon' : '03 · Formal Living';
   const { x, z } = cam;
-  if (z > 5.5) return '5A · Big Balcony (Lake Side)';
+  if (z > 5.5) return floor.isDuplex ? '5A · Double-Height Sky Terrace' : '5A · Big Balcony (Lake Side)';
+  if (floor.isDuplex) {
+    if (x < -4.8) {
+      if (z >= 0.4) {
+        return floor.planType === 'inverted-duplex'
+          ? '04 · Carved Double-Height Sky Garden'
+          : x < -8.8
+            ? "6A · Parent's Dress & Bath"
+            : "06 · Parent's Bedroom";
+      }
+      return x < -7.4 ? '01 · External Foyer' : '02 · Foyer & Private Lift';
+    }
+    if (x > 4.8) {
+      if (z >= 0.6) return x < 6.8 ? '10A · Dress & Bath' : '10 · Lower Guest Suite';
+      return x < 6.8 ? '11A · Dress & Bath' : '11 · Lower Guest Suite';
+    }
+    if (z >= 0.4) return '04 & 05 · Double-Height Living & Dining';
+    if (x < -2.4) return '03 · Office (WFH)';
+    if (x > 3.1) return 'Rear Core · Floating Walnut Staircase';
+    return '07 · Duplex Open Kitchen';
+  }
   if (x < -4.8) {
     if (z >= 0.4) return x < -8.8 ? "4A · Parent's Dress & Bath" : "04 · Parent's Bedroom";
     return x < -7.4 ? '01 · External Foyer' : '02 · Foyer & Mandir';
@@ -111,11 +124,6 @@ export const TourHUD: React.FC<TourHUDProps> = ({
   cameraState,
   isPointerLocked,
   onMinimapTeleport,
-  hasCustomGlb,
-  onUploadGlb,
-  onClearGlb,
-  useCyclesBaked = false,
-  onToggleCyclesBaked,
 }) => {
   const [floorMenuOpen, setFloorMenuOpen] = useState(false);
   const [atmosphereOpen, setAtmosphereOpen] = useState(false);
@@ -125,7 +133,7 @@ export const TourHUD: React.FC<TourHUDProps> = ({
   const liveRoomName =
     duplexLevel === 'upper' && floor.isDuplex
       ? 'Upper Mezzanine · Entertainment & Master'
-      : detectRoomName(cameraState);
+      : detectRoomName(cameraState, floor);
   const ActiveTimeIcon =
     timeOfDay === 'morning'
       ? Sunrise
@@ -207,11 +215,21 @@ export const TourHUD: React.FC<TourHUDProps> = ({
             </div>
           </div>
 
-          {/* Center: Mode Switcher Pill (Dollhouse vs. Guided Tour vs. Free Walk FPV) */}
+          {/* Center: Mode Switcher Pill (3D Tower | 3D Floorplan | Walkthrough | Free Walk | Real Renders) */}
           <div className="pointer-events-auto hidden md:flex items-center glass-pill-light p-1 rounded-full">
             <button
+              onClick={() => onChangeMode('tower')}
+              className={`px-3 py-1.5 rounded-full text-[11px] font-medium tracking-[0.11em] uppercase inline-flex items-center gap-1.5 transition-all cursor-pointer ${mode === 'tower'
+                ? 'bg-[#1d1915] text-[#ebd09c] shadow-sm'
+                : 'text-[#5b5246] hover:text-[#1d1915]'
+                }`}
+            >
+              <Building2 className="w-3.5 h-3.5" />
+              3D Tower
+            </button>
+            <button
               onClick={() => onChangeMode('dollhouse')}
-              className={`px-3.5 py-1.5 rounded-full text-[11px] font-medium tracking-[0.12em] uppercase inline-flex items-center gap-1.5 transition-all cursor-pointer ${mode === 'dollhouse'
+              className={`px-3 py-1.5 rounded-full text-[11px] font-medium tracking-[0.11em] uppercase inline-flex items-center gap-1.5 transition-all cursor-pointer ${mode === 'dollhouse'
                 ? 'bg-[#1d1915] text-white shadow-sm'
                 : 'text-[#5b5246] hover:text-[#1d1915]'
                 }`}
@@ -221,7 +239,7 @@ export const TourHUD: React.FC<TourHUDProps> = ({
             </button>
             <button
               onClick={() => onChangeMode('walkthrough')}
-              className={`px-3.5 py-1.5 rounded-full text-[11px] font-medium tracking-[0.12em] uppercase inline-flex items-center gap-1.5 transition-all cursor-pointer ${mode === 'walkthrough'
+              className={`px-3 py-1.5 rounded-full text-[11px] font-medium tracking-[0.11em] uppercase inline-flex items-center gap-1.5 transition-all cursor-pointer ${mode === 'walkthrough'
                 ? 'bg-[#1d1915] text-white shadow-sm'
                 : 'text-[#5b5246] hover:text-[#1d1915]'
                 }`}
@@ -231,7 +249,7 @@ export const TourHUD: React.FC<TourHUDProps> = ({
             </button>
             <button
               onClick={() => onChangeMode('fpv')}
-              className={`px-3.5 py-1.5 rounded-full text-[11px] font-medium tracking-[0.12em] uppercase inline-flex items-center gap-1.5 transition-all cursor-pointer ${mode === 'fpv'
+              className={`px-3 py-1.5 rounded-full text-[11px] font-medium tracking-[0.11em] uppercase inline-flex items-center gap-1.5 transition-all cursor-pointer ${mode === 'fpv'
                 ? 'bg-[#1d1915] text-[#ebd09c] shadow-sm'
                 : 'text-[#5b5246] hover:text-[#1d1915]'
                 }`}
@@ -241,49 +259,20 @@ export const TourHUD: React.FC<TourHUDProps> = ({
             </button>
             <button
               onClick={onOpenGallery}
-              className="px-3.5 py-1.5 rounded-full text-[11px] font-medium tracking-[0.12em] uppercase inline-flex items-center gap-1.5 text-[#8a6328] hover:bg-[#1d1915] hover:text-[#ebd09c] transition-all cursor-pointer"
+              className="px-3 py-1.5 rounded-full text-[11px] font-medium tracking-[0.11em] uppercase inline-flex items-center gap-1.5 text-[#8a6328] hover:bg-[#1d1915] hover:text-[#ebd09c] transition-all cursor-pointer"
             >
               <Images className="w-3.5 h-3.5" />
               Real Renders
             </button>
           </div>
 
-          {/* Right: Import .GLB + Auto Tour + Book Viewing */}
+          {/* Right: Auto Tour + Book Viewing */}
           <div className="pointer-events-auto flex items-center gap-2">
-            {hasCustomGlb ? (
-              <button
-                onClick={onClearGlb}
-                className="glass-pill-light px-3 py-2 rounded-full text-[10px] font-semibold tracking-[0.12em] uppercase inline-flex items-center gap-1 text-[#9a3b26] hover:bg-[#1d1915] hover:text-white transition-all cursor-pointer"
-                title="Reset to built-in AURUM residence"
-              >
-                <X className="w-3.5 h-3.5" />
-                <span className="hidden lg:inline">Reset GLB</span>
-              </button>
-            ) : (
-              <label
-                className="glass-pill-light px-3 py-2 rounded-full text-[10px] font-medium tracking-[0.12em] uppercase inline-flex items-center gap-1.5 text-[#1d1915] hover:bg-[#1d1915] hover:text-[#ebd09c] transition-all cursor-pointer"
-                title="Load your own photorealistic Blender/Unreal .glb apartment model"
-              >
-                <Upload className="w-3.5 h-3.5" />
-                <span className="hidden lg:inline">Load .GLB</span>
-                <input
-                  type="file"
-                  accept=".glb,.gltf"
-                  className="hidden"
-                  onChange={(e) => {
-                    const file = e.target.files?.[0];
-                    if (file && onUploadGlb) onUploadGlb(file);
-                    e.target.value = '';
-                  }}
-                />
-              </label>
-            )}
-
             <button
               onClick={onToggleAutoPlay}
-              className={`glass-pill-light px-3.5 py-2 rounded-full text-[11px] font-medium tracking-[0.12em] uppercase inline-flex items-center gap-1.5 transition-all cursor-pointer ${isAutoPlaying
-                ? 'bg-[#1d1915] text-[#ebd09c] border-[#1d1915]'
-                : 'text-[#1d1915] hover:bg-[#1d1915] hover:text-white'
+              className={`px-3.5 py-2 rounded-full text-[11px] font-medium tracking-[0.12em] uppercase inline-flex items-center gap-1.5 transition-all cursor-pointer ${isAutoPlaying
+                ? 'bg-[#1d1915] text-[#ebd09c] border border-[#e3c07d]/50 shadow-md'
+                : 'glass-pill-light text-[#1d1915] hover:bg-[#1d1915] hover:text-white'
                 }`}
             >
               {isAutoPlaying ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
@@ -299,25 +288,10 @@ export const TourHUD: React.FC<TourHUDProps> = ({
           </div>
         </div>
 
-        {/* ===================== COLLAPSIBLE CYCLES GI + FINISHES + ATMOSPHERE PILLS ===================== */}
+        {/* ===================== COLLAPSIBLE FINISHES + ATMOSPHERE PILLS ===================== */}
         <div className="flex justify-end gap-2 mt-2.5 relative">
-          {/* Blender Cycles OptiX Path-Traced GI Toggle */}
-          {onToggleCyclesBaked && !hasCustomGlb && (
-            <button
-              onClick={onToggleCyclesBaked}
-              className={`pointer-events-auto rounded-full px-3.5 py-1.5 inline-flex items-center gap-1.5 text-[10px] font-semibold tracking-[0.14em] uppercase transition-all cursor-pointer shadow-sm ${
-                useCyclesBaked
-                  ? 'bg-[#1d1915] text-[#ebd09c] border border-[#d6b26e]/60'
-                  : 'glass-pill-light text-[#1d1915] hover:bg-[#1d1915] hover:text-[#ebd09c]'
-              }`}
-              title="Toggle Blender Cycles OptiX path-traced Global Illumination bake vs. Live PBR Finishes"
-            >
-              <Sparkles className="w-3.5 h-3.5 text-[#d6b26e]" />
-              <span>{useCyclesBaked ? 'Cycles GI · ON' : 'Cycles GI'}</span>
-            </button>
-          )}
-
-          {/* Live 3D Interior Finish Customizer Pill */}
+          {/* Live 3D Interior Finish Customizer Pill (hidden in exterior 3D Tower mode) */}
+          {mode !== 'tower' && (
           <div className="pointer-events-auto flex flex-col items-end">
             <button
               onClick={() => {
@@ -394,6 +368,7 @@ export const TourHUD: React.FC<TourHUDProps> = ({
               </div>
             )}
           </div>
+          )}
 
           <div className="pointer-events-auto flex flex-col items-end">
             <button
@@ -478,7 +453,55 @@ export const TourHUD: React.FC<TourHUDProps> = ({
       )}
 
       {/* ===================== BOTTOM OVERLAY ===================== */}
-      {mode === 'dollhouse' ? (
+      {mode === 'tower' ? (
+        /* Interactive 3D Exterior Tower Footer */
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-1">
+          <div className="pointer-events-auto glass-light rounded-2xl p-5 max-w-md text-[#1d1915] animate-fade-up">
+            <span className="text-[10px] font-semibold tracking-[0.22em] uppercase text-[#9a7337] block mb-1">
+              20 Storeys + 21st Sky Lounge · Sevasi Lakefront
+            </span>
+            <h2 className="font-serif-editorial text-3xl sm:text-4xl font-light text-[#1d1915] tracking-tight leading-none">
+              Interactive 3D Tower
+            </h2>
+            <p className="text-xs leading-relaxed text-[#5e554a] mt-2 mb-4">
+              Orbit 360° around the full building, podium pool, sports court &amp; Sevasi Lake. Click any glowing tier on the tower—or pick a residence type below:
+            </p>
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                onClick={() => {
+                  onSelectFloor(RESIDENCE_FLOORS[0]);
+                  onChangeMode('dollhouse');
+                }}
+                className="bg-[#1d1915] hover:bg-[#b58a48] text-white px-4 py-2 rounded-full text-[10px] font-semibold tracking-[0.13em] uppercase transition-all cursor-pointer"
+              >
+                4B2HK Apartment
+              </button>
+              <button
+                onClick={() => {
+                  onSelectFloor(RESIDENCE_FLOORS[2]);
+                  onChangeMode('dollhouse');
+                }}
+                className="border border-[#1d1915]/25 text-[#1d1915] hover:bg-[#1d1915] hover:text-[#ebd09c] px-4 py-2 rounded-full text-[10px] font-semibold tracking-[0.13em] uppercase transition-all cursor-pointer"
+              >
+                5BE2HK Duplex
+              </button>
+              <button
+                onClick={() => {
+                  onSelectFloor(RESIDENCE_FLOORS[3]);
+                  onChangeMode('dollhouse');
+                }}
+                className="border border-[#1d1915]/25 text-[#1d1915] hover:bg-[#1d1915] hover:text-[#ebd09c] px-4 py-2 rounded-full text-[10px] font-semibold tracking-[0.13em] uppercase transition-all cursor-pointer"
+              >
+                Inverted Sky Garden
+              </button>
+            </div>
+          </div>
+
+          <span className="glass-pill-light px-3.5 py-1.5 rounded-full text-[10px] tracking-[0.14em] uppercase text-[#5c5347] self-start sm:self-end">
+            Drag to orbit 360° · Scroll to zoom · Click any floor tier
+          </span>
+        </div>
+      ) : mode === 'dollhouse' ? (
         /* Dollhouse Mode Footer: Anchored bottom-left so it never overlaps the 3D floorplan */
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-1">
           <div className="pointer-events-auto glass-light rounded-2xl p-5 max-w-sm text-[#1d1915] animate-fade-up">
@@ -580,6 +603,7 @@ export const TourHUD: React.FC<TourHUDProps> = ({
             <Minimap
               floor={floor}
               activeStopIndex={activeStopIndex}
+              duplexLevel={duplexLevel}
               onSelectStop={(idx) => onMinimapTeleport?.(idx)}
               cameraState={cameraState}
             />
@@ -711,6 +735,7 @@ export const TourHUD: React.FC<TourHUDProps> = ({
             <Minimap
               floor={floor}
               activeStopIndex={activeStopIndex}
+              duplexLevel={activeStop.cameraPos[1] > 3.0 ? 'upper' : 'lower'}
               onSelectStop={onSelectStop}
               cameraState={cameraState}
             />
