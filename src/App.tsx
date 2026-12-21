@@ -11,8 +11,9 @@ import { ProjectInfoModal } from './components/ProjectInfoModal';
 import { LocationMapModal } from './components/LocationMapModal';
 import { RenderLightbox } from './components/RenderLightbox';
 import { BookingModal } from './components/BookingModal';
+import { Panorama360Viewer } from './three/Panorama360Viewer';
 
-type AppStage = 'hero' | 'viewer' | 'gallery';
+type AppStage = 'hero' | 'viewer' | 'gallery' | 'pano360';
 
 export function App() {
   // Default to Level 14 ("Horizon Residence") or Sky Duplex on ELLEMENTO
@@ -77,6 +78,11 @@ export function App() {
     setIsAutoPlaying(false);
     setGalleryCategory(category);
     setStage('gallery');
+  }, []);
+
+  const handleOpen360 = useCallback(() => {
+    setIsAutoPlaying(false);
+    setStage('pano360');
   }, []);
 
   const handleInspectRealRender = useCallback((src: string, title: string, subtitle?: string) => {
@@ -162,11 +168,23 @@ export function App() {
           onSelectFloor={setSelectedFloor}
           onEnterResidence={handleEnterResidence}
           onOpen3DTower={handleOpen3DTower}
+          onOpen360={handleOpen360}
           onOpenGallery={handleOpenGallery}
           onOpenDossier={() => setDossierOpen(true)}
           onOpenLocation={() => setLocationOpen(true)}
           onOpenBooking={() => setBookingOpen(true)}
           isZooming={isZooming}
+        />
+      ) : stage === 'pano360' ? (
+        <Panorama360Viewer
+          floor={selectedFloor}
+          onBackToHero={() => setStage('hero')}
+          onSwitchTo3D={(mode) => {
+            setViewerMode(mode);
+            setStage('viewer');
+          }}
+          onOpenGallery={() => handleOpenGallery('all')}
+          onOpenBooking={() => setBookingOpen(true)}
         />
       ) : stage === 'gallery' ? (
         <RealRendersShowcase
@@ -243,6 +261,7 @@ export function App() {
               setIsAutoPlaying(false);
               setStage('hero');
             }}
+            onOpen360={handleOpen360}
             onOpenGallery={() => handleOpenGallery('all')}
             onOpenBooking={() => setBookingOpen(true)}
             onInspectRealRender={(src, title, subtitle) =>

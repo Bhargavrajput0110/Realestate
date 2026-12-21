@@ -8,4 +8,5 @@ optix7cache.db
 blender/*.blend
 blender/*.blend1
 blender/*.glb
+blender/panoramas_out/
 

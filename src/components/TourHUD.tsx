@@ -17,6 +17,7 @@ import {
   Palette,
   Pause,
   Play,
+  Sparkles,
   Sun,
   Sunrise,
   Sunset,
@@ -52,6 +53,7 @@ interface TourHUDProps {
   isAutoPlaying: boolean;
   onToggleAutoPlay: () => void;
   onBackToHero: () => void;
+  onOpen360?: () => void;
   onOpenGallery: () => void;
   onOpenBooking: () => void;
   onInspectRealRender?: (src: string, title: string, subtitle?: string) => void;
@@ -118,6 +120,7 @@ export const TourHUD: React.FC<TourHUDProps> = ({
   isAutoPlaying,
   onToggleAutoPlay,
   onBackToHero,
+  onOpen360,
   onOpenGallery,
   onOpenBooking,
   onInspectRealRender,
@@ -257,6 +260,15 @@ export const TourHUD: React.FC<TourHUDProps> = ({
               <Footprints className="w-3.5 h-3.5" />
               Free Walk
             </button>
+            {onOpen360 && (
+              <button
+                onClick={onOpen360}
+                className="px-3 py-1.5 rounded-full text-[11px] font-semibold tracking-[0.11em] uppercase inline-flex items-center gap-1.5 bg-[#e3c07d]/25 text-[#6d4c14] hover:bg-[#1d1915] hover:text-[#ebd09c] transition-all cursor-pointer"
+              >
+                <Sparkles className="w-3.5 h-3.5" />
+                360° Ray-Traced
+              </button>
+            )}
             <button
               onClick={onOpenGallery}
               className="px-3 py-1.5 rounded-full text-[11px] font-medium tracking-[0.11em] uppercase inline-flex items-center gap-1.5 text-[#8a6328] hover:bg-[#1d1915] hover:text-[#ebd09c] transition-all cursor-pointer"
