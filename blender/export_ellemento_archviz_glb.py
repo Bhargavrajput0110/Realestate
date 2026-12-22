@@ -251,8 +251,8 @@ def add_sculpted_curtain(name, tx, tz, width, height, mat):
     return obj
 
 
-def add_sculpted_bed(name, tx, tz, rot_y_deg, width, mat_wood, mat_fabric, mat_linen, mat_throw, mat_marble, mat_brass, mat_glow):
-    """Build a realistic luxury sculpted bed with upholstered headboard, plush duvet, throw & twin nightstands."""
+def add_sculpted_bed(name, tx, tz, rot_y_deg, width, mat_wood, mat_fabric, mat_linen, mat_throw, mat_marble, mat_brass, mat_glow, mat_rug=None):
+    """Build a properly proportioned ₹1-2 Cr luxury bed (pushed cleanly to wall) with floating nightstands & area rug."""
     parent = bpy.data.objects.new(name, None)
     parent.location = tj(tx, 0, tz)
     parent.rotation_euler = Euler((0, 0, math.radians(rot_y_deg)), "XYZ")
@@ -264,35 +264,78 @@ def add_sculpted_bed(name, tx, tz, rot_y_deg, width, mat_wood, mat_fabric, mat_l
         o.location = tj(lx, ly, lz)
         return o
 
-    # Walnut platform base
-    child_box("frame", 0, 0.14, 0, width + 0.18, 0.24, 2.18, mat_wood, bev=0.015)
-    # Channel-tufted upholstered headboard (vertical ribs)
-    head_w = width + 0.56
-    panels = 7
+    # Soft woven bedroom rug extending nicely under the bed
+    if mat_rug is not None:
+        child_box("rug", 0, 0.008, 0.25, width + 1.05, 0.015, 2.35, mat_rug, bev=0.004)
+
+    # Slim walnut platform frame (real Indian king/queen scale: 1.52m-1.68m wide, 1.98m long)
+    child_box("frame", 0, 0.13, 0, width + 0.12, 0.22, 2.02, mat_wood, bev=0.014)
+    # Channel-tufted upholstered headboard (sleek proportions)
+    head_w = width + 0.34
+    panels = 6
     pw = head_w / panels
     for i in range(panels):
         px = -head_w / 2 + pw * (i + 0.5)
-        child_box(f"hb_{i}", px, 0.72, -1.04, pw - 0.012, 1.18, 0.13, mat_fabric, bev=0.03)
-    # Plush rounded mattress + duvet
-    child_box("mattress", 0, 0.38, 0.04, width, 0.32, 2.0, mat_linen, bev=0.07)
+        child_box(f"hb_{i}", px, 0.66, -0.98, pw - 0.01, 1.04, 0.11, mat_fabric, bev=0.025)
+    # Plush rounded mattress + crisp duvet
+    child_box("mattress", 0, 0.35, 0.03, width, 0.28, 1.92, mat_linen, bev=0.06)
     # Draped foot throw blanket
-    child_box("throw", 0, 0.43, 0.66, width + 0.04, 0.26, 0.68, mat_throw, bev=0.05)
+    child_box("throw", 0, 0.39, 0.62, width + 0.03, 0.23, 0.62, mat_throw, bev=0.045)
     # 2 plush angled pillows
     for sx_sign, pid in ((-1, "L"), (1, "R")):
-        p = child_box(f"pillow_{pid}", sx_sign * width * 0.24, 0.62, -0.72, width * 0.38, 0.28, 0.18, mat_linen, bev=0.06)
+        p = child_box(f"pillow_{pid}", sx_sign * width * 0.23, 0.56, -0.70, width * 0.36, 0.24, 0.16, mat_linen, bev=0.05)
         p.rotation_euler = Euler((math.radians(-22), 0, 0), "XYZ")
-    # Twin travertine nightstands + brass orb lamps
+    # Compact sleek floating nightstands (0.38m wide) + brass orb lamps
     for sx_sign, nid in ((-1, "L"), (1, "R")):
-        nx = sx_sign * (width / 2 + 0.42)
-        child_box(f"ns_{nid}", nx, 0.24, -0.76, 0.48, 0.46, 0.46, mat_marble, bev=0.012)
-        child_box(f"lamp_base_{nid}", nx, 0.54, -0.76, 0.10, 0.14, 0.10, mat_brass, bev=0.03)
-        bpy.ops.mesh.primitive_uv_sphere_add(segments=16, ring_count=12, radius=0.085, location=(0, 0, 0))
+        nx = sx_sign * (width / 2 + 0.30)
+        child_box(f"ns_{nid}", nx, 0.28, -0.74, 0.38, 0.34, 0.38, mat_marble, bev=0.01)
+        child_box(f"lamp_base_{nid}", nx, 0.50, -0.74, 0.08, 0.11, 0.08, mat_brass, bev=0.025)
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=14, ring_count=10, radius=0.07, location=(0, 0, 0))
         orb = bpy.context.active_object
         orb.name = f"{name}_orb_{nid}"
         orb.parent = parent
-        orb.location = tj(nx, 0.67, -0.76)
+        orb.location = tj(nx, 0.61, -0.74)
         orb.data.materials.append(mat_glow)
     return parent
+
+
+def add_wardrobe(name, tx, tz, rot_y_deg, width, mat_walnut, mat_bronze, mat_glass):
+    """Floor-to-ceiling luxury walnut & tinted-glass wardrobe with champagne-bronze frame."""
+    parent = bpy.data.objects.new(name, None)
+    parent.location = tj(tx, 0, tz)
+    parent.rotation_euler = Euler((0, 0, math.radians(rot_y_deg)), "XYZ")
+    bpy.context.collection.objects.link(parent)
+
+    def cbox(cname, lx, ly, lz, sx, sy, sz, mat, bev=0.006):
+        o = add_box(f"{name}_{cname}", 0, 0, 0, sx, sy, sz, mat, bevel=bev)
+        o.parent = parent
+        o.location = tj(lx, ly, lz)
+        return o
+
+    cbox("body", 0, 1.48, 0, width, 2.96, 0.56, mat_walnut, bev=0.008)
+    doors = max(2, int(round(width / 0.62)))
+    dw = width / doors
+    for i in range(doors):
+        dx = -width / 2 + dw * (i + 0.5)
+        cbox(f"frame_{i}", dx, 1.48, 0.285, dw - 0.02, 2.90, 0.025, mat_bronze, bev=0.004)
+        cbox(f"pane_{i}", dx, 1.48, 0.295, dw - 0.07, 2.82, 0.015, mat_glass, bev=0)
+
+
+def add_bedroom_tv_console(name, tx, tz, rot_y_deg, width, mat_walnut, mat_oled):
+    """Floating walnut media credenza + wall-mounted 55-inch OLED TV."""
+    parent = bpy.data.objects.new(name, None)
+    parent.location = tj(tx, 0, tz)
+    parent.rotation_euler = Euler((0, 0, math.radians(rot_y_deg)), "XYZ")
+    bpy.context.collection.objects.link(parent)
+
+    def cbox(cname, lx, ly, lz, sx, sy, sz, mat, bev=0.008):
+        o = add_box(f"{name}_{cname}", 0, 0, 0, sx, sy, sz, mat, bevel=bev)
+        o.parent = parent
+        o.location = tj(lx, ly, lz)
+        return o
+
+    cbox("console", 0, 0.36, 0, width, 0.30, 0.38, mat_walnut, bev=0.01)
+    cbox("tv", 0, 1.28, -0.14, min(1.38, width * 0.78), 0.78, 0.03, mat_oled, bev=0.004)
 
 
 _MODEL_CACHE = {}
@@ -641,11 +684,34 @@ def build_scene():
     import_gltf_model("potted_plant_01/potted_plant_01.gltf", "Balcony_PlantL", -1.95, 0.0, 7.25, target_height=1.25)
     import_gltf_model("potted_plant_01/potted_plant_01.gltf", "Balcony_PlantR", 3.95, 0.0, 7.25, target_height=1.25)
 
-    # ===================== 7. FOUR LUXURY SCULPTED BEDROOM SUITES =====================
-    add_sculpted_bed("Bed_Parent", -6.85, 3.15, 0, 1.85, mat_walnut, mat_fabric, mat_linen, mat_throw_olive, mat_marble, mat_brass, mat_lamp_glow)
-    add_sculpted_bed("Bed_Master", 8.85, 3.15, -90, 2.0, mat_walnut, mat_fabric, mat_linen, mat_throw_terra, mat_marble, mat_brass, mat_lamp_glow)
-    add_sculpted_bed("Bed_Kids", 8.85, -3.15, -90, 1.65, mat_walnut, mat_fabric, mat_linen, mat_throw_sage, mat_marble, mat_brass, mat_lamp_glow)
-    add_sculpted_bed("Bed_Guest", 2.85, -3.65, 0, 1.65, mat_walnut, mat_fabric, mat_linen, mat_throw_olive, mat_marble, mat_brass, mat_lamp_glow)
+    # ===================== 7. FOUR PROPERLY PROPORTIONED ₹1–2 CR LUXURY BEDROOM SUITES =====================
+    # 04 Parent's Bedroom (x: -8.8..-4.8, z: 0.4..5.6 -> 4.0m x 5.2m): Bed flush against south wall + Wardrobe + TV + Window Chair + Plant
+    add_sculpted_bed("Bed_Parent", -6.85, 1.55, 0, 1.56, mat_walnut, mat_fabric, mat_linen, mat_throw_olive, mat_marble, mat_brass, mat_lamp_glow, mat_rug)
+    add_wardrobe("Wardrobe_Parent", -8.40, 3.65, 90, 2.2, mat_walnut, mat_bronze, mat_glass)
+    add_bedroom_tv_console("TV_Parent", -5.08, 3.65, -90, 1.65, mat_walnut, mat_oled)
+    import_gltf_model("mid_century_lounge_chair/mid_century_lounge_chair.gltf", "Chair_Parent", -6.2, 0.02, 4.75, rot_y_deg=155, target_height=0.82)
+    add_sculpted_curtain("Curtain_Parent", -5.45, 5.42, 0.72, H - 0.14, mat_curtain)
+
+    # 10 Master Bedroom (x: 6.8..10.8, z: 0.6..5.6 -> 4.0m x 5.0m): King bed flush against west bath wall facing East glass + Wardrobe + TV + Reading Chair + Plant
+    add_sculpted_bed("Bed_Master", 7.98, 3.15, 90, 1.66, mat_walnut, mat_fabric, mat_linen, mat_throw_terra, mat_marble, mat_brass, mat_lamp_glow, mat_rug)
+    add_wardrobe("Wardrobe_Master", 9.15, 0.98, 0, 2.1, mat_walnut, mat_bronze, mat_glass)
+    add_bedroom_tv_console("TV_Master", 10.48, 3.15, -90, 1.75, mat_walnut, mat_oled)
+    import_gltf_model("modern_arm_chair_01/modern_arm_chair_01.gltf", "Chair_Master", 9.85, 0.02, 4.75, rot_y_deg=-135, target_height=0.82)
+    import_gltf_model("potted_plant_04/potted_plant_04.gltf", "Plant_Master", 7.35, 0.02, 5.05, target_height=1.35)
+    add_sculpted_curtain("Curtain_Master", 10.15, 5.42, 0.78, H - 0.14, mat_curtain)
+
+    # 11 Kid's Bedroom (x: 6.8..10.8, z: -5.6..-0.6 -> 4.0m x 5.0m): Queen bed flush against west wall + Wardrobe + Study Desk + Chair
+    add_sculpted_bed("Bed_Kids", 7.95, -3.15, 90, 1.48, mat_walnut, mat_fabric, mat_linen, mat_throw_sage, mat_marble, mat_brass, mat_lamp_glow, mat_rug)
+    add_wardrobe("Wardrobe_Kids", 9.15, -5.22, 0, 2.0, mat_walnut, mat_bronze, mat_glass)
+    add_box("Kids_DeskTop", 9.75, 0.75, -1.02, 1.45, 0.05, 0.62, mat_walnut, bevel=0.008)
+    add_box("Kids_DeskLegL", 9.08, 0.37, -1.02, 0.06, 0.74, 0.56, mat_bronze, bevel=0.004)
+    add_box("Kids_DeskLegR", 10.42, 0.37, -1.02, 0.06, 0.74, 0.56, mat_bronze, bevel=0.004)
+    import_gltf_model("dining_chair_02/dining_chair_02.gltf", "Chair_KidsDesk", 9.75, 0.02, -1.62, rot_y_deg=0, target_height=0.84)
+
+    # 09 Guest Bedroom (x: 0.8..4.8, z: -5.6..-1.0 -> 4.0m x 4.6m): Queen bed flush against back wall + Wardrobe + TV Console
+    add_sculpted_bed("Bed_Guest", 2.85, -4.45, 0, 1.52, mat_walnut, mat_fabric, mat_linen, mat_throw_olive, mat_marble, mat_brass, mat_lamp_glow, mat_rug)
+    add_wardrobe("Wardrobe_Guest", 1.18, -3.35, 90, 2.1, mat_walnut, mat_bronze, mat_glass)
+    add_bedroom_tv_console("TV_Guest", 4.52, -3.35, -90, 1.55, mat_walnut, mat_oled)
 
     # ===================== 8. ARCHITECTURAL LIGHTING FOR CYCLES OPTIX BAKE =====================
     # Golden-hour Sun streaming through Lakefront (+Z) glass
