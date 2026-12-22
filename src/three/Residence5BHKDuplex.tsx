@@ -86,6 +86,56 @@ function DuplexSkyTree({ position, height = 3.6 }: { position: [number, number, 
   );
 }
 
+/** Architectural walnut door frame + top transom wall header + ajar luxury walnut door leaf with brass handle */
+function DuplexDoorway({
+  position,
+  rotationY = 0,
+  width = 1.32,
+  wallHeight = 3.29,
+}: {
+  position: [number, number, number];
+  rotationY?: number;
+  width?: number;
+  wallHeight?: number;
+}) {
+  const doorH = 2.28;
+  const headerH = wallHeight - doorH;
+  return (
+    <group position={position} rotation={[0, rotationY, 0]}>
+      {/* Solid plaster header wall above doorway (connects walls cleanly to ceiling!) */}
+      <mesh position={[0, doorH + headerH / 2, 0]}>
+        <boxGeometry args={[width, headerH, 0.18]} />
+        <meshStandardMaterial color="#f0ebe2" roughness={0.84} />
+      </mesh>
+      {/* Walnut door jambs & lintel casing */}
+      <mesh position={[-width / 2 + 0.035, doorH / 2, 0]}>
+        <boxGeometry args={[0.07, doorH, 0.21]} />
+        <meshStandardMaterial color="#5c3e28" roughness={0.46} />
+      </mesh>
+      <mesh position={[width / 2 - 0.035, doorH / 2, 0]}>
+        <boxGeometry args={[0.07, doorH, 0.21]} />
+        <meshStandardMaterial color="#5c3e28" roughness={0.46} />
+      </mesh>
+      <mesh position={[0, doorH - 0.035, 0]}>
+        <boxGeometry args={[width, 0.07, 0.21]} />
+        <meshStandardMaterial color="#5c3e28" roughness={0.46} />
+      </mesh>
+      {/* Ajar Luxury Walnut Flush Door Leaf (swung open 68° into room so player walks right through!) */}
+      <group position={[-width / 2 + 0.07, 0, 0]} rotation={[0, 1.18, 0]}>
+        <mesh position={[(width - 0.16) / 2, (doorH - 0.06) / 2, 0]}>
+          <boxGeometry args={[width - 0.16, doorH - 0.06, 0.045]} />
+          <meshStandardMaterial color="#6e4b32" roughness={0.42} />
+        </mesh>
+        {/* Brushed brass lever handle */}
+        <mesh position={[width - 0.28, 1.02, 0.04]}>
+          <boxGeometry args={[0.13, 0.025, 0.04]} />
+          <meshStandardMaterial color="#cfa963" metalness={0.85} roughness={0.25} />
+        </mesh>
+      </group>
+    </group>
+  );
+}
+
 /** Complete wall-mounted luxury ensuite bathroom for 5BE2HK Duplex (every fixture flush against its wall!) */
 function DuplexLuxuryBathroom({
   centerX,
@@ -351,6 +401,56 @@ export const Residence5BHKDuplex: React.FC<Residence5BHKDuplexProps> = ({
         <DuplexWall position={[9.5, lowerWallH / 2, 0.6]} size={[2.6, lowerWallH, 0.18]} textures={textures} photoMaps={photoMaps} />
         <DuplexWall position={[9.5, lowerWallH / 2, -0.6]} size={[2.6, lowerWallH, 0.18]} textures={textures} photoMaps={photoMaps} />
         <DuplexWall position={[6.8, lowerWallH / 2, -3.9]} size={[0.16, lowerWallH, 3.4]} travertine textures={textures} photoMaps={photoMaps} />
+
+        {/* Proper Architectural Door Frames, Headers & Open Walnut Doors for East Wing Bedrooms (10 & 11) */}
+        <DuplexDoorway position={[7.5, 0, 0.6]} width={1.4} wallHeight={lowerWallH} />
+        <DuplexDoorway position={[7.5, 0, -0.6]} rotationY={Math.PI} width={1.4} wallHeight={lowerWallH} />
+
+        {/* Complete East Exterior Floor-to-Ceiling Glass Curtain Wall (x = 10.8, z: -5.6..+5.6) & North Bedroom Glass (z = 5.6) */}
+        <group>
+          {/* East Curtain Wall Tracks & Mullions */}
+          <mesh position={[10.78, 0.04, 0]}>
+            <boxGeometry args={[0.08, 0.08, 11.2]} />
+            <meshStandardMaterial color="#383633" metalness={0.65} roughness={0.32} />
+          </mesh>
+          <mesh position={[10.78, lowerWallH - 0.04, 0]}>
+            <boxGeometry args={[0.08, 0.08, 11.2]} />
+            <meshStandardMaterial color="#383633" metalness={0.65} roughness={0.32} />
+          </mesh>
+          {[-5.55, -3.7, -1.85, -0.6, 0.6, 1.85, 3.7, 5.55].map((mz, mi) => (
+            <mesh key={`em-${mi}`} position={[10.78, lowerWallH / 2, mz]}>
+              <boxGeometry args={[0.07, lowerWallH, 0.06]} />
+              <meshStandardMaterial color="#383633" metalness={0.65} roughness={0.32} />
+            </mesh>
+          ))}
+          {isInterior && (
+            <mesh position={[10.78, lowerWallH / 2, 0]}>
+              <boxGeometry args={[0.02, lowerWallH - 0.08, 11.12]} />
+              <meshStandardMaterial color="#d8e7f0" transparent opacity={0.14} roughness={0.08} />
+            </mesh>
+          )}
+          {/* North Guest Bedroom 10 Glass Facade (x: 6.8..10.8, z = 5.58) */}
+          <mesh position={[8.8, 0.04, 5.58]}>
+            <boxGeometry args={[4.0, 0.08, 0.08]} />
+            <meshStandardMaterial color="#383633" metalness={0.65} roughness={0.32} />
+          </mesh>
+          <mesh position={[8.8, lowerWallH - 0.04, 5.58]}>
+            <boxGeometry args={[4.0, 0.08, 0.08]} />
+            <meshStandardMaterial color="#383633" metalness={0.65} roughness={0.32} />
+          </mesh>
+          {[6.85, 8.15, 9.45, 10.75].map((mx, mi) => (
+            <mesh key={`nm-${mi}`} position={[mx, lowerWallH / 2, 5.58]}>
+              <boxGeometry args={[0.06, lowerWallH, 0.07]} />
+              <meshStandardMaterial color="#383633" metalness={0.65} roughness={0.32} />
+            </mesh>
+          ))}
+          {isInterior && (
+            <mesh position={[8.8, lowerWallH / 2, 5.58]}>
+              <boxGeometry args={[3.92, lowerWallH - 0.08, 0.02]} />
+              <meshStandardMaterial color="#d8e7f0" transparent opacity={0.14} roughness={0.08} />
+            </mesh>
+          )}
+        </group>
       </group>
 
       {/* ===================== DOUBLE-HEIGHT SALON ARCHITECTURE (5.85m Tall! Video 1:35 & duplex-penthouse.jpg!) ===================== */}
