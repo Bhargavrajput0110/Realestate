@@ -99,6 +99,7 @@ function CameraRig({
   const prevModeRef = useRef<ViewerMode>(mode);
   const floorHeightRef = useRef(0);
   const autoLevelSyncRef = useRef<'lower' | 'upper'>(duplexLevel);
+  const lastReportedCam = useRef({ x: 999, z: 999, a: 999, t: 0 });
 
   const syncEulerFromLookAt = (from: THREE.Vector3, to: THREE.Vector3) => {
     const dir = new THREE.Vector3().subVectors(to, from).normalize();
@@ -400,11 +401,22 @@ function CameraRig({
       controlsRef.current.update();
     }
 
-    if (onCameraUpdate && mode !== 'tower') {
-      const dir = new THREE.Vector3();
-      camera.getWorldDirection(dir);
-      const angleDeg = (Math.atan2(dir.z, dir.x) * 180) / Math.PI;
-      onCameraUpdate(camera.position.x, camera.position.z, angleDeg);
+    if (onCameraUpdate && (mode === 'fpv' || mode === 'walkthrough')) {
+      const now = performance.now();
+      if (now - lastReportedCam.current.t > 240) {
+        const dir = new THREE.Vector3();
+        camera.getWorldDirection(dir);
+        const angleDeg = (Math.atan2(dir.z, dir.x) * 180) / Math.PI;
+        const prev = lastReportedCam.current;
+        if (
+          Math.abs(camera.position.x - prev.x) > 0.12 ||
+          Math.abs(camera.position.z - prev.z) > 0.12 ||
+          Math.abs(angleDeg - prev.a) > 4
+        ) {
+          lastReportedCam.current = { x: camera.position.x, z: camera.position.z, a: angleDeg, t: now };
+          onCameraUpdate(camera.position.x, camera.position.z, angleDeg);
+        }
+      }
     }
   });
 

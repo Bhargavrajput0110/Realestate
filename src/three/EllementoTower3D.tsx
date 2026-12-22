@@ -331,11 +331,11 @@ export const EllementoTower3D: React.FC<EllementoTower3DProps> = ({
           />
         </mesh>
 
-        {/* Real V-Ray Elevation Photo UV-Projected onto North (+Z) and South (-Z) 3D Tower Faces! */}
+        {/* Real V-Ray Elevation Photo UV-Projected onto North (+Z) and South (-Z) 3D Tower Faces (offset cleanly from core & balconies to prevent Z-fighting!) */}
         {[1, -1].map((side) => (
           <mesh
             key={`vray-facade-${side}`}
-            position={[0, (21.5 * F - PODIUM_H) / 2 + 0.1, side * (TOWER_D / 2 + 0.09)]}
+            position={[0, (21.5 * F - PODIUM_H) / 2 + 0.1, side * (TOWER_D / 2 + 0.03)]}
             rotation={[0, side === 1 ? 0 : Math.PI, 0]}
           >
             <planeGeometry args={[TOWER_W + 0.04, 21.5 * F + PODIUM_H + 0.2]} />
