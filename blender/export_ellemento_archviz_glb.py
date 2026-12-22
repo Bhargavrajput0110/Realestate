@@ -295,8 +295,20 @@ def add_sculpted_bed(name, tx, tz, rot_y_deg, width, mat_wood, mat_fabric, mat_l
     return parent
 
 
+_MODEL_CACHE = {}
+
+
 def import_gltf_model(rel_path, name, tx, ty, tz, rot_y_deg=0, target_width=None, target_height=None):
-    """Import a real sculpted CC0 Poly Haven .gltf model, normalize scale & ground it cleanly."""
+    """Import a real sculpted CC0 Poly Haven .gltf model ONCE and instance its mesh data for repeats (5x smaller GLB!)."""
+    cache_key = (rel_path, target_width, target_height)
+    if cache_key in _MODEL_CACHE:
+        src_mesh = _MODEL_CACHE[cache_key]
+        obj = bpy.data.objects.new(name, src_mesh)
+        bpy.context.collection.objects.link(obj)
+        obj.location = tj(tx, ty, tz)
+        obj.rotation_euler = Euler((0, 0, math.radians(rot_y_deg)), "XYZ")
+        return obj
+
     full = os.path.join(MODELS_DIR, rel_path)
     if not os.path.exists(full):
         print(f"[Warn] Missing model: {full}")
@@ -356,6 +368,14 @@ def import_gltf_model(rel_path, name, tx, ty, tz, rot_y_deg=0, target_width=None
         v.co.z = (v.co.z - min_z) * scale
     obj.data.update()
 
+    # Light decimation on ultra-dense scanned assets (>12k tris) for silky 60 FPS mobile rendering
+    if len(obj.data.polygons) > 12000:
+        dec = obj.modifiers.new(name="OptDecimate", type="DECIMATE")
+        dec.ratio = min(0.55, 8000.0 / len(obj.data.polygons))
+        bpy.context.view_layer.objects.active = obj
+        bpy.ops.object.modifier_apply(modifier=dec.name)
+
+    _MODEL_CACHE[cache_key] = obj.data
     obj.location = tj(tx, ty, tz)
     obj.rotation_euler = Euler((0, 0, math.radians(rot_y_deg)), "XYZ")
     return obj
@@ -515,13 +535,20 @@ def build_scene():
     wall("W_KidsBath", 6.8, -3.9, 0.16, 3.4, trav=True)
 
     # Real 3D Physical Fluted Teak Wall Slats on Left & Right Salon Feature Walls!
-    # (Kept separate from wall_objs so Arch_Walls lightmap UVs stay huge and silky-clean!)
+    # Merged into 1 draw call (Arch_TeakSlats) for silky 60 FPS rendering!
+    slat_objs = []
     for idx in range(28):
         z_pos = 1.9 + idx * 0.135
-        add_box(f"SlatL_{idx}", -4.67, H / 2, z_pos, 0.045, H - 0.12, 0.085, mat_teak, bevel=0.004)
+        slat_objs.append(add_box(f"SlatL_{idx}", -4.67, H / 2, z_pos, 0.045, H - 0.12, 0.085, mat_teak, bevel=0.004))
     for idx in range(30):
         z_pos = 1.45 + idx * 0.135
-        add_box(f"SlatR_{idx}", 4.67, H / 2, z_pos, 0.045, H - 0.12, 0.085, mat_teak, bevel=0.004)
+        slat_objs.append(add_box(f"SlatR_{idx}", 4.67, H / 2, z_pos, 0.045, H - 0.12, 0.085, mat_teak, bevel=0.004))
+    bpy.ops.object.select_all(action="DESELECT")
+    for s in slat_objs:
+        s.select_set(True)
+    bpy.context.view_layer.objects.active = slat_objs[0]
+    bpy.ops.object.join()
+    bpy.context.active_object.name = "Arch_TeakSlats"
 
     # Freestanding Charcoal TV Divider & 75" OLED Screen (between Formal Living & Dining)
     wall_objs.append(add_box("TV_Divider", -0.82, 1.48, 3.65, 0.14, 2.96, 2.25, mat_charcoal, bevel=0.012))
@@ -658,20 +685,29 @@ def build_scene():
         bpy.context.collection.objects.link(lobj)
 
     # ===================== 9. BAKE CYCLES OPTIX LIGHTMAPS ON UV1 =====================
-    join_and_bake_group(floor_objs, "Arch_Floor", "4bhk_floor_lm.jpg", res=2048)
-    join_and_bake_group(wall_objs, "Arch_Walls", "4bhk_walls_lm.jpg", res=2048)
+    join_and_bake_group(floor_objs, "Arch_Floor", "4bhk_floor_lm.jpg", res=1536)
+    join_and_bake_group(wall_objs, "Arch_Walls", "4bhk_walls_lm.jpg", res=1536)
     join_and_bake_group(ceiling_objs, "Arch_Ceiling", "4bhk_ceiling_lm.jpg", res=1024)
 
-    # ===================== 10. EXPORT CLEAN COMPACT GLB =====================
-    print(f"[Export] Writing {OUT_GLB}...")
+    # Downscale any oversized (>1024px) embedded furniture textures before GLB export for fast web/mobile loading!
+    for img in bpy.data.images:
+        if img.size[0] > 1024 or img.size[1] > 1024:
+            if not img.name.endswith("_LM"):
+                try:
+                    img.scale(min(1024, img.size[0]), min(1024, img.size[1]))
+                except Exception:
+                    pass
+
+    # ===================== 10. EXPORT CLEAN COMPACT WEBP-TEXTURED GLB =====================
+    print(f"[Export] Writing optimized {OUT_GLB}...")
     bpy.ops.export_scene.gltf(
         filepath=OUT_GLB,
         export_format="GLB",
         export_texcoords=True,
         export_normals=True,
         export_materials="EXPORT",
-        export_image_format="JPEG",
-        export_jpeg_quality=78,
+        export_image_format="WEBP",
+        export_image_quality=76,
         export_apply=True,
         export_lights=False,
         export_cameras=False,
