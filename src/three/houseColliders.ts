@@ -5,6 +5,8 @@
  *  - Residence5BHKDuplex Lower & Upper (Brochure Pages 25–26: Regular & Inverted 5BE2HK + WFH Duplex)
  */
 
+import { CAD_BOUNDS_4BHK, CAD_COLLIDERS_4BHK } from './cadColliders4BHK';
+
 export type AABB2D = [number, number, number, number];
 
 export const PLAYER_RADIUS = 0.32;
@@ -98,7 +100,26 @@ export const COLLIDERS_5BHK_UPPER: AABB2D[] = [
 ];
 
 export function collidesLower(x: number, z: number, isDuplex: boolean, isInverted: boolean): boolean {
-  // Perimeter bounds
+  if (!isDuplex) {
+    // 100% Exact AutoCAD (.dwg) Unit A Wall Colliders & Bounds!
+    if (
+      x < CAD_BOUNDS_4BHK.minX ||
+      x > CAD_BOUNDS_4BHK.maxX ||
+      z < CAD_BOUNDS_4BHK.minZ ||
+      z > CAD_BOUNDS_4BHK.maxZ
+    ) {
+      return true;
+    }
+    const r = 0.24;
+    for (const [minX, maxX, minZ, maxZ] of CAD_COLLIDERS_4BHK) {
+      if (x + r > minX && x - r < maxX && z + r > minZ && z - r < maxZ) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  // Perimeter bounds (5BE2HK Duplex)
   const maxBalconyZ = 7.85;
   if (x < -10.45 || x > 10.45 || z < -5.28 || z > maxBalconyZ) return true;
 
