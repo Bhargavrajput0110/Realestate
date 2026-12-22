@@ -9,14 +9,6 @@ import {
   useProgress,
   useTexture,
 } from '@react-three/drei';
-import {
-  Bloom,
-  EffectComposer,
-  N8AO,
-  ToneMapping,
-  Vignette,
-} from '@react-three/postprocessing';
-import { ToneMappingMode } from 'postprocessing';
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
 import {
   DOLLHOUSE_CAMERA,
@@ -619,7 +611,7 @@ function SceneContent({
       tex.wrapS = THREE.RepeatWrapping;
       tex.wrapT = THREE.RepeatWrapping;
       tex.repeat.set(rx, ry);
-      tex.anisotropy = isMobile ? 4 : 8;
+      tex.anisotropy = isMobile ? 2 : 4;
       if (isColor) tex.colorSpace = THREE.SRGBColorSpace;
       tex.needsUpdate = true;
       return tex;
@@ -675,23 +667,17 @@ function SceneContent({
         intensity={sunIntensity}
         color={timePreset.sunColor}
         castShadow
-        shadow-mapSize={isMobile ? [1024, 1024] : [2048, 2048]}
+        shadow-mapSize={[1024, 1024]}
         shadow-camera-left={isTower ? -22 : -12}
         shadow-camera-right={isTower ? 22 : 12}
         shadow-camera-top={isTower ? 22 : 10}
         shadow-camera-bottom={isTower ? -14 : -10}
-        shadow-bias={-0.0003}
-        shadow-normalBias={0.025}
+        shadow-bias={-0.0004}
+        shadow-normalBias={0.03}
       />
-      <directionalLight position={[12, 9, -10]} intensity={timeOfDay === 'night' ? 0.24 : 0.44} color="#c4daf5" />
 
       {!isTower && (
-        <>
-          <pointLight position={[0.0, 2.8, 3.2]} intensity={lampIntensity * 1.1} distance={16} decay={1.8} color="#fff0dc" />
-          <pointLight position={[-6.8, 2.7, 3.0]} intensity={lampIntensity * 0.9} distance={12} decay={1.8} color="#fff1df" />
-          <pointLight position={[8.2, 2.7, 2.8]} intensity={lampIntensity * 0.9} distance={12} decay={1.8} color="#fff1df" />
-          <pointLight position={[-1.8, 2.65, -2.5]} intensity={lampIntensity * 0.85} distance={12} decay={1.8} color="#ffefd8" />
-        </>
+        <pointLight position={[0.0, 2.8, 2.2]} intensity={lampIntensity * 1.15} distance={18} decay={1.6} color="#fff0dc" />
       )}
 
       <Environment
@@ -751,42 +737,9 @@ function SceneContent({
       )}
 
       {mode === 'dollhouse' && (
-        <ContactShadows position={[0, -0.29, 0]} frames={1} resolution={512} opacity={0.34} scale={28} blur={2.2} far={8} color="#3a332a" />
+        <ContactShadows position={[0, -0.29, 0]} frames={1} resolution={256} opacity={0.32} scale={28} blur={2.0} far={8} color="#3a332a" />
       )}
       <DollhousePins visible={mode === 'dollhouse'} stops={stops} onSelectStop={onSelectStop} />
-
-      {/* Adaptive ArchViz Post-Processing: halfRes N8AO on Desktop (3x faster, silky smooth), lightweight Bloom+ACES on Mobile */}
-      {isMobile ? (
-        <EffectComposer multisampling={0}>
-          <Bloom
-            mipmapBlur
-            luminanceThreshold={1.15}
-            intensity={timeOfDay === 'night' ? 0.45 : 0.28}
-            radius={0.55}
-          />
-          <ToneMapping mode={ToneMappingMode.ACES_FILMIC} />
-        </EffectComposer>
-      ) : (
-        <EffectComposer multisampling={2}>
-          <N8AO
-            halfRes
-            aoSamples={12}
-            denoiseSamples={4}
-            aoRadius={isTower ? 1.5 : 0.85}
-            intensity={isTower ? 1.45 : 1.75}
-            distanceFalloff={0.85}
-            color="#211b15"
-          />
-          <Bloom
-            mipmapBlur
-            luminanceThreshold={1.12}
-            intensity={timeOfDay === 'night' ? 0.52 : 0.34}
-            radius={0.62}
-          />
-          <Vignette eskil={false} offset={0.22} darkness={0.24} />
-          <ToneMapping mode={ToneMappingMode.ACES_FILMIC} />
-        </EffectComposer>
-      )}
     </group>
   );
 }
@@ -859,12 +812,12 @@ export const ApartmentScene: React.FC<ApartmentSceneProps> = React.memo(
       <div className={`w-full h-full relative ${mode === 'fpv' ? 'cursor-grab active:cursor-grabbing touch-none' : ''}`}>
         <Canvas
           shadows
-          dpr={isMobile ? [1, 1.35] : [1, 1.75]}
+          dpr={isMobile ? [1, 1.15] : [1, 1.35]}
           camera={{ position: DOLLHOUSE_CAMERA.position, fov: 44, near: 0.1, far: 160 }}
           gl={{
-            antialias: false,
+            antialias: true,
             powerPreference: 'high-performance',
-            toneMapping: THREE.NoToneMapping,
+            toneMapping: THREE.ACESFilmicToneMapping,
             toneMappingExposure: timePreset.exposure,
           }}
         >

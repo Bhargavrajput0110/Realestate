@@ -59,7 +59,7 @@ function HeroTowerSceneContent({
         intensity={1.55}
         color="#ffdfb8"
         castShadow
-        shadow-mapSize={isMobile ? [1024, 1024] : [2048, 2048]}
+        shadow-mapSize={[1024, 1024]}
         shadow-camera-left={-18}
         shadow-camera-right={18}
         shadow-camera-top={20}
@@ -108,7 +108,7 @@ export const HeroTowerCanvas: React.FC<HeroTowerCanvasProps> = ({
   return (
     <Canvas
       shadows
-      dpr={isMobile ? [1, 1.35] : [1, 1.75]}
+      dpr={isMobile ? [1, 1.15] : [1, 1.35]}
       camera={{ position: [0, 3.4, 27.5], fov: 35, near: 0.2, far: 160 }}
       gl={{
         antialias: true,
