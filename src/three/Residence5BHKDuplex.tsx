@@ -116,22 +116,11 @@ function DuplexDoorway({
         <boxGeometry args={[0.07, doorH, 0.21]} />
         <meshStandardMaterial color="#5c3e28" roughness={0.46} />
       </mesh>
+      {/* Subtle walnut architectural door casing (clean open portal so hallway stays 100% unobstructed) */}
       <mesh position={[0, doorH - 0.035, 0]}>
         <boxGeometry args={[width, 0.07, 0.21]} />
         <meshStandardMaterial color="#5c3e28" roughness={0.46} />
       </mesh>
-      {/* Ajar Luxury Walnut Flush Door Leaf (swung open 80° INWARD into bedroom so hallway is 100% clear!) */}
-      <group position={[width / 2 - 0.07, 0, 0]} rotation={[0, 1.38, 0]}>
-        <mesh position={[-(width - 0.16) / 2, (doorH - 0.06) / 2, 0]}>
-          <boxGeometry args={[width - 0.16, doorH - 0.06, 0.045]} />
-          <meshStandardMaterial color="#6e4b32" roughness={0.42} />
-        </mesh>
-        {/* Brushed brass lever handle */}
-        <mesh position={[-(width - 0.28), 1.02, 0.04]}>
-          <boxGeometry args={[0.13, 0.025, 0.04]} />
-          <meshStandardMaterial color="#cfa963" metalness={0.85} roughness={0.25} />
-        </mesh>
-      </group>
     </group>
   );
 }
