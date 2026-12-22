@@ -32,8 +32,8 @@ const Ue5PanoramaViewer = lazy(() =>
 type AppStage = 'hero' | 'viewer' | 'gallery' | 'ue5-tour';
 
 export function App() {
-  // Default to Level 14 ("Horizon Residence") or Sky Duplex on ELLEMENTO
-  const [selectedFloor, setSelectedFloor] = useState<ResidenceFloor>(RESIDENCE_FLOORS[3]);
+  // Default to Level 05 (4B2HK Luxury Show Flat with real BlenderKit furniture & CAD geometry)
+  const [selectedFloor, setSelectedFloor] = useState<ResidenceFloor>(RESIDENCE_FLOORS[0]);
   const [stage, setStage] = useState<AppStage>('hero');
   const [galleryCategory, setGalleryCategory] = useState<RenderCategory>('all');
   const [isZooming, setIsZooming] = useState(false);
