@@ -390,9 +390,13 @@ export const Residence5BHKDuplex: React.FC<Residence5BHKDuplexProps> = ({
         <DuplexWall position={[9.5, lowerWallH / 2, 0.6]} size={[2.6, lowerWallH, 0.18]} textures={textures} photoMaps={photoMaps} />
         <DuplexWall position={[9.5, lowerWallH / 2, -0.6]} size={[2.6, lowerWallH, 0.18]} textures={textures} photoMaps={photoMaps} />
         <DuplexWall position={[6.8, lowerWallH / 2, -3.9]} size={[0.16, lowerWallH, 3.4]} travertine textures={textures} photoMaps={photoMaps} />
-
+        {/* Solid travertine wall closing 11A Bath from East Hallway & connecting flush into Bedroom 11's doorway jamb! */}
+        <DuplexWall position={[5.8, lowerWallH / 2, -0.6]} size={[2.0, lowerWallH, 0.18]} travertine textures={textures} photoMaps={photoMaps} />
         {/* Solid corner pillar connecting Bedroom 10 doorway jamb cleanly to 10A Bath corner */}
         <DuplexWall position={[6.8, lowerWallH / 2, 0.9]} size={[0.18, lowerWallH, 0.62]} travertine textures={textures} photoMaps={photoMaps} />
+        {/* Clean transom wall headers over 10A & 11A internal bath doorways so no wall stops short of the ceiling */}
+        <DuplexWall position={[6.8, 2.78, -1.4]} size={[0.16, 1.01, 1.6]} travertine textures={textures} photoMaps={photoMaps} />
+        <DuplexWall position={[6.8, 2.78, 1.65]} size={[0.16, 1.01, 0.95]} travertine textures={textures} photoMaps={photoMaps} />
         {/* Proper Architectural Door Frames, Headers & Inward-Opening Walnut Doors for East Wing Bedrooms (10 & 11) */}
         <DuplexDoorway position={[7.5, 0, 0.6]} width={1.4} wallHeight={lowerWallH} />
         <DuplexDoorway position={[7.5, 0, -0.6]} rotationY={Math.PI} width={1.4} wallHeight={lowerWallH} />
