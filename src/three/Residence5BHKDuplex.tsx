@@ -120,14 +120,14 @@ function DuplexDoorway({
         <boxGeometry args={[width, 0.07, 0.21]} />
         <meshStandardMaterial color="#5c3e28" roughness={0.46} />
       </mesh>
-      {/* Ajar Luxury Walnut Flush Door Leaf (swung open 68° into room so player walks right through!) */}
-      <group position={[-width / 2 + 0.07, 0, 0]} rotation={[0, 1.18, 0]}>
-        <mesh position={[(width - 0.16) / 2, (doorH - 0.06) / 2, 0]}>
+      {/* Ajar Luxury Walnut Flush Door Leaf (swung open 80° INWARD into bedroom so hallway is 100% clear!) */}
+      <group position={[width / 2 - 0.07, 0, 0]} rotation={[0, 1.38, 0]}>
+        <mesh position={[-(width - 0.16) / 2, (doorH - 0.06) / 2, 0]}>
           <boxGeometry args={[width - 0.16, doorH - 0.06, 0.045]} />
           <meshStandardMaterial color="#6e4b32" roughness={0.42} />
         </mesh>
         {/* Brushed brass lever handle */}
-        <mesh position={[width - 0.28, 1.02, 0.04]}>
+        <mesh position={[-(width - 0.28), 1.02, 0.04]}>
           <boxGeometry args={[0.13, 0.025, 0.04]} />
           <meshStandardMaterial color="#cfa963" metalness={0.85} roughness={0.25} />
         </mesh>
@@ -402,7 +402,9 @@ export const Residence5BHKDuplex: React.FC<Residence5BHKDuplexProps> = ({
         <DuplexWall position={[9.5, lowerWallH / 2, -0.6]} size={[2.6, lowerWallH, 0.18]} textures={textures} photoMaps={photoMaps} />
         <DuplexWall position={[6.8, lowerWallH / 2, -3.9]} size={[0.16, lowerWallH, 3.4]} travertine textures={textures} photoMaps={photoMaps} />
 
-        {/* Proper Architectural Door Frames, Headers & Open Walnut Doors for East Wing Bedrooms (10 & 11) */}
+        {/* Solid corner pillar connecting Bedroom 10 doorway jamb cleanly to 10A Bath corner */}
+        <DuplexWall position={[6.8, lowerWallH / 2, 0.9]} size={[0.18, lowerWallH, 0.62]} travertine textures={textures} photoMaps={photoMaps} />
+        {/* Proper Architectural Door Frames, Headers & Inward-Opening Walnut Doors for East Wing Bedrooms (10 & 11) */}
         <DuplexDoorway position={[7.5, 0, 0.6]} width={1.4} wallHeight={lowerWallH} />
         <DuplexDoorway position={[7.5, 0, -0.6]} rotationY={Math.PI} width={1.4} wallHeight={lowerWallH} />
 
