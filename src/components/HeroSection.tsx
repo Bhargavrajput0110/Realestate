@@ -75,10 +75,10 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
   const zoomOriginY = `${selectedFloor.bandTopPct + selectedFloor.bandHeightPct / 2}%`;
 
   return (
-    <div className="relative w-full h-full overflow-hidden bg-[#0b0c10] select-none">
-      {/* Full-bleed Real ELLEMENTO Tower Visual with calibrated interactive floor bands */}
+    <div className="relative w-full h-full overflow-y-auto lg:overflow-hidden bg-[#0b0c10] select-none">
+      {/* Full-bleed Real ELLEMENTO Tower Visual (web-optimized 1920w for instant opening!) */}
       <div
-        className="absolute inset-0 transition-transform duration-[1150ms] ease-[cubic-bezier(0.76,0,0.24,1)]"
+        className="fixed lg:absolute inset-0 transition-transform duration-[1150ms] ease-[cubic-bezier(0.76,0,0.24,1)]"
         style={{
           transformOrigin: `50% ${zoomOriginY}`,
           transform: isZooming ? 'scale(4.2)' : 'scale(1.0)',
@@ -88,8 +88,10 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
           {/* Aspect-locked stage aligned to Ellemento-4.jpeg (3:2 / 4:3 front elevation) */}
           <div className="relative w-full h-full min-w-[150vh] min-h-[66.66vw] aspect-[3/2]">
             <img
-              src={heroView === 'elevation' ? '/ellemento/tower-front.jpg' : '/ellemento/tower-lake.jpg'}
+              src={heroView === 'elevation' ? '/ellemento/tower-front-web.jpg' : '/ellemento/tower-lake-web.jpg'}
               alt="ELLEMENTO Lakefront Luxury Tower"
+              fetchPriority="high"
+              decoding="async"
               className="w-full h-full object-cover transition-opacity duration-700"
             />
 
@@ -157,7 +159,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
 
       {/* ===================== UI OVERLAY ===================== */}
       <div
-        className={`relative z-10 w-full h-full flex flex-col justify-between px-6 sm:px-10 lg:px-14 py-6 sm:py-8 pointer-events-none transition-opacity duration-500 ${isZooming ? 'opacity-0' : 'opacity-100'
+        className={`relative z-10 w-full min-h-full lg:h-full flex flex-col justify-between gap-6 px-4 sm:px-10 lg:px-14 py-5 sm:py-8 pointer-events-none transition-opacity duration-500 ${isZooming ? 'opacity-0' : 'opacity-100'
           }`}
       >
         {/* Top Navigation Bar */}

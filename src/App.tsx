@@ -1,16 +1,30 @@
-import React, { startTransition, useCallback, useEffect, useRef, useState } from 'react';
+import React, { Suspense, lazy, startTransition, useCallback, useEffect, useRef, useState } from 'react';
 import { getStopsForFloor, RESIDENCE_FLOORS, ResidenceFloor } from './data/residences';
 import { TimeOfDay, WeatherMode } from './data/atmosphere';
 import { FlooringFinish, WoodFinish } from './data/finishesAndUnits';
 import { RenderCategory } from './data/ellementoGallery';
 import { HeroSection } from './components/HeroSection';
-import { ApartmentScene, ViewerMode } from './three/ApartmentScene';
-import { TourHUD } from './components/TourHUD';
-import { RealRendersShowcase } from './components/RealRendersShowcase';
-import { ProjectInfoModal } from './components/ProjectInfoModal';
-import { LocationMapModal } from './components/LocationMapModal';
-import { RenderLightbox } from './components/RenderLightbox';
-import { BookingModal } from './components/BookingModal';
+import type { ViewerMode } from './three/ApartmentScene';
+
+const loadApartmentScene = () =>
+  import('./three/ApartmentScene').then((m) => ({ default: m.ApartmentScene }));
+const ApartmentScene = lazy(loadApartmentScene);
+const TourHUD = lazy(() => import('./components/TourHUD').then((m) => ({ default: m.TourHUD })));
+const RealRendersShowcase = lazy(() =>
+  import('./components/RealRendersShowcase').then((m) => ({ default: m.RealRendersShowcase }))
+);
+const ProjectInfoModal = lazy(() =>
+  import('./components/ProjectInfoModal').then((m) => ({ default: m.ProjectInfoModal }))
+);
+const LocationMapModal = lazy(() =>
+  import('./components/LocationMapModal').then((m) => ({ default: m.LocationMapModal }))
+);
+const RenderLightbox = lazy(() =>
+  import('./components/RenderLightbox').then((m) => ({ default: m.RenderLightbox }))
+);
+const BookingModal = lazy(() =>
+  import('./components/BookingModal').then((m) => ({ default: m.BookingModal }))
+);
 
 type AppStage = 'hero' | 'viewer' | 'gallery';
 
@@ -46,6 +60,25 @@ export function App() {
 
   const [cameraState, setCameraState] = useState<{ x: number; z: number; angleDeg: number }>();
   const lastCamUpdateRef = useRef(0);
+  const mobileMoveRef = useRef({ forward: 0, right: 0 });
+
+  // Quietly warm up the 3D engine chunk during browser idle time after Hero paints
+  useEffect(() => {
+    const win = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    if (win.requestIdleCallback) {
+      const id = win.requestIdleCallback(() => {
+        loadApartmentScene();
+      }, { timeout: 2200 });
+      return () => win.cancelIdleCallback?.(id);
+    }
+    const timer = window.setTimeout(() => {
+      loadApartmentScene();
+    }, 1400);
+    return () => window.clearTimeout(timer);
+  }, []);
 
   const handleCameraUpdate = useCallback((x: number, z: number, angleDeg: number) => {
     const now = performance.now();
@@ -182,19 +215,35 @@ export function App() {
           isZooming={isZooming}
         />
       ) : stage === 'gallery' ? (
-        <RealRendersShowcase
-          floor={selectedFloor}
-          initialCategory={galleryCategory}
-          onBackToHero={() => setStage('hero')}
-          onSwitchTo3D={(mode) => {
-            setViewerMode(mode);
-            setStage('viewer');
-          }}
-          onOpenBooking={() => setBookingOpen(true)}
-        />
+        <Suspense fallback={<div className="w-full h-full bg-[#0b0c10]" />}>
+          <RealRendersShowcase
+            floor={selectedFloor}
+            initialCategory={galleryCategory}
+            onBackToHero={() => setStage('hero')}
+            onSwitchTo3D={(mode) => {
+              setViewerMode(mode);
+              setStage('viewer');
+            }}
+            onOpenBooking={() => setBookingOpen(true)}
+          />
+        </Suspense>
       ) : (
         <div className="w-full h-full relative">
-          <ApartmentScene
+          <Suspense
+            fallback={
+              <div className="w-full h-full flex items-center justify-center bg-[#efece6] text-[#1d1915]">
+                <div className="flex flex-col items-center gap-2.5 px-6 py-5 rounded-2xl bg-white/85 border border-[#d6c9b4]/60 shadow-lg">
+                  <span className="text-[10px] font-semibold tracking-[0.26em] uppercase text-[#a47c3e]">
+                    Raamah Ellemento · 3D
+                  </span>
+                  <span className="text-xs tracking-[0.14em] uppercase text-[#5b5246]">
+                    Opening 3D Experience…
+                  </span>
+                </div>
+              </div>
+            }
+          >
+            <ApartmentScene
             floor={selectedFloor}
             mode={viewerMode}
             timeOfDay={timeOfDay}
@@ -217,6 +266,7 @@ export function App() {
             onCameraUpdate={handleCameraUpdate}
             onPointerLockChange={setIsPointerLocked}
             fpvTeleportTarget={fpvTeleportTarget}
+            mobileMoveRef={mobileMoveRef}
             onInspectRealRender={handleInspectRealRender}
           />
           <TourHUD
@@ -262,6 +312,7 @@ export function App() {
             }
             cameraState={cameraState}
             isPointerLocked={isPointerLocked}
+            mobileMoveRef={mobileMoveRef}
             onMinimapTeleport={(idx) => {
               const stop = floorStops[idx];
               if (!stop) return;
@@ -274,33 +325,44 @@ export function App() {
               });
             }}
           />
+          </Suspense>
         </div>
       )}
 
-      <RenderLightbox
-        render={inspectedRender}
-        floor={selectedFloor}
-        onClose={() => setInspectedRender(null)}
-        onOpenBooking={() => setBookingOpen(true)}
-      />
+      <Suspense fallback={null}>
+        {inspectedRender && (
+          <RenderLightbox
+            render={inspectedRender}
+            floor={selectedFloor}
+            onClose={() => setInspectedRender(null)}
+            onOpenBooking={() => setBookingOpen(true)}
+          />
+        )}
 
-      <LocationMapModal
-        open={locationOpen}
-        onClose={() => setLocationOpen(false)}
-        onOpenBooking={() => setBookingOpen(true)}
-      />
+        {locationOpen && (
+          <LocationMapModal
+            open={locationOpen}
+            onClose={() => setLocationOpen(false)}
+            onOpenBooking={() => setBookingOpen(true)}
+          />
+        )}
 
-      <ProjectInfoModal
-        open={dossierOpen}
-        onClose={() => setDossierOpen(false)}
-        onOpenBooking={() => setBookingOpen(true)}
-      />
+        {dossierOpen && (
+          <ProjectInfoModal
+            open={dossierOpen}
+            onClose={() => setDossierOpen(false)}
+            onOpenBooking={() => setBookingOpen(true)}
+          />
+        )}
 
-      <BookingModal
-        open={bookingOpen}
-        floor={selectedFloor}
-        onClose={() => setBookingOpen(false)}
-      />
+        {bookingOpen && (
+          <BookingModal
+            open={bookingOpen}
+            floor={selectedFloor}
+            onClose={() => setBookingOpen(false)}
+          />
+        )}
+      </Suspense>
     </main>
   );
 }

@@ -61,6 +61,7 @@ interface ApartmentSceneProps {
   onCameraUpdate?: (x: number, z: number, angleDeg: number) => void;
   onPointerLockChange?: (locked: boolean) => void;
   fpvTeleportTarget?: { pos: [number, number, number]; target: [number, number, number]; seq: number } | null;
+  mobileMoveRef?: React.MutableRefObject<{ forward: number; right: number }>;
   onInspectRealRender?: (src: string, title: string) => void;
 }
 
@@ -75,6 +76,7 @@ function CameraRig({
   onCameraUpdate,
   onPointerLockChange,
   fpvTeleportTarget,
+  mobileMoveRef,
 }: {
   mode: ViewerMode;
   activeStop: TourStop;
@@ -85,6 +87,7 @@ function CameraRig({
   onCameraUpdate?: (x: number, z: number, angleDeg: number) => void;
   onPointerLockChange?: (locked: boolean) => void;
   fpvTeleportTarget?: { pos: [number, number, number]; target: [number, number, number]; seq: number } | null;
+  mobileMoveRef?: React.MutableRefObject<{ forward: number; right: number }>;
 }) {
   const { camera, gl } = useThree();
   const controlsRef = useRef<OrbitControlsImpl | null>(null);
@@ -153,6 +156,32 @@ function CameraRig({
       keys.current[e.code] = false;
     };
 
+    // Single-finger touch drag-to-look on mobile/tablet in Free Walk
+    let activeTouchId: number | null = null;
+    const onTouchStart = (e: TouchEvent) => {
+      if (mode !== 'fpv' || e.touches.length !== 1) return;
+      const t = e.touches[0];
+      activeTouchId = t.identifier;
+      lastMouse.current = { x: t.clientX, y: t.clientY };
+    };
+    const onTouchMove = (e: TouchEvent) => {
+      if (mode !== 'fpv' || activeTouchId === null) return;
+      for (let i = 0; i < e.touches.length; i++) {
+        const t = e.touches[i];
+        if (t.identifier === activeTouchId) {
+          const dx = t.clientX - lastMouse.current.x;
+          const dy = t.clientY - lastMouse.current.y;
+          lastMouse.current = { x: t.clientX, y: t.clientY };
+          yawRef.current -= dx * 0.0055;
+          pitchRef.current = THREE.MathUtils.clamp(pitchRef.current - dy * 0.005, -1.1, 1.1);
+          break;
+        }
+      }
+    };
+    const onTouchEnd = () => {
+      activeTouchId = null;
+    };
+
     window.addEventListener('mousemove', onMouseMove);
     dom.addEventListener('mousedown', onMouseDown);
     window.addEventListener('mouseup', onMouseUp);
@@ -160,6 +189,9 @@ function CameraRig({
     document.addEventListener('pointerlockchange', onLockChange);
     window.addEventListener('keydown', onKeyDown);
     window.addEventListener('keyup', onKeyUp);
+    dom.addEventListener('touchstart', onTouchStart, { passive: true });
+    dom.addEventListener('touchmove', onTouchMove, { passive: true });
+    dom.addEventListener('touchend', onTouchEnd, { passive: true });
     return () => {
       window.removeEventListener('mousemove', onMouseMove);
       dom.removeEventListener('mousedown', onMouseDown);
@@ -168,6 +200,9 @@ function CameraRig({
       document.removeEventListener('pointerlockchange', onLockChange);
       window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('keyup', onKeyUp);
+      dom.removeEventListener('touchstart', onTouchStart);
+      dom.removeEventListener('touchmove', onTouchMove);
+      dom.removeEventListener('touchend', onTouchEnd);
     };
   }, [gl.domElement, mode, onPointerLockChange]);
 
@@ -279,6 +314,10 @@ function CameraRig({
       if (keys.current['KeyS'] || keys.current['ArrowDown']) move.sub(forward);
       if (keys.current['KeyD'] || keys.current['ArrowRight']) move.add(right);
       if (keys.current['KeyA'] || keys.current['ArrowLeft']) move.sub(right);
+      if (mobileMoveRef?.current) {
+        if (mobileMoveRef.current.forward !== 0) move.addScaledVector(forward, mobileMoveRef.current.forward);
+        if (mobileMoveRef.current.right !== 0) move.addScaledVector(right, mobileMoveRef.current.right);
+      }
 
       const isMoving = move.lengthSq() > 0.0001;
       const curX = camera.position.x;
@@ -540,6 +579,7 @@ function SceneContent({
   onEnterFromTower,
   onSelectStop,
   onInspectRealRender,
+  isMobile,
 }: {
   floor: ResidenceFloor;
   mode: ViewerMode;
@@ -552,6 +592,7 @@ function SceneContent({
   onEnterFromTower?: (f: ResidenceFloor) => void;
   onSelectStop: (idx: number) => void;
   onInspectRealRender?: (src: string, title: string) => void;
+  isMobile: boolean;
 }) {
   const textures = useMemo(() => getProceduralTextures(), []);
   const rawPhotoMaps = useTexture({
@@ -577,7 +618,7 @@ function SceneContent({
       tex.wrapS = THREE.RepeatWrapping;
       tex.wrapT = THREE.RepeatWrapping;
       tex.repeat.set(rx, ry);
-      tex.anisotropy = 12;
+      tex.anisotropy = isMobile ? 4 : 8;
       if (isColor) tex.colorSpace = THREE.SRGBColorSpace;
       tex.needsUpdate = true;
       return tex;
@@ -633,7 +674,7 @@ function SceneContent({
         intensity={sunIntensity}
         color={timePreset.sunColor}
         castShadow
-        shadow-mapSize={[2048, 2048]}
+        shadow-mapSize={isMobile ? [1024, 1024] : [2048, 2048]}
         shadow-camera-left={isTower ? -22 : -12}
         shadow-camera-right={isTower ? 22 : 12}
         shadow-camera-top={isTower ? 22 : 10}
@@ -711,24 +752,38 @@ function SceneContent({
       )}
       <DollhousePins visible={mode === 'dollhouse'} stops={stops} onSelectStop={onSelectStop} />
 
-      {/* Architectural V-Ray-grade Post-Processing: N8AO real-time contact shadows + warm fixture bloom + ACES Filmic */}
-      <EffectComposer multisampling={4}>
-        <N8AO
-          aoRadius={isTower ? 1.5 : 0.85}
-          intensity={isTower ? 1.45 : 1.75}
-          distanceFalloff={0.85}
-          quality="medium"
-          color="#211b15"
-        />
-        <Bloom
-          mipmapBlur
-          luminanceThreshold={1.12}
-          intensity={timeOfDay === 'night' ? 0.52 : 0.34}
-          radius={0.62}
-        />
-        <Vignette eskil={false} offset={0.22} darkness={0.24} />
-        <ToneMapping mode={ToneMappingMode.ACES_FILMIC} />
-      </EffectComposer>
+      {/* Adaptive ArchViz Post-Processing: halfRes N8AO on Desktop (3x faster, silky smooth), lightweight Bloom+ACES on Mobile */}
+      {isMobile ? (
+        <EffectComposer multisampling={0}>
+          <Bloom
+            mipmapBlur
+            luminanceThreshold={1.15}
+            intensity={timeOfDay === 'night' ? 0.45 : 0.28}
+            radius={0.55}
+          />
+          <ToneMapping mode={ToneMappingMode.ACES_FILMIC} />
+        </EffectComposer>
+      ) : (
+        <EffectComposer multisampling={2}>
+          <N8AO
+            halfRes
+            aoSamples={12}
+            denoiseSamples={4}
+            aoRadius={isTower ? 1.5 : 0.85}
+            intensity={isTower ? 1.45 : 1.75}
+            distanceFalloff={0.85}
+            color="#211b15"
+          />
+          <Bloom
+            mipmapBlur
+            luminanceThreshold={1.12}
+            intensity={timeOfDay === 'night' ? 0.52 : 0.34}
+            radius={0.62}
+          />
+          <Vignette eskil={false} offset={0.22} darkness={0.24} />
+          <ToneMapping mode={ToneMappingMode.ACES_FILMIC} />
+        </EffectComposer>
+      )}
     </group>
   );
 }
@@ -772,8 +827,13 @@ export const ApartmentScene: React.FC<ApartmentSceneProps> = React.memo(
     onCameraUpdate,
     onPointerLockChange,
     fpvTeleportTarget,
+    mobileMoveRef,
     onInspectRealRender,
   }) => {
+    const isMobile = useMemo(() => {
+      if (typeof window === 'undefined') return false;
+      return window.innerWidth < 768 || (navigator.maxTouchPoints > 0 && window.innerWidth < 1024);
+    }, []);
     const floorStops = getStopsForFloor(floor);
     const activeStop = floorStops[activeStopIndex] ?? floorStops[0];
     const isInterior = mode === 'walkthrough' || mode === 'fpv';
@@ -793,10 +853,10 @@ export const ApartmentScene: React.FC<ApartmentSceneProps> = React.memo(
           : '#efece6';
 
     return (
-      <div className={`w-full h-full relative ${mode === 'fpv' ? 'cursor-grab active:cursor-grabbing' : ''}`}>
+      <div className={`w-full h-full relative ${mode === 'fpv' ? 'cursor-grab active:cursor-grabbing touch-none' : ''}`}>
         <Canvas
           shadows
-          dpr={[1, 2]}
+          dpr={isMobile ? [1, 1.35] : [1, 1.75]}
           camera={{ position: DOLLHOUSE_CAMERA.position, fov: 44, near: 0.1, far: 160 }}
           gl={{
             antialias: false,
@@ -819,6 +879,7 @@ export const ApartmentScene: React.FC<ApartmentSceneProps> = React.memo(
               onEnterFromTower={onEnterFromTower}
               onSelectStop={onSelectStop}
               onInspectRealRender={onInspectRealRender}
+              isMobile={isMobile}
             />
             <CameraRig
               mode={mode}
@@ -830,6 +891,7 @@ export const ApartmentScene: React.FC<ApartmentSceneProps> = React.memo(
               onCameraUpdate={onCameraUpdate}
               onPointerLockChange={onPointerLockChange}
               fpvTeleportTarget={fpvTeleportTarget}
+              mobileMoveRef={mobileMoveRef}
             />
           </React.Suspense>
         </Canvas>

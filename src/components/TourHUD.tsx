@@ -7,6 +7,7 @@ import {
   ChevronDown,
   ChevronLeft,
   ChevronRight,
+  ChevronUp,
   Cloud,
   CloudRain,
   Eye,
@@ -56,6 +57,7 @@ interface TourHUDProps {
   onInspectRealRender?: (src: string, title: string, subtitle?: string) => void;
   cameraState?: { x: number; z: number; angleDeg: number };
   isPointerLocked?: boolean;
+  mobileMoveRef?: React.MutableRefObject<{ forward: number; right: number }>;
   onMinimapTeleport?: (index: number) => void;
 }
 
@@ -121,6 +123,7 @@ export const TourHUD: React.FC<TourHUDProps> = ({
   onInspectRealRender,
   cameraState,
   isPointerLocked,
+  mobileMoveRef,
   onMinimapTeleport,
 }) => {
   const [floorMenuOpen, setFloorMenuOpen] = useState(false);
@@ -276,6 +279,32 @@ export const TourHUD: React.FC<TourHUDProps> = ({
             >
               Inquire
             </button>
+          </div>
+        </div>
+
+        {/* Mobile Compact Mode Switcher Bar (< md screens) */}
+        <div className="pointer-events-auto flex md:hidden items-center justify-center mt-2">
+          <div className="glass-pill-light p-1 rounded-full inline-flex items-center gap-0.5 shadow-md">
+            {(
+              [
+                { id: 'tower', label: 'Tower', Icon: Building2 },
+                { id: 'dollhouse', label: '3D Plan', Icon: Box },
+                { id: 'walkthrough', label: 'Tour', Icon: Eye },
+                { id: 'fpv', label: 'Walk', Icon: Footprints },
+              ] as const
+            ).map(({ id, label, Icon }) => (
+              <button
+                key={id}
+                onClick={() => onChangeMode(id)}
+                className={`px-2.5 py-1.5 rounded-full text-[10px] font-semibold tracking-[0.08em] uppercase inline-flex items-center gap-1 transition-all cursor-pointer ${mode === id
+                    ? 'bg-[#1d1915] text-[#ebd09c] shadow-sm'
+                    : 'text-[#5b5246]'
+                  }`}
+              >
+                <Icon className="w-3 h-3" />
+                {label}
+              </button>
+            ))}
           </div>
         </div>
 
@@ -571,7 +600,7 @@ export const TourHUD: React.FC<TourHUDProps> = ({
               </div>
             )}
 
-            <div className="flex flex-wrap items-center gap-1.5 text-[10px] text-[#4a4238]">
+            <div className="hidden sm:flex flex-wrap items-center gap-1.5 text-[10px] text-[#4a4238]">
               <span className="px-2 py-0.5 rounded-md bg-[#1d1915]/8 font-semibold">WASD / Arrows</span>
               <span>Walk</span>
               <span className="text-[#1d1915]/25">·</span>
@@ -583,7 +612,64 @@ export const TourHUD: React.FC<TourHUDProps> = ({
                 Double-click for 360° lock
               </span>
             </div>
+            <p className="sm:hidden text-[10px] text-[#5c5347]">
+              Drag screen to look around · Hold arrows to walk
+            </p>
           </div>
+
+          {/* Mobile Touch Walk D-Pad (shown on < sm screens in Free Walk!) */}
+          {mobileMoveRef && (
+            <div className="pointer-events-auto sm:hidden self-end select-none touch-none">
+              <div className="grid grid-cols-3 gap-1.5 p-2 rounded-2xl glass-light shadow-xl">
+                <div />
+                <button
+                  type="button"
+                  aria-label="Walk forward"
+                  onPointerDown={() => { mobileMoveRef.current.forward = 1; }}
+                  onPointerUp={() => { mobileMoveRef.current.forward = 0; }}
+                  onPointerLeave={() => { mobileMoveRef.current.forward = 0; }}
+                  onPointerCancel={() => { mobileMoveRef.current.forward = 0; }}
+                  className="w-11 h-11 rounded-xl bg-[#1d1915] active:bg-[#b58a48] text-[#ebd09c] flex items-center justify-center shadow"
+                >
+                  <ChevronUp className="w-5 h-5" />
+                </button>
+                <div />
+                <button
+                  type="button"
+                  aria-label="Walk left"
+                  onPointerDown={() => { mobileMoveRef.current.right = -1; }}
+                  onPointerUp={() => { mobileMoveRef.current.right = 0; }}
+                  onPointerLeave={() => { mobileMoveRef.current.right = 0; }}
+                  onPointerCancel={() => { mobileMoveRef.current.right = 0; }}
+                  className="w-11 h-11 rounded-xl bg-[#1d1915]/90 active:bg-[#b58a48] text-white flex items-center justify-center shadow"
+                >
+                  <ChevronLeft className="w-5 h-5" />
+                </button>
+                <button
+                  type="button"
+                  aria-label="Walk backward"
+                  onPointerDown={() => { mobileMoveRef.current.forward = -1; }}
+                  onPointerUp={() => { mobileMoveRef.current.forward = 0; }}
+                  onPointerLeave={() => { mobileMoveRef.current.forward = 0; }}
+                  onPointerCancel={() => { mobileMoveRef.current.forward = 0; }}
+                  className="w-11 h-11 rounded-xl bg-[#1d1915]/90 active:bg-[#b58a48] text-white flex items-center justify-center shadow"
+                >
+                  <ChevronDown className="w-5 h-5" />
+                </button>
+                <button
+                  type="button"
+                  aria-label="Walk right"
+                  onPointerDown={() => { mobileMoveRef.current.right = 1; }}
+                  onPointerUp={() => { mobileMoveRef.current.right = 0; }}
+                  onPointerLeave={() => { mobileMoveRef.current.right = 0; }}
+                  onPointerCancel={() => { mobileMoveRef.current.right = 0; }}
+                  className="w-11 h-11 rounded-xl bg-[#1d1915]/90 active:bg-[#b58a48] text-white flex items-center justify-center shadow"
+                >
+                  <ChevronRight className="w-5 h-5" />
+                </button>
+              </div>
+            </div>
+          )}
 
           {/* Bottom-Right: Live Minimap (click any room pin to teleport there in FPV) */}
           <div className="pointer-events-auto hidden sm:block self-end">
