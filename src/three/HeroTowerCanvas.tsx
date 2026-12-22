@@ -52,12 +52,12 @@ function HeroTowerSceneContent({
 
   return (
     <>
-      <fog attach="fog" args={['#506278', 42, 105]} />
-      <hemisphereLight args={['#a8c4e0', '#4a433b', 0.92]} />
+      <fog attach="fog" args={['#3b4f66', 48, 120]} />
+      <hemisphereLight args={['#8aa8c8', '#2f2b27', 0.62]} />
       <directionalLight
-        position={[18, 22, 24]}
-        intensity={2.15}
-        color="#ffe6c4"
+        position={[24, 18, 13]}
+        intensity={1.55}
+        color="#ffdfb8"
         castShadow
         shadow-mapSize={isMobile ? [1024, 1024] : [2048, 2048]}
         shadow-camera-left={-18}
@@ -66,8 +66,8 @@ function HeroTowerSceneContent({
         shadow-camera-bottom={-14}
         shadow-bias={-0.0004}
       />
-      <directionalLight position={[-16, 12, -14]} intensity={0.65} color="#9bc0e6" />
-      <Environment files="/hdri/sunset_1k.hdr" environmentIntensity={0.82} />
+      <directionalLight position={[-18, 12, -14]} intensity={0.48} color="#8ab2dc" />
+      <Environment files="/hdri/sunset_1k.hdr" environmentIntensity={0.58} />
 
       <EllementoTower3D
         selectedFloor={selectedFloor}
@@ -80,14 +80,14 @@ function HeroTowerSceneContent({
 
       <OrbitControls
         makeDefault
-        target={[0, 3.6, 0]}
+        target={[0, 3.0, 0]}
         enablePan={false}
         enableZoom={false}
         enableDamping
         dampingFactor={0.06}
         autoRotate
-        autoRotateSpeed={0.35}
-        minPolarAngle={Math.PI / 2.6}
+        autoRotateSpeed={0.28}
+        minPolarAngle={Math.PI / 2.5}
         maxPolarAngle={Math.PI / 1.98}
       />
     </>
@@ -109,13 +109,13 @@ export const HeroTowerCanvas: React.FC<HeroTowerCanvasProps> = ({
     <Canvas
       shadows
       dpr={isMobile ? [1, 1.35] : [1, 1.75]}
-      camera={{ position: [0, 4.2, 22.8], fov: 36, near: 0.2, far: 150 }}
+      camera={{ position: [0, 3.4, 27.5], fov: 35, near: 0.2, far: 160 }}
       gl={{
         antialias: true,
         alpha: true,
         powerPreference: 'high-performance',
         toneMapping: THREE.ACESFilmicToneMapping,
-        toneMappingExposure: 1.08,
+        toneMappingExposure: 0.96,
       }}
       onCreated={() => {
         onReady?.();
@@ -133,3 +133,4 @@ export const HeroTowerCanvas: React.FC<HeroTowerCanvasProps> = ({
     </Canvas>
   );
 };
+
