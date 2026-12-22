@@ -138,11 +138,21 @@ function DuplexLuxuryBathroom({
         </RoundedBox>
       </group>
 
-      {/* 3. Walk-In Frameless Glass Rain Shower at far end (z = 2.65..3.8) */}
-      <mesh position={[-0.28, 1.12, 2.55]}>
-        <boxGeometry args={[1.22, 2.24, 0.025]} />
-        <meshStandardMaterial color="#d8e8f2" transparent opacity={0.24} roughness={0.08} />
-      </mesh>
+      {/* 3. Walk-In Frosted Glass Rain Shower with Slim Bronze Frame tucked in corner (z = 2.55) */}
+      <group position={[-0.3, 1.12, 2.55]}>
+        <mesh>
+          <boxGeometry args={[1.16, 2.24, 0.025]} />
+          <meshStandardMaterial color="#e6eef2" transparent opacity={0.45} roughness={0.55} />
+        </mesh>
+        <mesh position={[0.58, 0, 0]}>
+          <boxGeometry args={[0.03, 2.24, 0.04]} />
+          <meshStandardMaterial color="#3c3a36" metalness={0.65} roughness={0.32} />
+        </mesh>
+        <mesh position={[0, 1.12, 0]}>
+          <boxGeometry args={[1.18, 0.03, 0.04]} />
+          <meshStandardMaterial color="#3c3a36" metalness={0.65} roughness={0.32} />
+        </mesh>
+      </group>
       <mesh position={[-0.55, 2.24, 3.15]}>
         <boxGeometry args={[0.28, 0.025, 0.28]} />
         <meshStandardMaterial color="#cfa963" metalness={0.85} roughness={0.25} />
@@ -330,10 +340,14 @@ export const Residence5BHKDuplex: React.FC<Residence5BHKDuplexProps> = ({
         <DuplexWall position={[3.0, lowerWallH / 2, -3.12]} size={[0.18, lowerWallH, 4.95]} textures={textures} photoMaps={photoMaps} />
         <DuplexWall position={[4.8, lowerWallH / 2, -3.12]} size={[0.18, lowerWallH, 4.95]} travertine textures={textures} photoMaps={photoMaps} />
 
-        {/* Right Wing: 09 Powder, 10A Bath, 10 Lower Guest Bed, 11 Lower Guest Bed */}
+        {/* Right Wing: 09 Powder, 10A Bath (enclosed with solid North privacy wall!), 10 Lower Guest Bed, 11 Lower Guest Bed */}
         <DuplexWall position={[4.8, lowerWallH / 2, 3.42]} size={[0.18, lowerWallH, 4.35]} travertine textures={textures} photoMaps={photoMaps} />
         <DuplexWall position={[6.8, lowerWallH / 2, 3.85]} size={[0.18, lowerWallH, 3.5]} travertine textures={textures} photoMaps={photoMaps} />
         <DuplexWall position={[5.8, lowerWallH / 2, 1.2]} size={[2.0, lowerWallH, 0.18]} travertine textures={textures} photoMaps={photoMaps} />
+        <DuplexWall position={[5.8, lowerWallH / 2, 5.56]} size={[2.0, lowerWallH, 0.18]} travertine textures={textures} photoMaps={photoMaps} />
+        {!isInverted && (
+          <DuplexWall position={[-9.8, lowerWallH / 2, 5.56]} size={[2.0, lowerWallH, 0.18]} travertine textures={textures} photoMaps={photoMaps} />
+        )}
         <DuplexWall position={[9.5, lowerWallH / 2, 0.6]} size={[2.6, lowerWallH, 0.18]} textures={textures} photoMaps={photoMaps} />
         <DuplexWall position={[9.5, lowerWallH / 2, -0.6]} size={[2.6, lowerWallH, 0.18]} textures={textures} photoMaps={photoMaps} />
         <DuplexWall position={[6.8, lowerWallH / 2, -3.9]} size={[0.16, lowerWallH, 3.4]} travertine textures={textures} photoMaps={photoMaps} />
