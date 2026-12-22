@@ -10,6 +10,7 @@ interface EllementoTower3DProps {
   selectedFloor: ResidenceFloor;
   timeOfDay: TimeOfDay;
   photoMaps?: ResidencePhotoMaps;
+  heroMode?: boolean;
   onSelectFloor: (floor: ResidenceFloor) => void;
   onEnterFloor: (floor: ResidenceFloor) => void;
 }
@@ -31,6 +32,7 @@ export const EllementoTower3D: React.FC<EllementoTower3DProps> = ({
   selectedFloor,
   timeOfDay,
   photoMaps,
+  heroMode = false,
   onSelectFloor,
   onEnterFloor,
 }) => {
@@ -389,29 +391,35 @@ export const EllementoTower3D: React.FC<EllementoTower3DProps> = ({
           // Floor-to-ceiling glazing bands on North (+Z) & South (-Z) faces
           return (
             <group key={fl} position={[0, y, 0]}>
-              {/* Left & Right Corner Window Bays (on both sides of the white frame!) */}
+              {/* Left & Right Corner Recessed Balcony Bays with Lush Green Planter Hedges (exact match to tower-front.jpg!) */}
               {[-TOWER_W / 2 + 0.68, TOWER_W / 2 - 0.68].map((wx, wi) => (
                 <React.Fragment key={wi}>
-                  <mesh position={[wx, F * 0.48, TOWER_D / 2 + 0.09]}>
-                    <boxGeometry args={[0.92, F * 0.68, 0.04]} />
-                    <meshStandardMaterial
-                      color={glassColor}
-                      emissive="#ffd28d"
-                      emissiveIntensity={fl % 3 === wi ? warmGlow * 0.85 : warmGlow * 0.25}
-                      roughness={0.15}
-                      metalness={0.55}
-                    />
-                  </mesh>
-                  <mesh position={[wx, F * 0.48, -TOWER_D / 2 - 0.09]}>
-                    <boxGeometry args={[0.92, F * 0.68, 0.04]} />
-                    <meshStandardMaterial
-                      color={glassColor}
-                      emissive="#ffd28d"
-                      emissiveIntensity={fl % 2 === wi ? warmGlow * 0.75 : warmGlow * 0.2}
-                      roughness={0.15}
-                      metalness={0.55}
-                    />
-                  </mesh>
+                  {[1, -1].map((side) => (
+                    <group key={side} position={[wx, 0, side * (TOWER_D / 2 + 0.08)]}>
+                      {/* Recessed dark architectural window bay */}
+                      <mesh position={[0, F * 0.48, 0]}>
+                        <boxGeometry args={[0.92, F * 0.66, 0.05]} />
+                        <meshPhysicalMaterial
+                          color="#344a5e"
+                          emissive="#ffd28d"
+                          emissiveIntensity={fl % 3 === wi ? warmGlow * 0.65 : warmGlow * 0.18}
+                          roughness={0.12}
+                          metalness={0.5}
+                          clearcoat={0.85}
+                        />
+                      </mesh>
+                      {/* Crisp concrete sill ledge */}
+                      <mesh position={[0, F * 0.12, side * 0.06]}>
+                        <boxGeometry args={[0.98, 0.09, 0.16]} />
+                        <meshStandardMaterial color="#d8d5ce" roughness={0.7} />
+                      </mesh>
+                      {/* Lush green balcony planter hedge matching real elevation */}
+                      <mesh position={[0, F * 0.22, side * 0.07]}>
+                        <boxGeometry args={[0.88, 0.12, 0.12]} />
+                        <meshStandardMaterial color="#3c5e2c" roughness={0.9} />
+                      </mesh>
+                    </group>
+                  ))}
                 </React.Fragment>
               ))}
 
@@ -453,10 +461,10 @@ export const EllementoTower3D: React.FC<EllementoTower3DProps> = ({
                               <boxGeometry args={[3.5, 0.02, staggerOut + 0.14]} />
                               <meshStandardMaterial color="#8f5f39" roughness={0.52} />
                             </mesh>
-                            {/* Frameless Glass Railing */}
+                            {/* Sky-Blue Tinted Architectural Glass Railing */}
                             <mesh position={[0, 0.24, side * (staggerOut / 2 + 0.04)]}>
                               <boxGeometry args={[3.52, 0.32, 0.025]} />
-                              <meshStandardMaterial color="#d2e4f0" transparent opacity={0.34} roughness={0.1} />
+                              <meshPhysicalMaterial color="#6595b8" transparent opacity={0.52} roughness={0.08} metalness={0.22} clearcoat={0.9} />
                             </mesh>
                           </group>
                         ))}
@@ -491,7 +499,7 @@ export const EllementoTower3D: React.FC<EllementoTower3DProps> = ({
                         {isLowerDuplex && (
                           <mesh position={[0, 0.27, side * (proj + TOWER_D / 2 - 0.02)]}>
                             <boxGeometry args={[8.5, 0.34, 0.025]} />
-                            <meshStandardMaterial color="#d2e4f0" transparent opacity={0.36} roughness={0.08} />
+                            <meshPhysicalMaterial color="#6595b8" transparent opacity={0.52} roughness={0.08} metalness={0.22} clearcoat={0.9} />
                           </mesh>
                         )}
                       </group>
@@ -520,10 +528,10 @@ export const EllementoTower3D: React.FC<EllementoTower3DProps> = ({
                               <boxGeometry args={[8.55, 0.025, proj + 0.14]} />
                               <meshStandardMaterial color="#966137" roughness={0.48} />
                             </mesh>
-                            {/* Frameless Glass Railing */}
+                            {/* Sky-Blue Architectural Glass Railing */}
                             <mesh position={[0, 0.27, side * (proj + TOWER_D / 2 - 0.02)]}>
                               <boxGeometry args={[8.55, 0.34, 0.025]} />
-                              <meshStandardMaterial color="#d2e4f0" transparent opacity={0.35} roughness={0.08} />
+                              <meshPhysicalMaterial color="#6595b8" transparent opacity={0.52} roughness={0.08} metalness={0.22} clearcoat={0.9} />
                             </mesh>
                             {/* Iconic Double-Height Central Recessed Sky Garden Trees (tower-front.jpg & Video 1:27, 2:05!) */}
                             {[-0.78, 0.78].map((tx, ti) => (
@@ -590,7 +598,7 @@ export const EllementoTower3D: React.FC<EllementoTower3DProps> = ({
                         </mesh>
                         <mesh position={[0, 0.27, side * (proj + TOWER_D / 2 - 0.02)]}>
                           <boxGeometry args={[8.6, 0.34, 0.025]} />
-                          <meshStandardMaterial color="#d2e4f0" transparent opacity={0.36} roughness={0.08} />
+                          <meshPhysicalMaterial color="#6595b8" transparent opacity={0.52} roughness={0.08} metalness={0.22} clearcoat={0.9} />
                         </mesh>
                       </group>
                     );
@@ -608,6 +616,13 @@ export const EllementoTower3D: React.FC<EllementoTower3DProps> = ({
             <boxGeometry args={[TOWER_W - 1.5, 0.12, TOWER_D - 0.6]} />
             <meshStandardMaterial color="#4f7438" roughness={0.92} />
           </mesh>
+          {/* Continuous Lush Green Terrace Hedge along North & South Crown Edge (matches top of tower-front.jpg!) */}
+          {[TOWER_D / 2 + 0.12, -TOWER_D / 2 - 0.12].map((hz, hi) => (
+            <mesh key={hi} position={[0, 0.26, hz]} castShadow>
+              <boxGeometry args={[8.8, 0.32, 0.42]} />
+              <meshStandardMaterial color="#43692f" roughness={0.92} />
+            </mesh>
+          ))}
           {/* Illuminated Monumental Vertical Colonnade Piers around 21st Floor Crown (Video 2:00!) */}
           {[-3.8, -2.55, -1.3, 0, 1.3, 2.55, 3.8].map((px) =>
             [TOWER_D / 2 - 0.1, -TOWER_D / 2 + 0.1].map((pz) => (
@@ -678,7 +693,7 @@ export const EllementoTower3D: React.FC<EllementoTower3DProps> = ({
               </mesh>
 
               {/* Clean Floating Architectural Callout Pin on Hover or Active Selection */}
-              {(isHovered || isSelected) && (
+              {!heroMode && (isHovered || isSelected) && (
                 <Html position={[TOWER_W / 2 + 1.4, 0, 0]} center zIndexRange={[10, 0]}>
                   <button
                     onClick={(e) => {

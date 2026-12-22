@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useState } from 'react';
 import {
   ArrowRight,
   Building2,
@@ -15,6 +15,10 @@ import {
 import { RESIDENCE_FLOORS, ResidenceFloor } from '../data/residences';
 import { RenderCategory } from '../data/ellementoGallery';
 import { FLOOR_UNIT_INVENTORY, UnitCode } from '../data/finishesAndUnits';
+
+const HeroTowerCanvas = lazy(() =>
+  import('../three/HeroTowerCanvas').then((m) => ({ default: m.HeroTowerCanvas }))
+);
 
 interface HeroSectionProps {
   selectedFloor: ResidenceFloor;
@@ -42,7 +46,8 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
   isZooming,
 }) => {
   const [hoveredId, setHoveredId] = useState<string | null>(null);
-  const [heroView, setHeroView] = useState<'elevation' | 'lakefront'>('elevation');
+  const [heroView, setHeroView] = useState<'3d' | 'elevation' | 'lakefront'>('3d');
+  const [is3DReady, setIs3DReady] = useState(false);
   const [selectedUnitCode, setSelectedUnitCode] = useState<UnitCode>('A');
 
   const units = FLOOR_UNIT_INVENTORY[selectedFloor.id] ?? FLOOR_UNIT_INVENTORY['level-05'];
@@ -76,7 +81,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
 
   return (
     <div className="relative w-full h-full overflow-y-auto lg:overflow-hidden bg-[#0b0c10] select-none">
-      {/* Full-bleed Real ELLEMENTO Tower Visual (web-optimized 1920w for instant opening!) */}
+      {/* Full-bleed Live Interactive 3D ELLEMENTO Tower (default) OR Real Photo Elevation / Lakefront */}
       <div
         className="fixed lg:absolute inset-0 transition-transform duration-[1150ms] ease-[cubic-bezier(0.76,0,0.24,1)]"
         style={{
@@ -84,66 +89,96 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
           transform: isZooming ? 'scale(4.2)' : 'scale(1.0)',
         }}
       >
-        <div className="relative w-full h-full flex items-center justify-center">
-          {/* Aspect-locked stage aligned to Ellemento-4.jpeg (3:2 / 4:3 front elevation) */}
-          <div className="relative w-full h-full min-w-[150vh] min-h-[66.66vw] aspect-[3/2]">
+        {heroView === '3d' ? (
+          <div className="relative w-full h-full bg-gradient-to-b from-[#2c435c] via-[#5e7a96] to-[#1a222b]">
+            {/* Instant zero-latency poster backdrop while the live 3D Tower initializes */}
             <img
-              src={heroView === 'elevation' ? '/ellemento/tower-front-web.jpg' : '/ellemento/tower-lake-web.jpg'}
+              src="/ellemento/tower-front-web.jpg"
               alt="ELLEMENTO Lakefront Luxury Tower"
               fetchPriority="high"
               decoding="async"
-              className="w-full h-full object-cover transition-opacity duration-700"
+              className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-700 pointer-events-none ${is3DReady ? 'opacity-0' : 'opacity-100'
+                }`}
             />
 
-            {/* Cinematic gradient vignette for crisp editorial typography */}
-            <div className="absolute inset-0 bg-gradient-to-r from-[#0a0c12]/80 via-[#0a0c12]/12 to-[#0a0c12]/78 pointer-events-none" />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#0a0c12]/85 via-transparent to-[#0a0c12]/48 pointer-events-none" />
+            {/* Live Interactive 3D ELLEMENTO Tower centered right on the Hero */}
+            <div className="absolute inset-0 z-0">
+              <Suspense fallback={null}>
+                <HeroTowerCanvas
+                  selectedFloor={selectedFloor}
+                  onSelectFloor={onSelectFloor}
+                  onEnterFloor={onEnterResidence}
+                  onReady={() => setIs3DReady(true)}
+                />
+              </Suspense>
+            </div>
 
-            {/* Interactive Floor Bands directly overlaid on the Real ELLEMENTO Tower Facade */}
-            {heroView === 'elevation' && (
-              <div className="absolute inset-0 pointer-events-none">
-                {RESIDENCE_FLOORS.map((floor) => {
-                  const isSelected = floor.id === selectedFloor.id;
-                  const isHovered = hoveredId === floor.id;
-                  return (
-                    <button
-                      key={floor.id}
-                      type="button"
-                      aria-label={`Select Level ${floor.levelLabel} ${floor.name}`}
-                      onMouseEnter={() => {
-                        setHoveredId(floor.id);
-                        onSelectFloor(floor);
-                      }}
-                      onMouseLeave={() => setHoveredId(null)}
-                      onClick={() => onEnterResidence(floor)}
-                      style={{
-                        top: `${floor.bandTopPct}%`,
-                        height: `${floor.bandHeightPct}%`,
-                        left: '34.4%',
-                        width: '31.2%',
-                      }}
-                      className={`absolute pointer-events-auto cursor-pointer transition-all duration-300 rounded-[2px] ${isSelected
-                          ? 'floor-band-active bg-[#e5bd73]/28 border border-[#f5d594]/95'
-                          : isHovered
-                            ? 'bg-[#e5bd73]/16 border border-[#f5d594]/55'
-                            : 'bg-transparent border border-transparent hover:border-[#f5d594]/40'
-                        }`}
-                    >
-                      {isSelected && !isZooming && (
-                        <div className="hidden lg:flex items-center absolute left-full top-1/2 -translate-y-1/2 pl-2 pointer-events-none">
-                          <span className="w-8 h-px bg-gradient-to-r from-[#f3d18f] to-transparent" />
-                          <span className="ml-1.5 text-[10px] tracking-[0.2em] uppercase text-[#f3d18f] font-semibold whitespace-nowrap drop-shadow">
-                            L{floor.levelLabel}
-                          </span>
-                        </div>
-                      )}
-                    </button>
-                  );
-                })}
-              </div>
-            )}
+            {/* Subtle edge vignettes for crisp editorial typography while keeping center 3D tower clear */}
+            <div className="absolute inset-0 bg-gradient-to-r from-[#0a0c12]/80 via-transparent to-[#0a0c12]/72 pointer-events-none" />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#0a0c12]/82 via-transparent to-[#0a0c12]/42 pointer-events-none" />
           </div>
-        </div>
+        ) : (
+          <div className="relative w-full h-full flex items-center justify-center">
+            {/* Aspect-locked stage aligned to Ellemento-4.jpeg (3:2 / 4:3 front elevation) */}
+            <div className="relative w-full h-full min-w-[150vh] min-h-[66.66vw] aspect-[3/2]">
+              <img
+                src={heroView === 'elevation' ? '/ellemento/tower-front-web.jpg' : '/ellemento/tower-lake-web.jpg'}
+                alt="ELLEMENTO Lakefront Luxury Tower"
+                fetchPriority="high"
+                decoding="async"
+                className="w-full h-full object-cover transition-opacity duration-700"
+              />
+
+              {/* Cinematic gradient vignette for crisp editorial typography */}
+              <div className="absolute inset-0 bg-gradient-to-r from-[#0a0c12]/80 via-[#0a0c12]/12 to-[#0a0c12]/78 pointer-events-none" />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#0a0c12]/85 via-transparent to-[#0a0c12]/48 pointer-events-none" />
+
+              {/* Interactive Floor Bands directly overlaid on the Real ELLEMENTO Tower Facade */}
+              {heroView === 'elevation' && (
+                <div className="absolute inset-0 pointer-events-none">
+                  {RESIDENCE_FLOORS.map((floor) => {
+                    const isSelected = floor.id === selectedFloor.id;
+                    const isHovered = hoveredId === floor.id;
+                    return (
+                      <button
+                        key={floor.id}
+                        type="button"
+                        aria-label={`Select Level ${floor.levelLabel} ${floor.name}`}
+                        onMouseEnter={() => {
+                          setHoveredId(floor.id);
+                          onSelectFloor(floor);
+                        }}
+                        onMouseLeave={() => setHoveredId(null)}
+                        onClick={() => onEnterResidence(floor)}
+                        style={{
+                          top: `${floor.bandTopPct}%`,
+                          height: `${floor.bandHeightPct}%`,
+                          left: '34.4%',
+                          width: '31.2%',
+                        }}
+                        className={`absolute pointer-events-auto cursor-pointer transition-all duration-300 rounded-[2px] ${isSelected
+                            ? 'floor-band-active bg-[#e5bd73]/28 border border-[#f5d594]/95'
+                            : isHovered
+                              ? 'bg-[#e5bd73]/16 border border-[#f5d594]/55'
+                              : 'bg-transparent border border-transparent hover:border-[#f5d594]/40'
+                          }`}
+                      >
+                        {isSelected && !isZooming && (
+                          <div className="hidden lg:flex items-center absolute left-full top-1/2 -translate-y-1/2 pl-2 pointer-events-none">
+                            <span className="w-8 h-px bg-gradient-to-r from-[#f3d18f] to-transparent" />
+                            <span className="ml-1.5 text-[10px] tracking-[0.2em] uppercase text-[#f3d18f] font-semibold whitespace-nowrap drop-shadow">
+                              L{floor.levelLabel}
+                            </span>
+                          </div>
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          </div>
+        )}
       </div>
 
       {/* Warm golden architectural flash during zoom transition */}
@@ -262,9 +297,19 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             </div>
           </div>
 
-          {/* Center spacer open for the real ELLEMENTO Tower */}
+          {/* Center spacer open for the Live 3D ELLEMENTO Tower */}
           <div className="hidden lg:flex lg:col-span-4 justify-center items-end self-end pb-2">
             <div className="glass-dark rounded-full p-1 inline-flex items-center gap-1 pointer-events-auto">
+              <button
+                onClick={() => setHeroView('3d')}
+                className={`px-3.5 py-1.5 rounded-full text-[10px] font-semibold tracking-[0.14em] uppercase inline-flex items-center gap-1.5 transition-all cursor-pointer ${heroView === '3d'
+                    ? 'bg-[#e3c07d] text-[#141210]'
+                    : 'text-white/75 hover:text-white'
+                  }`}
+              >
+                <Building2 className="w-3 h-3" />
+                Live 3D Tower
+              </button>
               <button
                 onClick={() => setHeroView('elevation')}
                 className={`px-3.5 py-1.5 rounded-full text-[10px] font-semibold tracking-[0.14em] uppercase transition-all cursor-pointer ${heroView === 'elevation'
@@ -272,7 +317,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                     : 'text-white/75 hover:text-white'
                   }`}
               >
-                Tower Elevation
+                Elevation Photo
               </button>
               <button
                 onClick={() => setHeroView('lakefront')}
@@ -282,7 +327,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                   }`}
               >
                 <Waves className="w-3 h-3" />
-                Lakefront View
+                Lakefront
               </button>
             </div>
           </div>
@@ -335,7 +380,6 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                     <button
                       key={f.id}
                       onClick={() => {
-                        setHeroView('elevation');
                         onSelectFloor(f);
                       }}
                       className={`flex-1 py-1.5 rounded-lg text-[11px] font-medium transition-all cursor-pointer ${active
