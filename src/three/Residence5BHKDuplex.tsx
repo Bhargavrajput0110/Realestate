@@ -365,15 +365,29 @@ export const Residence5BHKDuplex: React.FC<Residence5BHKDuplexProps> = ({
         <DuplexWall position={[-7.4, lowerWallH / 2, -0.3]} size={[0.16, lowerWallH, 1.4]} textures={textures} photoMaps={photoMaps} />
         <DuplexWall position={[-4.8, lowerWallH / 2, -4.2]} size={[0.18, lowerWallH, 2.8]} textures={textures} photoMaps={photoMaps} />
 
-        {/* 03 WFH Office Acoustic Glass Enclosure (Brochure Page 25 Lower: x: -4.7..-2.4, z: -3.8..-0.6) */}
-        <mesh position={[-2.4, lowerWallH / 2, -2.4]}>
-          <boxGeometry args={[0.04, lowerWallH, 3.6]} />
-          <meshStandardMaterial color="#dce8f0" transparent opacity={0.2} roughness={0.08} />
-        </mesh>
-        <mesh position={[-3.6, lowerWallH / 2, -0.6]}>
-          <boxGeometry args={[2.4, lowerWallH, 0.04]} />
-          <meshStandardMaterial color="#dce8f0" transparent opacity={0.2} roughness={0.08} />
-        </mesh>
+        {/* 03 WFH Office Architectural Enclosure (Solid side wall + dark-bronze framed acoustic glass front screen) */}
+        <DuplexWall position={[-2.4, lowerWallH / 2, -2.4]} size={[0.14, lowerWallH, 3.6]} textures={textures} photoMaps={photoMaps} />
+        <group position={[-3.6, 0, -0.6]}>
+          {/* Top & bottom dark-bronze aluminum framing tracks + vertical mullions */}
+          <mesh position={[0, 0.04, 0]}>
+            <boxGeometry args={[2.4, 0.08, 0.07]} />
+            <meshStandardMaterial color="#2f2d2a" metalness={0.65} roughness={0.32} />
+          </mesh>
+          <mesh position={[0, lowerWallH - 0.04, 0]}>
+            <boxGeometry args={[2.4, 0.08, 0.07]} />
+            <meshStandardMaterial color="#2f2d2a" metalness={0.65} roughness={0.32} />
+          </mesh>
+          {[-1.18, -0.4, 0.4, 1.18].map((mx, mi) => (
+            <mesh key={mi} position={[mx, lowerWallH / 2, 0]}>
+              <boxGeometry args={[0.05, lowerWallH, 0.06]} />
+              <meshStandardMaterial color="#2f2d2a" metalness={0.65} roughness={0.32} />
+            </mesh>
+          ))}
+          <mesh position={[0, lowerWallH / 2, 0]}>
+            <boxGeometry args={[2.32, lowerWallH - 0.1, 0.02]} />
+            <meshStandardMaterial color="#d8e6ef" transparent opacity={0.14} roughness={0.1} />
+          </mesh>
+        </group>
 
         {/* Rear Stairwell Shaft Side Walls (x = 3.0 & x = 4.8, z: -5.6..-0.65) */}
         <DuplexWall position={[3.0, lowerWallH / 2, -3.12]} size={[0.18, lowerWallH, 4.95]} textures={textures} photoMaps={photoMaps} />
