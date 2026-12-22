@@ -54,7 +54,7 @@ export const COLLIDERS_5BHK_LOWER: AABB2D[] = [
   [-7.5, -7.3, -5.6, -2.5],      // 01 External Foyer / 02 Foyer
   [-7.5, -7.3, -1.0, 0.4],
   [-4.9, -4.7, -5.6, -2.8],      // 02 Foyer / 03 WFH Office wall (doorway z: -2.8..-1.1)
-  [-2.5, -2.3, -4.2, -0.6],      // 03 WFH Office / 07 Kitchen glass divider
+  [-2.5, -2.3, -5.6, -0.6],      // 03 WFH Office / 07 Kitchen solid divider (flush to back wall!)
   [-4.8, -2.4, -0.7, -0.5],      // 03 WFH Office front glass screen (doorway x: -2.4..-1.2)
 
   // Center Core: 07 Open Kitchen + Rear Stairwell Shaft (x: 3.35..4.65, z: -0.65..-4.55)
@@ -73,8 +73,8 @@ export const COLLIDERS_5BHK_LOWER: AABB2D[] = [
   [-3.85, -1.35, 3.85, 4.95],    // Foreground warm greige sectional sofa
   [-3.2, -1.8, 2.35, 3.35],      // Sculptural tiered travertine & walnut coffee table
   [0.75, 2.95, 2.65, 4.25],      // Oval walnut dining table + 6 aqua velvet chairs
-  [-1.95, 1.95, -4.55, -3.75],   // Kitchen back counter
-  [-1.65, 1.45, -2.35, -1.55],   // Kitchen quartz breakfast island
+  [-1.95, 2.45, -5.55, -4.75],   // Kitchen back counter (flush against back wall)
+  [-1.55, 1.65, -2.9, -2.05],    // Kitchen quartz breakfast island
 ];
 
 /** 5BE2HK + WFH Duplex Upper Mezzanine Colliders (y = 3.35m, Brochure Page 25 Upper) */

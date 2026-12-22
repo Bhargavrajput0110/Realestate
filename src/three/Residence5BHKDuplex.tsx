@@ -365,8 +365,8 @@ export const Residence5BHKDuplex: React.FC<Residence5BHKDuplexProps> = ({
         <DuplexWall position={[-7.4, lowerWallH / 2, -0.3]} size={[0.16, lowerWallH, 1.4]} textures={textures} photoMaps={photoMaps} />
         <DuplexWall position={[-4.8, lowerWallH / 2, -4.2]} size={[0.18, lowerWallH, 2.8]} textures={textures} photoMaps={photoMaps} />
 
-        {/* 03 WFH Office Architectural Enclosure (Solid side wall + dark-bronze framed acoustic glass front screen) */}
-        <DuplexWall position={[-2.4, lowerWallH / 2, -2.4]} size={[0.14, lowerWallH, 3.6]} textures={textures} photoMaps={photoMaps} />
+        {/* 03 WFH Office Architectural Enclosure (Solid side wall all the way to back wall z=-5.6 + bronze-framed glass front) */}
+        <DuplexWall position={[-2.4, lowerWallH / 2, -3.1]} size={[0.14, lowerWallH, 5.0]} textures={textures} photoMaps={photoMaps} />
         <group position={[-3.6, 0, -0.6]}>
           {/* Top & bottom dark-bronze aluminum framing tracks + vertical mullions */}
           <mesh position={[0, 0.04, 0]}>
@@ -610,8 +610,8 @@ export const Residence5BHKDuplex: React.FC<Residence5BHKDuplexProps> = ({
         </group>
       </group>
 
-      {/* ===================== 07 OPEN DUPLEX KITCHEN (Sleek Walnut + White Quartz Counter & Island + Sink & Hob) ===================== */}
-      <group position={[0.25, 0, -4.15]}>
+      {/* ===================== 07 OPEN DUPLEX KITCHEN (Flush against back wall z=-5.5 — zero gap behind kitchen!) ===================== */}
+      <group position={[0.25, 0, -5.12]}>
         <RoundedBox args={[4.4, 0.88, 0.68]} radius={0.012} position={[0, 0.44, 0]}>
           <meshStandardMaterial color="#5e412c" roughness={0.44} />
         </RoundedBox>
@@ -646,7 +646,7 @@ export const Residence5BHKDuplex: React.FC<Residence5BHKDuplexProps> = ({
           <meshStandardMaterial color="#fff3d6" emissive="#ffd180" emissiveIntensity={1.6} />
         </mesh>
         {/* Crisp White Waterfall Quartz Breakfast Island */}
-        <RoundedBox args={[3.1, 0.88, 0.78]} radius={0.016} position={[-0.2, 0.44, 2.2]}>
+        <RoundedBox args={[3.1, 0.88, 0.78]} radius={0.016} position={[-0.2, 0.44, 2.65]}>
           <meshStandardMaterial color="#f6f3ed" roughness={0.24} />
         </RoundedBox>
       </group>
