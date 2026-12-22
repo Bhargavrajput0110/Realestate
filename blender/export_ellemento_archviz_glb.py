@@ -321,6 +321,43 @@ def add_wardrobe(name, tx, tz, rot_y_deg, width, mat_walnut, mat_bronze, mat_gla
         cbox(f"pane_{i}", dx, 1.48, 0.295, dw - 0.07, 2.82, 0.015, mat_glass, bev=0)
 
 
+def add_luxury_bathroom(name, tx, tz, rot_y_deg, has_tub, mat_walnut, mat_quartz, mat_ceramic, mat_brass, mat_glass, mat_mirror_led, mat_oled):
+    """Build a complete ₹1–2 Cr hotel-grade ensuite bathroom (vanity, vessel sink, backlit mirror, WC, rain shower & optional soaking tub)."""
+    parent = bpy.data.objects.new(name, None)
+    parent.location = tj(tx, 0, tz)
+    parent.rotation_euler = Euler((0, 0, math.radians(rot_y_deg)), "XYZ")
+    bpy.context.collection.objects.link(parent)
+
+    def cbox(cname, lx, ly, lz, sx, sy, sz, mat, bev=0.008):
+        o = add_box(f"{name}_{cname}", 0, 0, 0, sx, sy, sz, mat, bevel=bev)
+        o.parent = parent
+        o.location = tj(lx, ly, lz)
+        return o
+
+    # 1. Floating Walnut & Marble Vanity + Vessel Basin + Brass Faucet + Backlit Mirror
+    cbox("vanity_cab", 0, 0.56, -0.55, 1.15, 0.38, 0.46, mat_walnut, bev=0.01)
+    cbox("vanity_top", 0, 0.77, -0.55, 1.18, 0.04, 0.48, mat_quartz, bev=0.008)
+    cbox("basin", 0, 0.85, -0.52, 0.48, 0.13, 0.34, mat_ceramic, bev=0.03)
+    cbox("faucet_v", 0, 0.90, -0.71, 0.03, 0.20, 0.03, mat_brass, bev=0.006)
+    cbox("faucet_h", 0, 0.99, -0.63, 0.03, 0.025, 0.16, mat_brass, bev=0.006)
+    cbox("mirror_led", 0, 1.52, -0.77, 1.06, 0.96, 0.015, mat_mirror_led, bev=0)
+    cbox("mirror", 0, 1.52, -0.75, 1.0, 0.90, 0.02, mat_oled, bev=0.005)
+
+    # 2. Modern Wall-Hung Ceramic WC
+    cbox("wc_body", 0.42, 0.36, 0.45, 0.38, 0.34, 0.52, mat_ceramic, bev=0.05)
+    cbox("wc_lid", 0.42, 0.54, 0.45, 0.36, 0.04, 0.46, mat_ceramic, bev=0.015)
+
+    # 3. Frameless Glass Walk-In Rain Shower Enclosure + Brass Overhead Rain Shower
+    cbox("shower_glass", -0.15, 1.12, 1.05, 1.15, 2.24, 0.025, mat_glass, bev=0)
+    cbox("shower_arm", -0.45, 2.28, 1.48, 0.03, 0.03, 0.36, mat_brass, bev=0.005)
+    cbox("shower_head", -0.45, 2.24, 1.32, 0.28, 0.025, 0.28, mat_brass, bev=0.008)
+
+    # 4. Freestanding Sculpted Soaking Tub (Master Bath 10A)
+    if has_tub:
+        cbox("tub_outer", -0.12, 0.28, 1.65, 1.48, 0.56, 0.72, mat_ceramic, bev=0.10)
+        cbox("tub_faucet", 0.55, 0.48, 1.65, 0.04, 0.76, 0.04, mat_brass, bev=0.01)
+
+
 def add_bedroom_tv_console(name, tx, tz, rot_y_deg, width, mat_walnut, mat_oled):
     """Floating walnut media credenza + wall-mounted 55-inch OLED TV."""
     parent = bpy.data.objects.new(name, None)
@@ -712,6 +749,14 @@ def build_scene():
     add_sculpted_bed("Bed_Guest", 2.85, -4.45, 0, 1.52, mat_walnut, mat_fabric, mat_linen, mat_throw_olive, mat_marble, mat_brass, mat_lamp_glow, mat_rug)
     add_wardrobe("Wardrobe_Guest", 1.18, -3.35, 90, 2.1, mat_walnut, mat_bronze, mat_glass)
     add_bedroom_tv_console("TV_Guest", 4.52, -3.35, -90, 1.55, mat_walnut, mat_oled)
+
+    # ===================== 7B. THREE COMPLETE LUXURY ENSUITE BATHROOMS (4A Parent's, 10A Master, 11A Kid's) =====================
+    # 10A Master Ensuite Bath (x: 4.8..6.8, z: 1.2..5.6) — Vanity + Backlit Mirror + WC + Rain Shower + Soaking Tub!
+    add_luxury_bathroom("Bath_Master", 5.8, 3.1, 0, True, mat_walnut, mat_quartz, mat_linen, mat_brass, mat_glass, mat_cove_led, mat_oled)
+    # 4A Parent's Ensuite Bath (x: -10.8..-8.8, z: 0.4..5.6)
+    add_luxury_bathroom("Bath_Parent", -9.8, 2.9, 0, False, mat_walnut, mat_quartz, mat_linen, mat_brass, mat_glass, mat_cove_led, mat_oled)
+    # 11A Kid's Ensuite Bath (x: 4.8..6.8, z: -5.6..-1.0)
+    add_luxury_bathroom("Bath_Kids", 5.8, -3.4, 0, False, mat_walnut, mat_quartz, mat_linen, mat_brass, mat_glass, mat_cove_led, mat_oled)
 
     # ===================== 8. ARCHITECTURAL LIGHTING FOR CYCLES OPTIX BAKE =====================
     # Golden-hour Sun streaming through Lakefront (+Z) glass
