@@ -86,65 +86,75 @@ function DuplexSkyTree({ position, height = 3.6 }: { position: [number, number, 
   );
 }
 
-/** Complete luxury hotel-grade ensuite bathroom for 5BE2HK Duplex */
+/** Complete wall-mounted luxury ensuite bathroom for 5BE2HK Duplex (every fixture flush against its wall!) */
 function DuplexLuxuryBathroom({
-  position,
+  centerX,
+  backWallZ,
+  wcWallSide = 'left',
   hasTub = false,
 }: {
-  position: [number, number, number];
+  centerX: number;
+  backWallZ: number;
+  wcWallSide?: 'left' | 'right';
   hasTub?: boolean;
 }) {
+  const wcX = wcWallSide === 'left' ? -0.62 : 0.62;
+  const wcRotY = wcWallSide === 'left' ? Math.PI / 2 : -Math.PI / 2;
+
   return (
-    <group position={position}>
-      {/* Floating Walnut & White Quartz Vanity + Vessel Sink + Brass Faucet + Backlit LED Mirror */}
-      <RoundedBox args={[1.15, 0.38, 0.46]} radius={0.015} position={[0, 0.56, -0.55]}>
+    <group position={[centerX, 0, backWallZ]}>
+      {/* 1. Floating Walnut & White Quartz Vanity + Mirror FLUSH against back wall (z = 0) */}
+      <RoundedBox args={[1.38, 0.42, 0.48]} radius={0.015} position={[0, 0.58, 0.26]}>
         <meshStandardMaterial color="#6e4d35" roughness={0.48} />
       </RoundedBox>
-      <mesh position={[0, 0.77, -0.55]}>
-        <boxGeometry args={[1.18, 0.04, 0.48]} />
+      <mesh position={[0, 0.81, 0.26]}>
+        <boxGeometry args={[1.42, 0.04, 0.5]} />
         <meshStandardMaterial color="#f8f6f2" roughness={0.22} />
       </mesh>
-      <RoundedBox args={[0.48, 0.13, 0.34]} radius={0.03} position={[0, 0.85, -0.52]}>
+      <RoundedBox args={[0.5, 0.13, 0.34]} radius={0.03} position={[0, 0.89, 0.28]}>
         <meshStandardMaterial color="#ffffff" roughness={0.18} />
       </RoundedBox>
-      <mesh position={[0, 0.9, -0.71]}>
-        <cylinderGeometry args={[0.015, 0.015, 0.2, 10]} />
+      <mesh position={[0, 0.94, 0.08]}>
+        <cylinderGeometry args={[0.015, 0.015, 0.22, 10]} />
         <meshStandardMaterial color="#cfa963" metalness={0.85} roughness={0.25} />
       </mesh>
-      <mesh position={[0, 1.52, -0.77]}>
-        <boxGeometry args={[1.08, 0.98, 0.02]} />
+      {/* Warm Backlit LED Mirror flush on back wall */}
+      <mesh position={[0, 1.56, 0.02]}>
+        <boxGeometry args={[1.28, 0.96, 0.02]} />
         <meshStandardMaterial color="#fff3d6" emissive="#ffd28a" emissiveIntensity={1.6} />
       </mesh>
-      <mesh position={[0, 1.52, -0.74]}>
-        <boxGeometry args={[1.0, 0.9, 0.02]} />
+      <mesh position={[0, 1.56, 0.045]}>
+        <boxGeometry args={[1.2, 0.88, 0.02]} />
         <meshStandardMaterial color="#dbe6ee" metalness={0.75} roughness={0.12} />
       </mesh>
 
-      {/* Modern Wall-Hung Ceramic WC */}
-      <RoundedBox args={[0.38, 0.34, 0.52]} radius={0.06} position={[0.42, 0.36, 0.45]}>
-        <meshStandardMaterial color="#ffffff" roughness={0.2} />
-      </RoundedBox>
-      <RoundedBox args={[0.36, 0.04, 0.46]} radius={0.015} position={[0.42, 0.54, 0.45]}>
-        <meshStandardMaterial color="#f7f7f7" roughness={0.2} />
-      </RoundedBox>
+      {/* 2. Wall-Hung Ceramic WC FLUSH against side travertine wall */}
+      <group position={[wcX, 0, 1.55]} rotation={[0, wcRotY, 0]}>
+        <RoundedBox args={[0.38, 0.34, 0.52]} radius={0.06} position={[0, 0.36, 0]}>
+          <meshStandardMaterial color="#ffffff" roughness={0.2} />
+        </RoundedBox>
+        <RoundedBox args={[0.36, 0.04, 0.46]} radius={0.015} position={[0, 0.54, 0]}>
+          <meshStandardMaterial color="#f7f7f7" roughness={0.2} />
+        </RoundedBox>
+      </group>
 
-      {/* Frameless Glass Walk-In Rain Shower + Brass Rain Showerhead */}
-      <mesh position={[-0.15, 1.12, 1.05]}>
-        <boxGeometry args={[1.15, 2.24, 0.025]} />
+      {/* 3. Walk-In Frameless Glass Rain Shower at far end (z = 2.65..3.8) */}
+      <mesh position={[-0.28, 1.12, 2.55]}>
+        <boxGeometry args={[1.22, 2.24, 0.025]} />
         <meshStandardMaterial color="#d8e8f2" transparent opacity={0.24} roughness={0.08} />
       </mesh>
-      <mesh position={[-0.45, 2.24, 1.32]}>
+      <mesh position={[-0.55, 2.24, 3.15]}>
         <boxGeometry args={[0.28, 0.025, 0.28]} />
         <meshStandardMaterial color="#cfa963" metalness={0.85} roughness={0.25} />
       </mesh>
 
-      {/* Optional Freestanding Soaking Tub */}
+      {/* 4. Optional Freestanding Soaking Tub flush along far end (Master Bath 10A) */}
       {hasTub && (
-        <group position={[-0.12, 0, 1.65]}>
-          <RoundedBox args={[1.48, 0.56, 0.72]} radius={0.12} position={[0, 0.28, 0]}>
+        <group position={[0, 0, 3.55]}>
+          <RoundedBox args={[1.52, 0.56, 0.72]} radius={0.12} position={[0, 0.28, 0]}>
             <meshStandardMaterial color="#ffffff" roughness={0.18} />
           </RoundedBox>
-          <mesh position={[0.66, 0.48, 0]}>
+          <mesh position={[0.68, 0.48, 0]}>
             <cylinderGeometry args={[0.02, 0.02, 0.76, 10]} />
             <meshStandardMaterial color="#cfa963" metalness={0.85} roughness={0.25} />
           </mesh>
@@ -518,10 +528,10 @@ export const Residence5BHKDuplex: React.FC<Residence5BHKDuplexProps> = ({
         </RoundedBox>
       </group>
 
-      {/* ===================== THREE COMPLETE LUXURY ENSUITE BATHROOMS (10A, 11A & 6A) ===================== */}
-      <DuplexLuxuryBathroom position={[5.8, 0, 3.1]} hasTub />
-      <DuplexLuxuryBathroom position={[5.8, 0, -3.4]} />
-      {!isInverted && <DuplexLuxuryBathroom position={[-9.8, 0, 2.9]} />}
+      {/* ===================== THREE WALL-MOUNTED LUXURY ENSUITE BATHROOMS (10A, 11A & 6A) ===================== */}
+      <DuplexLuxuryBathroom centerX={5.8} backWallZ={1.29} wcWallSide="left" hasTub />
+      <DuplexLuxuryBathroom centerX={5.8} backWallZ={-5.5} wcWallSide="left" />
+      {!isInverted && <DuplexLuxuryBathroom centerX={-9.8} backWallZ={0.49} wcWallSide="right" />}
 
       {/* ===================== 03 LOWER OFFICE (WFH) — Brochure Page 25 Lower (x: -4.7..-2.4, z: -3.8..-0.6) ===================== */}
       <group position={[-3.55, 0, -2.45]}>
