@@ -6,11 +6,11 @@ import {
   ChevronUp,
   Compass,
   FileText,
-  Film,
   Footprints,
   Layers,
   MapPin,
   Sparkles,
+  Waves,
 } from 'lucide-react';
 import { RESIDENCE_FLOORS, ResidenceFloor } from '../data/residences';
 import { RenderCategory } from '../data/ellementoGallery';
@@ -46,7 +46,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
   isZooming,
 }) => {
   const [hoveredId, setHoveredId] = useState<string | null>(null);
-  const [heroView, setHeroView] = useState<'tower-film' | 'interior-film' | '3d' | 'elevation'>('tower-film');
+  const [heroView, setHeroView] = useState<'elevation' | 'lakefront' | '3d'>('elevation');
   const [is3DReady, setIs3DReady] = useState(false);
   const [selectedUnitCode, setSelectedUnitCode] = useState<UnitCode>('A');
 
@@ -89,32 +89,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
           transform: isZooming ? 'scale(4.2)' : 'scale(1.0)',
         }}
       >
-        {heroView === 'tower-film' || heroView === 'interior-film' ? (
-          <div className="relative w-full h-full bg-[#0b0c10]">
-            <video
-              key={heroView}
-              src={
-                heroView === 'tower-film'
-                  ? '/videos/omni-tower-hero.mp4'
-                  : '/videos/omni-4bhk-walkthrough.mp4'
-              }
-              poster={
-                heroView === 'tower-film'
-                  ? '/ellemento/tower-front-web.jpg'
-                  : '/ellemento/living-dining.jpg'
-              }
-              autoPlay
-              muted
-              loop
-              playsInline
-              preload="auto"
-              className="w-full h-full object-cover"
-            />
-            {/* Editorial gradient vignettes for crisp typography */}
-            <div className="absolute inset-0 bg-gradient-to-r from-[#0a0c12]/80 via-[#0a0c12]/10 to-[#0a0c12]/74 pointer-events-none" />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#0a0c12]/82 via-transparent to-[#0a0c12]/42 pointer-events-none" />
-          </div>
-        ) : heroView === '3d' ? (
+        {heroView === '3d' ? (
           <div className="relative w-full h-full bg-gradient-to-b from-[#2c435c] via-[#5e7a96] to-[#1a222b]">
             {/* Instant zero-latency poster backdrop while the live 3D Tower initializes */}
             <img
@@ -147,7 +122,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             {/* Aspect-locked stage aligned to Ellemento-4.jpeg (3:2 / 4:3 front elevation) */}
             <div className="relative w-full h-full min-w-[150vh] min-h-[66.66vw] aspect-[3/2]">
               <img
-                src="/ellemento/tower-front-web.jpg"
+                src={heroView === 'lakefront' ? '/ellemento/tower-lake-web.jpg' : '/ellemento/tower-front-web.jpg'}
                 alt="ELLEMENTO Lakefront Luxury Tower"
                 fetchPriority="high"
                 decoding="async"
@@ -322,47 +297,37 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             </div>
           </div>
 
-          {/* Center View Switcher (Tower Film | Interior Film | Live 3D | Elevation) */}
+          {/* Center View Switcher (Elevation | Lakefront | 3D Tower) */}
           <div className="flex lg:col-span-4 justify-center items-end self-end pb-1 lg:pb-2">
-            <div className="glass-dark rounded-full p-1 inline-flex flex-wrap justify-center items-center gap-1 pointer-events-auto">
+            <div className="glass-dark rounded-full p-1 inline-flex items-center gap-1 pointer-events-auto whitespace-nowrap">
               <button
-                onClick={() => setHeroView('tower-film')}
-                className={`px-3 py-1.5 rounded-full text-[10px] font-semibold tracking-[0.12em] uppercase inline-flex items-center gap-1.5 transition-all cursor-pointer ${heroView === 'tower-film'
+                onClick={() => setHeroView('elevation')}
+                className={`px-3.5 py-1.5 rounded-full text-[10px] font-semibold tracking-[0.12em] uppercase transition-all cursor-pointer ${heroView === 'elevation'
                     ? 'bg-[#e3c07d] text-[#141210]'
                     : 'text-white/75 hover:text-white'
                   }`}
               >
-                <Film className="w-3 h-3" />
-                Tower Film
+                Elevation
               </button>
               <button
-                onClick={() => setHeroView('interior-film')}
-                className={`px-3 py-1.5 rounded-full text-[10px] font-semibold tracking-[0.12em] uppercase inline-flex items-center gap-1.5 transition-all cursor-pointer ${heroView === 'interior-film'
+                onClick={() => setHeroView('lakefront')}
+                className={`px-3.5 py-1.5 rounded-full text-[10px] font-semibold tracking-[0.12em] uppercase inline-flex items-center gap-1.5 transition-all cursor-pointer ${heroView === 'lakefront'
                     ? 'bg-[#e3c07d] text-[#141210]'
                     : 'text-white/75 hover:text-white'
                   }`}
               >
-                <Sparkles className="w-3 h-3" />
-                Interior Film
+                <Waves className="w-3 h-3" />
+                Lakefront
               </button>
               <button
                 onClick={() => setHeroView('3d')}
-                className={`px-3 py-1.5 rounded-full text-[10px] font-semibold tracking-[0.12em] uppercase inline-flex items-center gap-1.5 transition-all cursor-pointer ${heroView === '3d'
+                className={`px-3.5 py-1.5 rounded-full text-[10px] font-semibold tracking-[0.12em] uppercase inline-flex items-center gap-1.5 transition-all cursor-pointer ${heroView === '3d'
                     ? 'bg-[#e3c07d] text-[#141210]'
                     : 'text-white/75 hover:text-white'
                   }`}
               >
                 <Building2 className="w-3 h-3" />
                 3D Tower
-              </button>
-              <button
-                onClick={() => setHeroView('elevation')}
-                className={`px-3 py-1.5 rounded-full text-[10px] font-semibold tracking-[0.12em] uppercase transition-all cursor-pointer ${heroView === 'elevation'
-                    ? 'bg-[#e3c07d] text-[#141210]'
-                    : 'text-white/75 hover:text-white'
-                  }`}
-              >
-                Elevation
               </button>
             </div>
           </div>
