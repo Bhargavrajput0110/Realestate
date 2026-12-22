@@ -86,6 +86,74 @@ function DuplexSkyTree({ position, height = 3.6 }: { position: [number, number, 
   );
 }
 
+/** Complete luxury hotel-grade ensuite bathroom for 5BE2HK Duplex */
+function DuplexLuxuryBathroom({
+  position,
+  hasTub = false,
+}: {
+  position: [number, number, number];
+  hasTub?: boolean;
+}) {
+  return (
+    <group position={position}>
+      {/* Floating Walnut & White Quartz Vanity + Vessel Sink + Brass Faucet + Backlit LED Mirror */}
+      <RoundedBox args={[1.15, 0.38, 0.46]} radius={0.015} position={[0, 0.56, -0.55]}>
+        <meshStandardMaterial color="#6e4d35" roughness={0.48} />
+      </RoundedBox>
+      <mesh position={[0, 0.77, -0.55]}>
+        <boxGeometry args={[1.18, 0.04, 0.48]} />
+        <meshStandardMaterial color="#f8f6f2" roughness={0.22} />
+      </mesh>
+      <RoundedBox args={[0.48, 0.13, 0.34]} radius={0.03} position={[0, 0.85, -0.52]}>
+        <meshStandardMaterial color="#ffffff" roughness={0.18} />
+      </RoundedBox>
+      <mesh position={[0, 0.9, -0.71]}>
+        <cylinderGeometry args={[0.015, 0.015, 0.2, 10]} />
+        <meshStandardMaterial color="#cfa963" metalness={0.85} roughness={0.25} />
+      </mesh>
+      <mesh position={[0, 1.52, -0.77]}>
+        <boxGeometry args={[1.08, 0.98, 0.02]} />
+        <meshStandardMaterial color="#fff3d6" emissive="#ffd28a" emissiveIntensity={1.6} />
+      </mesh>
+      <mesh position={[0, 1.52, -0.74]}>
+        <boxGeometry args={[1.0, 0.9, 0.02]} />
+        <meshStandardMaterial color="#dbe6ee" metalness={0.75} roughness={0.12} />
+      </mesh>
+
+      {/* Modern Wall-Hung Ceramic WC */}
+      <RoundedBox args={[0.38, 0.34, 0.52]} radius={0.06} position={[0.42, 0.36, 0.45]}>
+        <meshStandardMaterial color="#ffffff" roughness={0.2} />
+      </RoundedBox>
+      <RoundedBox args={[0.36, 0.04, 0.46]} radius={0.015} position={[0.42, 0.54, 0.45]}>
+        <meshStandardMaterial color="#f7f7f7" roughness={0.2} />
+      </RoundedBox>
+
+      {/* Frameless Glass Walk-In Rain Shower + Brass Rain Showerhead */}
+      <mesh position={[-0.15, 1.12, 1.05]}>
+        <boxGeometry args={[1.15, 2.24, 0.025]} />
+        <meshStandardMaterial color="#d8e8f2" transparent opacity={0.24} roughness={0.08} />
+      </mesh>
+      <mesh position={[-0.45, 2.24, 1.32]}>
+        <boxGeometry args={[0.28, 0.025, 0.28]} />
+        <meshStandardMaterial color="#cfa963" metalness={0.85} roughness={0.25} />
+      </mesh>
+
+      {/* Optional Freestanding Soaking Tub */}
+      {hasTub && (
+        <group position={[-0.12, 0, 1.65]}>
+          <RoundedBox args={[1.48, 0.56, 0.72]} radius={0.12} position={[0, 0.28, 0]}>
+            <meshStandardMaterial color="#ffffff" roughness={0.18} />
+          </RoundedBox>
+          <mesh position={[0.66, 0.48, 0]}>
+            <cylinderGeometry args={[0.02, 0.02, 0.76, 10]} />
+            <meshStandardMaterial color="#cfa963" metalness={0.85} roughness={0.25} />
+          </mesh>
+        </group>
+      )}
+    </group>
+  );
+}
+
 /**
  * Dedicated 3D Architecture & Video-Matched Interior for RAAMAH ELLEMENTO 5BE2HK + WFH Double-Height Duplex Penthouse
  * Strictly matches Brochure Pages 25–26 CAD (5,015 SQFT Regular Duplex & 5,725 SQFT Inverted Sky-Garden Duplex)
@@ -409,33 +477,51 @@ export const Residence5BHKDuplex: React.FC<Residence5BHKDuplexProps> = ({
         </group>
       </group>
 
-      {/* ===================== 07 OPEN DUPLEX KITCHEN (Under Mezzanine Soffit: Real Walnut + Fluted White Tile + Quartz Island — Video 1:35!) ===================== */}
+      {/* ===================== 07 OPEN DUPLEX KITCHEN (Sleek Walnut + White Quartz Counter & Island + Sink & Hob) ===================== */}
       <group position={[0.25, 0, -4.15]}>
-        <RoundedBox args={[4.4, 0.88, 0.68]} radius={0.012} position={[0, 0.44, 0]} castShadow receiveShadow>
-          <meshStandardMaterial map={photoMaps.walnutDiff} normalMap={photoMaps.walnutNor} roughnessMap={photoMaps.walnutRough} roughness={0.44} />
+        <RoundedBox args={[4.4, 0.88, 0.68]} radius={0.012} position={[0, 0.44, 0]}>
+          <meshStandardMaterial color="#5e412c" roughness={0.44} />
         </RoundedBox>
         <mesh position={[0, 0.9, 0]}>
           <boxGeometry args={[4.44, 0.04, 0.7]} />
-          <meshStandardMaterial map={photoMaps.marbleDiff} roughness={0.24} />
+          <meshStandardMaterial color="#f7f5f0" roughness={0.2} />
         </mesh>
-        {/* Fluted White Tile Backsplash + Backlit Display Shelves */}
+        {/* Induction Hob & Stainless Undermount Sink */}
+        <mesh position={[-0.85, 0.925, 0]}>
+          <boxGeometry args={[0.72, 0.012, 0.48]} />
+          <meshStandardMaterial color="#18191c" roughness={0.18} />
+        </mesh>
+        <mesh position={[0.95, 0.915, 0]}>
+          <boxGeometry args={[0.62, 0.02, 0.42]} />
+          <meshStandardMaterial color="#bfc4ca" metalness={0.75} roughness={0.25} />
+        </mesh>
+        <mesh position={[0.95, 1.08, -0.22]}>
+          <cylinderGeometry args={[0.015, 0.015, 0.3, 10]} />
+          <meshStandardMaterial color="#cfa963" metalness={0.85} roughness={0.24} />
+        </mesh>
+        {/* Fluted White Tile Backsplash + Upper Walnut Cabinets + Under-Cabinet LED */}
         <mesh position={[0, 1.5, -0.29]}>
           <boxGeometry args={[4.4, 1.15, 0.05]} />
-          <meshStandardMaterial color="#f2efe9" roughness={0.42} />
+          <meshStandardMaterial color="#f4f1eb" roughness={0.4} />
         </mesh>
-        <mesh position={[0, 2.52, -0.05]} castShadow>
+        <mesh position={[0, 2.52, -0.05]}>
           <boxGeometry args={[4.4, 0.95, 0.56]} />
-          <meshStandardMaterial map={photoMaps.walnutDiff} normalMap={photoMaps.walnutNor} roughnessMap={photoMaps.walnutRough} roughness={0.44} />
+          <meshStandardMaterial color="#5e412c" roughness={0.44} />
         </mesh>
         <mesh position={[0, 2.02, -0.14]}>
           <boxGeometry args={[4.2, 0.025, 0.05]} />
-          <meshStandardMaterial color="#fff3d6" emissive="#ffd180" emissiveIntensity={1.8} toneMapped={false} />
+          <meshStandardMaterial color="#fff3d6" emissive="#ffd180" emissiveIntensity={1.6} />
         </mesh>
-        {/* White Quartz Breakfast Island */}
+        {/* Crisp White Waterfall Quartz Breakfast Island */}
         <RoundedBox args={[3.1, 0.88, 0.78]} radius={0.016} position={[-0.2, 0.44, 2.2]}>
-          <meshStandardMaterial color="#f6f2eb" map={photoMaps.marbleDiff} roughness={0.26} />
+          <meshStandardMaterial color="#f6f3ed" roughness={0.24} />
         </RoundedBox>
       </group>
+
+      {/* ===================== THREE COMPLETE LUXURY ENSUITE BATHROOMS (10A, 11A & 6A) ===================== */}
+      <DuplexLuxuryBathroom position={[5.8, 0, 3.1]} hasTub />
+      <DuplexLuxuryBathroom position={[5.8, 0, -3.4]} />
+      {!isInverted && <DuplexLuxuryBathroom position={[-9.8, 0, 2.9]} />}
 
       {/* ===================== 03 LOWER OFFICE (WFH) — Brochure Page 25 Lower (x: -4.7..-2.4, z: -3.8..-0.6) ===================== */}
       <group position={[-3.55, 0, -2.45]}>

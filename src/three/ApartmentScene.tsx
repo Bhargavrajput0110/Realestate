@@ -710,16 +710,17 @@ function SceneContent({
       {isInterior && <SunsetSkylinePanorama visible tint={computedSkyTint} offsetY={floor.panoramaOffsetY} />}
       {(isInterior || isTower) && weatherMod.showRain && <ExteriorRain visible />}
 
-      <hemisphereLight args={[timePreset.hemiSky, timePreset.hemiGround, hemiIntensity * 1.4]} />
+      <ambientLight intensity={timeOfDay === 'night' ? 0.32 : 0.68} color="#fffaf2" />
+      <hemisphereLight args={['#ffffff', '#e6ddd2', hemiIntensity * 1.15]} />
       <directionalLight
         position={isTower ? [24, 28, 22] : timePreset.sunPos}
-        intensity={sunIntensity * 1.15}
+        intensity={sunIntensity * 1.1}
         color={timePreset.sunColor}
       />
-      <directionalLight position={[-12, 8, -10]} intensity={timeOfDay === 'night' ? 0.28 : 0.48} color="#dbe8f8" />
+      <directionalLight position={[-12, 10, -10]} intensity={timeOfDay === 'night' ? 0.35 : 0.65} color="#eef4fc" />
 
       {isInterior && (
-        <pointLight position={[0.0, 2.8, 2.2]} intensity={lampIntensity * 1.05} distance={18} decay={1.6} color="#fff0dc" />
+        <pointLight position={[0.0, 2.8, 2.2]} intensity={lampIntensity * 1.25} distance={22} decay={1.4} color="#fff2de" />
       )}
 
       {isTower ? (
