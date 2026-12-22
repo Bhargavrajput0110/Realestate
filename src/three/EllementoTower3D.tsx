@@ -1,7 +1,7 @@
 import React, { useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { useFrame } from '@react-three/fiber';
-import { Html, RoundedBox } from '@react-three/drei';
+import { Html, RoundedBox, useTexture } from '@react-three/drei';
 import { RESIDENCE_FLOORS, ResidenceFloor } from '../data/residences';
 import { TimeOfDay } from '../data/atmosphere';
 import { ResidencePhotoMaps } from './Residence4BHK';
@@ -49,52 +49,14 @@ export const EllementoTower3D: React.FC<EllementoTower3DProps> = ({
   const TOWER_D = 7.4;
 
   const warmGlow = isNight ? 1.55 : isSunset ? 0.32 : 0.08;
-  const glassColor = isNight ? '#384658' : isSunset ? '#273847' : '#2d465c';
 
-  // Crisp architectural curtain-wall window & interior-depth texture (replaces flat glowing white box!)
-  const facadeWindowTex = useMemo(() => {
-    const canvas = document.createElement('canvas');
-    canvas.width = 512;
-    canvas.height = 128;
-    const ctx = canvas.getContext('2d')!;
-    // Deep shadowed interior room gradient
-    const bg = ctx.createLinearGradient(0, 0, 0, 128);
-    bg.addColorStop(0, '#181c22');
-    bg.addColorStop(0.55, '#26303a');
-    bg.addColorStop(1, '#1d242c');
-    ctx.fillStyle = bg;
-    ctx.fillRect(0, 0, 512, 128);
-
-    // 8 realistic sliding glass window bays with subtle interior curtains & warm room depth
-    const bays = 8;
-    const bw = 512 / bays;
-    for (let i = 0; i < bays; i++) {
-      const x = i * bw;
-      // Subtle interior curtain/wall reflection variation
-      ctx.fillStyle = i % 3 === 1 ? 'rgba(218, 200, 174, 0.24)' : 'rgba(130, 165, 195, 0.16)';
-      ctx.fillRect(x + 4, 8, bw - 8, 112);
-      // Soft diagonal sky glass reflection
-      const rg = ctx.createLinearGradient(x, 0, x + bw, 128);
-      rg.addColorStop(0, 'rgba(170, 204, 232, 0.18)');
-      rg.addColorStop(0.5, 'rgba(255, 255, 255, 0.03)');
-      rg.addColorStop(1, 'rgba(95, 130, 160, 0.12)');
-      ctx.fillStyle = rg;
-      ctx.fillRect(x + 4, 8, bw - 8, 112);
-      // Crisp dark-bronze vertical mullion frame
-      ctx.fillStyle = '#1b1d20';
-      ctx.fillRect(x, 0, 4, 128);
-    }
-    // Top & bottom aluminum track frames
-    ctx.fillStyle = '#181a1e';
-    ctx.fillRect(0, 0, 512, 6);
-    ctx.fillRect(0, 122, 512, 6);
-
-    const tex = new THREE.CanvasTexture(canvas);
-    tex.colorSpace = THREE.SRGBColorSpace;
-    tex.wrapS = THREE.RepeatWrapping;
-    tex.anisotropy = 8;
-    return tex;
-  }, []);
+  // Real V-Ray architectural elevation photo projected onto the 3D Tower's front & back facades
+  const realFacadeTex = useTexture('/ellemento/tower-facade-uv.jpg');
+  useMemo(() => {
+    realFacadeTex.colorSpace = THREE.SRGBColorSpace;
+    realFacadeTex.anisotropy = 8;
+    realFacadeTex.needsUpdate = true;
+  }, [realFacadeTex]);
 
   useFrame((state) => {
     if (waterRef.current) {
@@ -357,13 +319,13 @@ export const EllementoTower3D: React.FC<EllementoTower3DProps> = ({
         </mesh>
       </group>
 
-      {/* ===================== MONUMENTAL 20-STOREY H-PLAN TOWER FRAME (tower-front.jpg!) ===================== */}
+      {/* ===================== MONUMENTAL 20-STOREY H-PLAN TOWER FRAME (Photo-Projected Real V-Ray Facade + 3D Depth!) ===================== */}
       <group position={[0, PODIUM_H, 0]}>
-        {/* Main recessed dark-charcoal architectural concrete structural core (creates real balcony depth!) */}
+        {/* Main recessed dark-charcoal architectural concrete structural core */}
         <mesh position={[0, (20 * F) / 2, 0]} castShadow receiveShadow>
-          <boxGeometry args={[TOWER_W - 0.55, 20 * F, TOWER_D - 1.15]} />
+          <boxGeometry args={[TOWER_W - 0.15, 20 * F, TOWER_D - 0.1]} />
           <meshStandardMaterial
-            color="#3e4147"
+            color="#6f7176"
             map={photoMaps?.concreteDiff}
             normalMap={photoMaps?.concreteNor}
             roughnessMap={photoMaps?.concreteRough}
@@ -371,61 +333,48 @@ export const EllementoTower3D: React.FC<EllementoTower3DProps> = ({
           />
         </mesh>
 
-        {/* Signature Outer Architectural Concrete Monumental Portal Frame (Left & Right Vertical Towers + Top Beam) */}
-        <mesh position={[-TOWER_W / 2 + 0.68, (21.5 * F) / 2, 0]} castShadow receiveShadow>
-          <boxGeometry args={[1.38, 21.5 * F, TOWER_D + 0.15]} />
-          <meshStandardMaterial
-            color="#9e9b95"
-            map={photoMaps?.concreteDiff}
-            normalMap={photoMaps?.concreteNor}
-            normalScale={new THREE.Vector2(0.28, 0.28)}
-            roughnessMap={photoMaps?.concreteRough}
-            roughness={0.76}
-          />
-        </mesh>
-        <mesh position={[TOWER_W / 2 - 0.68, (21.5 * F) / 2, 0]} castShadow receiveShadow>
-          <boxGeometry args={[1.38, 21.5 * F, TOWER_D + 0.15]} />
-          <meshStandardMaterial
-            color="#9e9b95"
-            map={photoMaps?.concreteDiff}
-            normalMap={photoMaps?.concreteNor}
-            normalScale={new THREE.Vector2(0.28, 0.28)}
-            roughnessMap={photoMaps?.concreteRough}
-            roughness={0.76}
-          />
-        </mesh>
+        {/* Real V-Ray Elevation Photo UV-Projected onto North (+Z) and South (-Z) 3D Tower Faces! */}
+        {[1, -1].map((side) => (
+          <mesh
+            key={`vray-facade-${side}`}
+            position={[0, (21.5 * F - PODIUM_H) / 2 + 0.1, side * (TOWER_D / 2 + 0.09)]}
+            rotation={[0, side === 1 ? 0 : Math.PI, 0]}
+          >
+            <planeGeometry args={[TOWER_W + 0.04, 21.5 * F + PODIUM_H + 0.2]} />
+            <meshStandardMaterial
+              map={realFacadeTex}
+              color={isNight ? '#8e9bb0' : '#ffffff'}
+              roughness={0.55}
+              metalness={0.08}
+              emissive={isNight ? '#ffd28e' : '#000000'}
+              emissiveMap={isNight ? realFacadeTex : undefined}
+              emissiveIntensity={isNight ? 0.35 : 0}
+            />
+          </mesh>
+        ))}
+
         {/* Top Monumental Crown Beam (above 21st Floor Sky Lounge) */}
         <mesh position={[0, 21.5 * F, 0]} castShadow>
-          <boxGeometry args={[TOWER_W + 0.05, 0.48, TOWER_D + 0.25]} />
+          <boxGeometry args={[TOWER_W + 0.08, 0.48, TOWER_D + 0.25]} />
           <meshStandardMaterial
-            color="#a6a39d"
+            color="#9e9b95"
             map={photoMaps?.concreteDiff}
             normalMap={photoMaps?.concreteNor}
             roughness={0.74}
           />
         </mesh>
 
-        {/* Central Dark Anthracite Vertical Fluted Core Spine (Floors 1–12, matching tower-front.jpg!) */}
-        <mesh position={[0, (12 * F) / 2, TOWER_D / 2 - 0.06]} castShadow>
-          <boxGeometry args={[1.15, 12 * F, 0.34]} />
-          <meshStandardMaterial color="#45484f" roughness={0.68} metalness={0.18} />
-        </mesh>
-        <mesh position={[0, (12 * F) / 2, -TOWER_D / 2 + 0.06]} castShadow>
-          <boxGeometry args={[1.15, 12 * F, 0.34]} />
-          <meshStandardMaterial color="#45484f" roughness={0.68} metalness={0.18} />
-        </mesh>
-
-        {/* Recessed H-Plan Side Core Notches (East & West ends — Video 0:10) */}
+        {/* Recessed H-Plan Side Core Notches (East & West ends — visible when orbiting 360°!) */}
         <mesh position={[-TOWER_W / 2 - 0.02, (20 * F) / 2, 0]}>
-          <boxGeometry args={[0.14, 20 * F, 1.5]} />
+          <boxGeometry args={[0.16, 20 * F, 1.5]} />
           <meshStandardMaterial color="#3c3f45" roughness={0.78} />
         </mesh>
         <mesh position={[TOWER_W / 2 + 0.02, (20 * F) / 2, 0]}>
-          <boxGeometry args={[0.14, 20 * F, 1.5]} />
+          <boxGeometry args={[0.16, 20 * F, 1.5]} />
           <meshStandardMaterial color="#3c3f45" roughness={0.78} />
         </mesh>
 
-        {/* ===================== ALL 20 EXACT FLOORS — STAGGERED BALCONIES, DUPLEXES & SKY GARDENS ===================== */}
+        {/* ===================== 3D PROTRUDING BALCONY SLABS & SKY-BLUE GLASS RAILINGS OVER REAL V-RAY FACADE ===================== */}
         {floorIndices.map((fl) => {
           const y = (fl - 1) * F;
           const isTypical = fl <= 7;
@@ -433,84 +382,41 @@ export const EllementoTower3D: React.FC<EllementoTower3DProps> = ({
           const isInvertedSkyGarden = fl >= 14 && fl <= 17;
           const isCombinedTop = fl >= 18;
 
-          // Floor-to-ceiling glazing bands on North (+Z) & South (-Z) faces
           return (
             <group key={fl} position={[0, y, 0]}>
-              {/* Left & Right Corner Recessed Balcony Bays with Lush Green Planter Hedges (exact match to tower-front.jpg!) */}
+              {/* Subtle 3D Side-Wing Concrete Sills protruding slightly for 3D parallax */}
               {[-TOWER_W / 2 + 0.68, TOWER_W / 2 - 0.68].map((wx, wi) => (
                 <React.Fragment key={wi}>
                   {[1, -1].map((side) => (
-                    <group key={side} position={[wx, 0, side * (TOWER_D / 2 + 0.08)]}>
-                      {/* Recessed dark architectural window bay */}
-                      <mesh position={[0, F * 0.48, 0]}>
-                        <boxGeometry args={[0.92, F * 0.66, 0.05]} />
-                        <meshPhysicalMaterial
-                          color="#344a5e"
-                          emissive="#ffd28d"
-                          emissiveIntensity={fl % 3 === wi ? warmGlow * 0.65 : warmGlow * 0.18}
-                          roughness={0.12}
-                          metalness={0.5}
-                          clearcoat={0.85}
-                        />
-                      </mesh>
-                      {/* Crisp concrete sill ledge */}
-                      <mesh position={[0, F * 0.12, side * 0.06]}>
-                        <boxGeometry args={[0.98, 0.09, 0.16]} />
-                        <meshStandardMaterial color="#d8d5ce" roughness={0.7} />
-                      </mesh>
-                      {/* Lush green balcony planter hedge matching real elevation */}
-                      <mesh position={[0, F * 0.22, side * 0.07]}>
-                        <boxGeometry args={[0.88, 0.12, 0.12]} />
-                        <meshStandardMaterial color="#3c5e2c" roughness={0.9} />
-                      </mesh>
-                    </group>
+                    <mesh key={side} position={[wx, F * 0.1, side * (TOWER_D / 2 + 0.15)]}>
+                      <boxGeometry args={[0.96, 0.07, 0.12]} />
+                      <meshStandardMaterial color="#a9a6a0" roughness={0.76} />
+                    </mesh>
                   ))}
                 </React.Fragment>
               ))}
 
-              {/* Main Recessed Architectural Curtain-Wall Glass Band with Mullions & Deep Shadow (North & South) */}
-              {[TOWER_D / 2 - 0.56, -TOWER_D / 2 + 0.56].map((gz, gi) => (
-                <mesh key={gi} position={[0, F * 0.5, gz]} receiveShadow>
-                  <boxGeometry args={[8.55, F * 0.86, 0.06]} />
-                  <meshPhysicalMaterial
-                    map={facadeWindowTex}
-                    color={glassColor}
-                    emissive="#c9a574"
-                    emissiveIntensity={
-                      isNight ? ((fl + gi) % 2 === 0 ? 0.72 : 0.25) : (fl + gi) % 3 === 0 ? warmGlow * 0.45 : 0.06
-                    }
-                    roughness={0.14}
-                    metalness={0.35}
-                    clearcoat={0.85}
-                    clearcoatRoughness={0.12}
-                    envMapIntensity={1.2}
-                  />
-                </mesh>
-              ))}
-
-              {/* --- TIER 1 (Floors 1–7): 4B2HK Typical Staggered Cantilevered Balconies --- */}
+              {/* --- TIER 1 (Floors 1–7): 4B2HK Typical Staggered 3D Cantilevered Balconies --- */}
               {isTypical && (
                 <>
                   {[1, -1].map((side) => {
-                    const staggerOut = fl % 2 === 0 ? 0.58 : 0.34;
-                    const balZ = side * (TOWER_D / 2 + staggerOut / 2);
+                    const staggerOut = fl % 2 === 0 ? 0.42 : 0.24;
+                    const balZ = side * (TOWER_D / 2 + 0.09 + staggerOut / 2);
                     return (
                       <group key={side}>
-                        {/* Left & Right Wing Cantilevered White Slabs + Warm Teak Soffits */}
                         {[-2.45, 2.45].map((bx, bi) => (
                           <group key={bi} position={[bx, 0.06, balZ]}>
                             <mesh castShadow receiveShadow>
-                              <boxGeometry args={[3.55, 0.13, staggerOut + 0.18]} />
-                              <meshStandardMaterial color="#b9b6af" roughness={0.76} />
+                              <boxGeometry args={[3.45, 0.11, staggerOut]} />
+                              <meshStandardMaterial color="#c4c1ba" roughness={0.74} />
                             </mesh>
-                            <mesh position={[0, -0.072, 0]}>
-                              <boxGeometry args={[3.5, 0.02, staggerOut + 0.14]} />
+                            <mesh position={[0, -0.06, 0]}>
+                              <boxGeometry args={[3.4, 0.02, staggerOut - 0.02]} />
                               <meshStandardMaterial color="#5d3c23" roughness={0.62} />
                             </mesh>
-                            {/* Sky-Blue Tinted Architectural Glass Railing */}
-                            <mesh position={[0, 0.24, side * (staggerOut / 2 + 0.04)]}>
-                              <boxGeometry args={[3.52, 0.32, 0.025]} />
-                              <meshPhysicalMaterial color="#6595b8" transparent opacity={0.52} roughness={0.08} metalness={0.22} clearcoat={0.9} />
+                            <mesh position={[0, 0.22, side * (staggerOut / 2)]}>
+                              <boxGeometry args={[3.42, 0.28, 0.02]} />
+                              <meshPhysicalMaterial color="#5c8db0" transparent opacity={0.32} roughness={0.08} metalness={0.18} clearcoat={0.9} />
                             </mesh>
                           </group>
                         ))}
@@ -520,32 +426,27 @@ export const EllementoTower3D: React.FC<EllementoTower3DProps> = ({
                 </>
               )}
 
-              {/* --- TIER 2 (Floors 8–13): 5BE2HK Regular Duplex Double-Height Balconies --- */}
+              {/* --- TIER 2 (Floors 8–13): 5BE2HK Regular Duplex 3D Balconies --- */}
               {isRegularDuplex && (
                 <>
                   {[1, -1].map((side) => {
                     const isLowerDuplex = fl % 2 === 0;
-                    const proj = isLowerDuplex ? 0.85 : 0.36;
-                    const balZ = side * (TOWER_D / 2 + proj / 2);
+                    const proj = isLowerDuplex ? 0.56 : 0.26;
+                    const balZ = side * (TOWER_D / 2 + 0.09 + proj / 2);
                     return (
                       <group key={side}>
                         <mesh position={[0, 0.07, balZ]} castShadow receiveShadow>
-                          <boxGeometry args={[8.55, 0.15, proj + 0.18]} />
-                          <meshStandardMaterial color="#bcb9b2" roughness={0.74} />
+                          <boxGeometry args={[8.4, 0.12, proj]} />
+                          <meshStandardMaterial color="#c6c3bc" roughness={0.72} />
                         </mesh>
-                        <mesh position={[0, -0.015, balZ]}>
-                          <boxGeometry args={[8.5, 0.025, proj + 0.14]} />
-                          <meshStandardMaterial
-                            color="#5e3d24"
-                            emissive="#4a2c12"
-                            emissiveIntensity={warmGlow * 0.25}
-                            roughness={0.6}
-                          />
+                        <mesh position={[0, 0.0, balZ]}>
+                          <boxGeometry args={[8.35, 0.02, proj - 0.02]} />
+                          <meshStandardMaterial color="#5e3d24" roughness={0.6} />
                         </mesh>
                         {isLowerDuplex && (
-                          <mesh position={[0, 0.27, side * (proj + TOWER_D / 2 - 0.02)]}>
-                            <boxGeometry args={[8.5, 0.34, 0.025]} />
-                            <meshPhysicalMaterial color="#6595b8" transparent opacity={0.52} roughness={0.08} metalness={0.22} clearcoat={0.9} />
+                          <mesh position={[0, 0.24, side * (TOWER_D / 2 + 0.09 + proj)]}>
+                            <boxGeometry args={[8.38, 0.3, 0.02]} />
+                            <meshPhysicalMaterial color="#5c8db0" transparent opacity={0.32} roughness={0.08} metalness={0.18} clearcoat={0.9} />
                           </mesh>
                         )}
                       </group>
@@ -554,79 +455,40 @@ export const EllementoTower3D: React.FC<EllementoTower3DProps> = ({
                 </>
               )}
 
-              {/* --- TIER 3 (Floors 14–17): 5BE2HK Inverted Duplex — TWO Stacked Central Double-Height Sky Gardens with Trees! --- */}
+              {/* --- TIER 3 (Floors 14–17): 5BE2HK Inverted Duplex 3D Sky Garden Slabs (leaving real V-Ray trees unobstructed!) --- */}
               {isInvertedSkyGarden && (
                 <>
                   {[1, -1].map((side) => {
                     const isGardenFloor = fl === 14 || fl === 16;
-                    const proj = 0.78;
-                    const balZ = side * (TOWER_D / 2 + proj / 2);
+                    const proj = 0.54;
+                    const balZ = side * (TOWER_D / 2 + 0.09 + proj / 2);
                     return (
                       <group key={side}>
                         {isGardenFloor ? (
                           <>
-                            {/* Continuous Slab across full width + Carved Glowing Double-Height Center Sky Garden */}
-                            <mesh position={[0, 0.08, balZ]} castShadow receiveShadow>
-                              <boxGeometry args={[8.6, 0.16, proj + 0.2]} />
-                              <meshStandardMaterial color="#bebbb4" roughness={0.72} />
+                            <mesh position={[0, 0.07, balZ]} castShadow receiveShadow>
+                              <boxGeometry args={[8.45, 0.13, proj]} />
+                              <meshStandardMaterial color="#c8c5be" roughness={0.72} />
                             </mesh>
-                            <mesh position={[0, -0.01, balZ]}>
-                              <boxGeometry args={[8.55, 0.025, proj + 0.14]} />
+                            <mesh position={[0, 0.0, balZ]}>
+                              <boxGeometry args={[8.4, 0.02, proj - 0.02]} />
                               <meshStandardMaterial color="#5d3c23" roughness={0.6} />
                             </mesh>
-                            {/* Sky-Blue Architectural Glass Railing */}
-                            <mesh position={[0, 0.27, side * (proj + TOWER_D / 2 - 0.02)]}>
-                              <boxGeometry args={[8.55, 0.34, 0.025]} />
-                              <meshPhysicalMaterial color="#6595b8" transparent opacity={0.52} roughness={0.08} metalness={0.22} clearcoat={0.9} />
-                            </mesh>
-                            {/* Iconic Double-Height Central Recessed Sky Garden Trees (Realistic Multi-Cluster Olive Foliage!) */}
-                            {[-0.86, 0.86].map((tx, ti) => (
-                              <group key={ti} position={[tx, 0.16, side * (TOWER_D / 2 - 0.05)]}>
-                                <mesh position={[0, 0.34, 0]} rotation={[0.04, 0, 0.06]}>
-                                  <cylinderGeometry args={[0.025, 0.045, 0.68, 6]} />
-                                  <meshStandardMaterial color="#463729" roughness={0.92} />
-                                </mesh>
-                                <mesh position={[0.06, 0.42, 0.03]} rotation={[-0.05, 0, -0.14]}>
-                                  <cylinderGeometry args={[0.018, 0.03, 0.55, 6]} />
-                                  <meshStandardMaterial color="#463729" roughness={0.92} />
-                                </mesh>
-                                {[
-                                  [0, 0.72, 0, 0.28],
-                                  [-0.22, 0.62, 0.08, 0.22],
-                                  [0.24, 0.66, -0.06, 0.23],
-                                  [-0.1, 0.86, -0.05, 0.21],
-                                  [0.14, 0.84, 0.08, 0.2],
-                                  [0, 0.54, 0.14, 0.19],
-                                  [-0.28, 0.75, -0.04, 0.18],
-                                  [0.28, 0.74, 0.06, 0.17],
-                                ].map(([lx, ly, lz, lr], li) => (
-                                  <mesh key={li} position={[lx, ly, lz]} castShadow>
-                                    <icosahedronGeometry args={[lr, 0]} />
-                                    <meshStandardMaterial
-                                      color={li % 3 === 0 ? '#4d6039' : li % 3 === 1 ? '#3c4d2c' : '#5e7047'}
-                                      roughness={0.9}
-                                    />
-                                  </mesh>
-                                ))}
-                              </group>
-                            ))}
-                            {/* Slim Central Divider Fin splitting Left & Right Private Sky Gardens */}
-                            <mesh position={[0, F, side * (TOWER_D / 2 + 0.18)]}>
-                              <boxGeometry args={[0.12, F * 1.9, 0.65]} />
-                              <meshStandardMaterial color="#464950" roughness={0.72} />
+                            <mesh position={[0, 0.24, side * (TOWER_D / 2 + 0.09 + proj)]}>
+                              <boxGeometry args={[8.42, 0.3, 0.02]} />
+                              <meshPhysicalMaterial color="#5c8db0" transparent opacity={0.32} roughness={0.08} metalness={0.18} clearcoat={0.9} />
                             </mesh>
                           </>
                         ) : (
-                          /* Upper Mezzanine Level of Inverted Duplex: Left & Right Balcony Wings ONLY — Center is OPEN Double-Height Void for Trees! */
                           <>
-                            {[-3.05, 3.05].map((wx, wi) => (
+                            {[-3.0, 3.0].map((wx, wi) => (
                               <group key={wi} position={[wx, 0.06, balZ]}>
                                 <mesh castShadow receiveShadow>
-                                  <boxGeometry args={[2.5, 0.14, proj + 0.16]} />
-                                  <meshStandardMaterial color="#bcb9b2" roughness={0.74} />
+                                  <boxGeometry args={[2.45, 0.12, proj]} />
+                                  <meshStandardMaterial color="#c6c3bc" roughness={0.74} />
                                 </mesh>
-                                <mesh position={[0, -0.015, 0]}>
-                                  <boxGeometry args={[2.46, 0.02, proj + 0.12]} />
+                                <mesh position={[0, -0.06, 0]}>
+                                  <boxGeometry args={[2.4, 0.02, proj - 0.02]} />
                                   <meshStandardMaterial color="#5d3c23" roughness={0.6} />
                                 </mesh>
                               </group>
@@ -639,25 +501,25 @@ export const EllementoTower3D: React.FC<EllementoTower3DProps> = ({
                 </>
               )}
 
-              {/* --- TIER 4 (Floors 18–20): Combined Full-Wing Flats — Uninterrupted Full-Width Sky Ribbons! --- */}
+              {/* --- TIER 4 (Floors 18–20): Combined Full-Wing 3D Sky Ribbons --- */}
               {isCombinedTop && (
                 <>
                   {[1, -1].map((side) => {
-                    const proj = 0.88;
-                    const balZ = side * (TOWER_D / 2 + proj / 2);
+                    const proj = 0.58;
+                    const balZ = side * (TOWER_D / 2 + 0.09 + proj / 2);
                     return (
                       <group key={side}>
-                        <mesh position={[0, 0.08, balZ]} castShadow receiveShadow>
-                          <boxGeometry args={[8.65, 0.16, proj + 0.2]} />
-                          <meshStandardMaterial color="#c0bdb6" roughness={0.72} />
+                        <mesh position={[0, 0.07, balZ]} castShadow receiveShadow>
+                          <boxGeometry args={[8.5, 0.13, proj]} />
+                          <meshStandardMaterial color="#cac7c0" roughness={0.72} />
                         </mesh>
-                        <mesh position={[0, -0.01, balZ]}>
-                          <boxGeometry args={[8.6, 0.025, proj + 0.14]} />
+                        <mesh position={[0, 0.0, balZ]}>
+                          <boxGeometry args={[8.45, 0.02, proj - 0.02]} />
                           <meshStandardMaterial color="#5e3d24" roughness={0.6} />
                         </mesh>
-                        <mesh position={[0, 0.27, side * (proj + TOWER_D / 2 - 0.02)]}>
-                          <boxGeometry args={[8.6, 0.34, 0.025]} />
-                          <meshPhysicalMaterial color="#6595b8" transparent opacity={0.52} roughness={0.08} metalness={0.22} clearcoat={0.9} />
+                        <mesh position={[0, 0.24, side * (TOWER_D / 2 + 0.09 + proj)]}>
+                          <boxGeometry args={[8.48, 0.3, 0.02]} />
+                          <meshPhysicalMaterial color="#5c8db0" transparent opacity={0.32} roughness={0.08} metalness={0.18} clearcoat={0.9} />
                         </mesh>
                       </group>
                     );
