@@ -60,16 +60,9 @@ export const EllementoGlbResidence: React.FC<EllementoGlbResidenceProps> = ({
         name.startsWith('Curtain_');
       obj.visible = isCeilingPart ? isInterior : true;
 
-      // Static architectural shell already has Cycles OptiX shadows baked into UV1 lightmaps —
-      // skip real-time shadow casting on shell/ceiling to double GPU frame rate!
-      const isStaticBaked =
-        name.startsWith('Arch_Floor') ||
-        name.startsWith('Arch_Walls') ||
-        name.startsWith('Arch_Ceiling') ||
-        name.startsWith('LED_') ||
-        name.startsWith('GF_');
-      obj.castShadow = !isStaticBaked;
-      obj.receiveShadow = !name.startsWith('Arch_Ceiling');
+      // Cycles OptiX shadows are already baked into UV1 lightmaps — zero real-time shadow cost!
+      obj.castShadow = false;
+      obj.receiveShadow = false;
 
       const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
       mats.forEach((m) => {

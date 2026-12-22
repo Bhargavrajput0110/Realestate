@@ -130,45 +130,29 @@ export const Residence5BHKDuplex: React.FC<Residence5BHKDuplexProps> = ({
         <meshStandardMaterial color="#e7e3dc" roughness={0.85} />
       </mesh>
 
-      {/* Main Seamless Large-Format Cream Italian Marble with Physical Clearcoat Reflections */}
-      <mesh position={[0, 0.002, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+      {/* Main Seamless Large-Format Cream Italian Marble (Fast PBR) */}
+      <mesh position={[0, 0.002, 0]} rotation={[-Math.PI / 2, 0, 0]}>
         <planeGeometry args={[21.6, 11.2]} />
         {flooringFinish === 'herringbone' ? (
-          <meshPhysicalMaterial
+          <meshStandardMaterial
             map={photoMaps.oakDiff}
             normalMap={photoMaps.oakNor}
-            normalScale={new THREE.Vector2(0.45, 0.45)}
-            roughnessMap={photoMaps.oakRough}
-            roughness={0.54}
-            clearcoat={0.22}
-            clearcoatRoughness={0.34}
-            envMapIntensity={1.1}
+            normalScale={new THREE.Vector2(0.35, 0.35)}
+            roughness={0.58}
           />
         ) : flooringFinish === 'sand-marble' ? (
-          <meshPhysicalMaterial
+          <meshStandardMaterial
             color="#e5d5be"
             map={photoMaps.marbleDiff}
-            normalMap={photoMaps.marbleNor}
-            normalScale={new THREE.Vector2(0.18, 0.18)}
-            roughnessMap={photoMaps.marbleRough}
-            roughness={0.25}
-            metalness={0.04}
-            clearcoat={0.48}
-            clearcoatRoughness={0.18}
-            envMapIntensity={1.35}
+            roughness={0.32}
+            metalness={0.05}
           />
         ) : (
-          <meshPhysicalMaterial
+          <meshStandardMaterial
             color="#f5f0e8"
             map={photoMaps.marbleDiff}
-            normalMap={photoMaps.marbleNor}
-            normalScale={new THREE.Vector2(0.16, 0.16)}
-            roughnessMap={photoMaps.marbleRough}
-            roughness={0.19}
-            metalness={0.04}
-            clearcoat={0.6}
-            clearcoatRoughness={0.14}
-            envMapIntensity={1.6}
+            roughness={0.26}
+            metalness={0.05}
           />
         )}
       </mesh>
@@ -398,16 +382,11 @@ export const Residence5BHKDuplex: React.FC<Residence5BHKDuplexProps> = ({
 
         {/* --- CENTER DINING: Oval Walnut Table on Twin Conical Pedestals + 6 Real Sculpted 3D Dining Chairs --- */}
         <group position={[1.85, 0, 3.45]}>
-          <mesh position={[0, 0.76, 0]} scale={[1.45, 1, 0.68]} castShadow receiveShadow>
-            <cylinderGeometry args={[0.88, 0.88, 0.06, 36]} />
-            <meshPhysicalMaterial
+          <mesh position={[0, 0.76, 0]} scale={[1.45, 1, 0.68]}>
+            <cylinderGeometry args={[0.88, 0.88, 0.06, 28]} />
+            <meshStandardMaterial
               map={photoMaps.walnutDiff}
-              normalMap={photoMaps.walnutNor}
-              normalScale={new THREE.Vector2(0.35, 0.35)}
-              roughnessMap={photoMaps.walnutRough}
-              roughness={0.34}
-              clearcoat={0.4}
-              clearcoatRoughness={0.22}
+              roughness={0.36}
             />
           </mesh>
           <mesh position={[-0.75, 0.37, 0]} castShadow>
@@ -437,7 +416,7 @@ export const Residence5BHKDuplex: React.FC<Residence5BHKDuplexProps> = ({
         </RoundedBox>
         <mesh position={[0, 0.9, 0]}>
           <boxGeometry args={[4.44, 0.04, 0.7]} />
-          <meshPhysicalMaterial map={photoMaps.marbleDiff} roughness={0.18} clearcoat={0.5} clearcoatRoughness={0.15} />
+          <meshStandardMaterial map={photoMaps.marbleDiff} roughness={0.24} />
         </mesh>
         {/* Fluted White Tile Backsplash + Backlit Display Shelves */}
         <mesh position={[0, 1.5, -0.29]}>
@@ -453,8 +432,8 @@ export const Residence5BHKDuplex: React.FC<Residence5BHKDuplexProps> = ({
           <meshStandardMaterial color="#fff3d6" emissive="#ffd180" emissiveIntensity={1.8} toneMapped={false} />
         </mesh>
         {/* White Quartz Breakfast Island */}
-        <RoundedBox args={[3.1, 0.88, 0.78]} radius={0.016} position={[-0.2, 0.44, 2.2]} castShadow receiveShadow>
-          <meshPhysicalMaterial color="#f6f2eb" map={photoMaps.marbleDiff} roughness={0.2} clearcoat={0.45} clearcoatRoughness={0.16} />
+        <RoundedBox args={[3.1, 0.88, 0.78]} radius={0.016} position={[-0.2, 0.44, 2.2]}>
+          <meshStandardMaterial color="#f6f2eb" map={photoMaps.marbleDiff} roughness={0.26} />
         </RoundedBox>
       </group>
 

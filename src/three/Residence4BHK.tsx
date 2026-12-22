@@ -265,45 +265,29 @@ export const Residence4BHK: React.FC<Residence4BHKProps> = ({
         <meshStandardMaterial color="#e7e3dc" roughness={0.85} />
       </mesh>
 
-      {/* Main Interior Flooring — Real CC0 Italian Veined Marble with Physical Clearcoat Reflections */}
-      <mesh position={[0, 0.002, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+      {/* Main Interior Flooring — Fast PBR Italian Marble */}
+      <mesh position={[0, 0.002, 0]} rotation={[-Math.PI / 2, 0, 0]}>
         <planeGeometry args={[21.6, 11.2]} />
         {flooringFinish === 'herringbone' ? (
-          <meshPhysicalMaterial
+          <meshStandardMaterial
             map={photoMaps.oakDiff}
             normalMap={photoMaps.oakNor}
-            normalScale={new THREE.Vector2(0.45, 0.45)}
-            roughnessMap={photoMaps.oakRough}
-            roughness={0.55}
-            clearcoat={0.22}
-            clearcoatRoughness={0.35}
-            envMapIntensity={1.1}
+            normalScale={new THREE.Vector2(0.35, 0.35)}
+            roughness={0.58}
           />
         ) : flooringFinish === 'sand-marble' ? (
-          <meshPhysicalMaterial
+          <meshStandardMaterial
             color="#e5d5be"
             map={photoMaps.marbleDiff}
-            normalMap={photoMaps.marbleNor}
-            normalScale={new THREE.Vector2(0.18, 0.18)}
-            roughnessMap={photoMaps.marbleRough}
-            roughness={0.26}
-            metalness={0.04}
-            clearcoat={0.48}
-            clearcoatRoughness={0.18}
-            envMapIntensity={1.35}
+            roughness={0.32}
+            metalness={0.05}
           />
         ) : (
-          <meshPhysicalMaterial
+          <meshStandardMaterial
             color="#f5f0e8"
             map={photoMaps.marbleDiff}
-            normalMap={photoMaps.marbleNor}
-            normalScale={new THREE.Vector2(0.16, 0.16)}
-            roughnessMap={photoMaps.marbleRough}
-            roughness={0.2}
-            metalness={0.04}
-            clearcoat={0.58}
-            clearcoatRoughness={0.14}
-            envMapIntensity={1.55}
+            roughness={0.26}
+            metalness={0.05}
           />
         )}
       </mesh>

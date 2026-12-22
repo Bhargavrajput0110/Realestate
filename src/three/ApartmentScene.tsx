@@ -707,19 +707,19 @@ function SceneContent({
         <fog attach="fog" args={[timePreset.fogColor, isTower ? 35 : weatherMod.fogNear, isTower ? 95 : weatherMod.fogFar]} />
       )}
 
-      <SunsetSkylinePanorama visible={isInterior} tint={computedSkyTint} offsetY={floor.panoramaOffsetY} />
-      <ExteriorRain visible={(isInterior || isTower) && weatherMod.showRain} />
+      {isInterior && <SunsetSkylinePanorama visible tint={computedSkyTint} offsetY={floor.panoramaOffsetY} />}
+      {(isInterior || isTower) && weatherMod.showRain && <ExteriorRain visible />}
 
-      <hemisphereLight args={[timePreset.hemiSky, timePreset.hemiGround, hemiIntensity * 1.35]} />
+      <hemisphereLight args={[timePreset.hemiSky, timePreset.hemiGround, hemiIntensity * 1.4]} />
       <directionalLight
         position={isTower ? [24, 28, 22] : timePreset.sunPos}
-        intensity={sunIntensity * 1.1}
+        intensity={sunIntensity * 1.15}
         color={timePreset.sunColor}
       />
-      <directionalLight position={[-12, 8, -10]} intensity={timeOfDay === 'night' ? 0.25 : 0.45} color="#dbe8f8" />
+      <directionalLight position={[-12, 8, -10]} intensity={timeOfDay === 'night' ? 0.28 : 0.48} color="#dbe8f8" />
 
-      {!isTower && (
-        <pointLight position={[0.0, 2.8, 2.2]} intensity={lampIntensity * 1.1} distance={18} decay={1.6} color="#fff0dc" />
+      {isInterior && (
+        <pointLight position={[0.0, 2.8, 2.2]} intensity={lampIntensity * 1.05} distance={18} decay={1.6} color="#fff0dc" />
       )}
 
       {isTower ? (
