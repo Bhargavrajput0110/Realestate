@@ -62,24 +62,6 @@ export function App() {
   const lastCamUpdateRef = useRef(0);
   const mobileMoveRef = useRef({ forward: 0, right: 0 });
 
-  // Quietly warm up the 3D engine chunk during browser idle time after Hero paints
-  useEffect(() => {
-    const win = window as Window & {
-      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
-      cancelIdleCallback?: (id: number) => void;
-    };
-    if (win.requestIdleCallback) {
-      const id = win.requestIdleCallback(() => {
-        loadApartmentScene();
-      }, { timeout: 2200 });
-      return () => win.cancelIdleCallback?.(id);
-    }
-    const timer = window.setTimeout(() => {
-      loadApartmentScene();
-    }, 1400);
-    return () => window.clearTimeout(timer);
-  }, []);
-
   const handleCameraUpdate = useCallback((x: number, z: number, angleDeg: number) => {
     const now = performance.now();
     if (now - lastCamUpdateRef.current > 120) {

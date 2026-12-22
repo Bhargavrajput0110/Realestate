@@ -2,8 +2,6 @@ import React, { useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { Canvas, useFrame, useLoader, useThree } from '@react-three/fiber';
 import {
-  ContactShadows,
-  Environment,
   Html,
   OrbitControls,
   useProgress,
@@ -599,7 +597,7 @@ function ProceduralPbrResidence({
       tex.wrapS = THREE.RepeatWrapping;
       tex.wrapT = THREE.RepeatWrapping;
       tex.repeat.set(rx, ry);
-      tex.anisotropy = isMobile ? 2 : 4;
+      tex.anisotropy = isMobile ? 1 : 2;
       if (isColor) tex.colorSpace = THREE.SRGBColorSpace;
       tex.needsUpdate = true;
       return tex;
@@ -700,29 +698,17 @@ function SceneContent({
       <SunsetSkylinePanorama visible={isInterior} tint={computedSkyTint} offsetY={floor.panoramaOffsetY} />
       <ExteriorRain visible={(isInterior || isTower) && weatherMod.showRain} />
 
-      <hemisphereLight args={[timePreset.hemiSky, timePreset.hemiGround, hemiIntensity]} />
+      <hemisphereLight args={[timePreset.hemiSky, timePreset.hemiGround, hemiIntensity * 1.35]} />
       <directionalLight
         position={isTower ? [24, 28, 22] : timePreset.sunPos}
-        intensity={sunIntensity}
+        intensity={sunIntensity * 1.1}
         color={timePreset.sunColor}
-        castShadow
-        shadow-mapSize={[1024, 1024]}
-        shadow-camera-left={isTower ? -22 : -12}
-        shadow-camera-right={isTower ? 22 : 12}
-        shadow-camera-top={isTower ? 22 : 10}
-        shadow-camera-bottom={isTower ? -14 : -10}
-        shadow-bias={-0.0004}
-        shadow-normalBias={0.03}
       />
+      <directionalLight position={[-12, 8, -10]} intensity={timeOfDay === 'night' ? 0.25 : 0.45} color="#dbe8f8" />
 
       {!isTower && (
-        <pointLight position={[0.0, 2.8, 2.2]} intensity={lampIntensity * 1.15} distance={18} decay={1.6} color="#fff0dc" />
+        <pointLight position={[0.0, 2.8, 2.2]} intensity={lampIntensity * 1.1} distance={18} decay={1.6} color="#fff0dc" />
       )}
-
-      <Environment
-        files="/hdri/sunset_1k.hdr"
-        environmentIntensity={timeOfDay === 'night' ? 0.24 : weather === 'rain' ? 0.44 : weather === 'overcast' ? 0.56 : 0.78}
-      />
 
       {isTower ? (
         <EllementoTower3D
@@ -763,9 +749,6 @@ function SceneContent({
         </Html>
       )}
 
-      {mode === 'dollhouse' && (
-        <ContactShadows position={[0, -0.29, 0]} frames={1} resolution={256} opacity={0.32} scale={28} blur={2.0} far={8} color="#3a332a" />
-      )}
       <DollhousePins visible={mode === 'dollhouse'} stops={stops} onSelectStop={onSelectStop} />
     </group>
   );
@@ -813,9 +796,12 @@ export const ApartmentScene: React.FC<ApartmentSceneProps> = React.memo(
     mobileMoveRef,
     onInspectRealRender,
   }) => {
-    const isMobile = useMemo(() => {
+    const isLowSpec = useMemo(() => {
       if (typeof window === 'undefined') return false;
-      return window.innerWidth < 768 || (navigator.maxTouchPoints > 0 && window.innerWidth < 1024);
+      const mem = (navigator as Navigator & { deviceMemory?: number }).deviceMemory;
+      const cores = navigator.hardwareConcurrency ?? 4;
+      const smallScreen = window.innerWidth < 768 || (navigator.maxTouchPoints > 0 && window.innerWidth < 1024);
+      return smallScreen || (typeof mem === 'number' && mem <= 4) || cores <= 4;
     }, []);
     const floorStops = getStopsForFloor(floor);
     const activeStop = floorStops[activeStopIndex] ?? floorStops[0];
@@ -838,12 +824,11 @@ export const ApartmentScene: React.FC<ApartmentSceneProps> = React.memo(
     return (
       <div className={`w-full h-full relative ${mode === 'fpv' ? 'cursor-grab active:cursor-grabbing touch-none' : ''}`}>
         <Canvas
-          shadows
-          dpr={isMobile ? 1 : [1, 1.25]}
+          dpr={isLowSpec ? 1 : [1, 1.25]}
           camera={{ position: DOLLHOUSE_CAMERA.position, fov: 44, near: 0.1, far: 160 }}
           gl={{
-            antialias: true,
-            powerPreference: 'high-performance',
+            antialias: !isLowSpec,
+            powerPreference: 'default',
             toneMapping: THREE.ACESFilmicToneMapping,
             toneMappingExposure: timePreset.exposure,
           }}
@@ -862,7 +847,7 @@ export const ApartmentScene: React.FC<ApartmentSceneProps> = React.memo(
               onEnterFromTower={onEnterFromTower}
               onSelectStop={onSelectStop}
               onInspectRealRender={onInspectRealRender}
-              isMobile={isMobile}
+              isMobile={isLowSpec}
             />
             <CameraRig
               mode={mode}

@@ -1,7 +1,7 @@
 import React, { Suspense, useMemo } from 'react';
 import * as THREE from 'three';
 import { Canvas } from '@react-three/fiber';
-import { Environment, OrbitControls, useTexture } from '@react-three/drei';
+import { OrbitControls, useTexture } from '@react-three/drei';
 import { ResidenceFloor } from '../data/residences';
 import { EllementoTower3D } from './EllementoTower3D';
 import { ResidencePhotoMaps } from './Residence4BHK';
@@ -53,14 +53,13 @@ function HeroTowerSceneContent({
   return (
     <>
       <fog attach="fog" args={['#3b4f66', 48, 120]} />
-      <hemisphereLight args={['#8aa8c8', '#2f2b27', 0.62]} />
+      <hemisphereLight args={['#a8c4e0', '#3d3731', 0.95]} />
       <directionalLight
         position={[24, 18, 13]}
         intensity={1.55}
         color="#ffdfb8"
       />
-      <directionalLight position={[-18, 12, -14]} intensity={0.48} color="#8ab2dc" />
-      <Environment files="/hdri/sunset_1k.hdr" environmentIntensity={0.58} />
+      <directionalLight position={[-18, 12, -14]} intensity={0.55} color="#8ab2dc" />
 
       <EllementoTower3D
         selectedFloor={selectedFloor}
@@ -100,12 +99,12 @@ export const HeroTowerCanvas: React.FC<HeroTowerCanvasProps> = ({
 
   return (
     <Canvas
-      dpr={isMobile ? 1 : [1, 1.25]}
+      dpr={1}
       camera={{ position: [0, 3.4, 27.5], fov: 35, near: 0.2, far: 160 }}
       gl={{
-        antialias: true,
+        antialias: !isMobile,
         alpha: true,
-        powerPreference: 'high-performance',
+        powerPreference: 'default',
         toneMapping: THREE.ACESFilmicToneMapping,
         toneMappingExposure: 0.96,
       }}

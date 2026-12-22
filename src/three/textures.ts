@@ -55,7 +55,7 @@ function configureRepeat(
   tex.wrapS = THREE.RepeatWrapping;
   tex.wrapT = THREE.RepeatWrapping;
   tex.repeat.set(repeatX, repeatY);
-  tex.anisotropy = 8;
+  tex.anisotropy = 2;
   if (isColor) {
     tex.colorSpace = THREE.SRGBColorSpace;
   }
@@ -65,7 +65,7 @@ function configureRepeat(
 
 /** 1024px European Herringbone Oak with Albedo + Bump + Satin Roughness Variation */
 function createHerringboneTextures() {
-  const size = 1024;
+  const size = 512;
   const [albedoCanvas, aCtx] = makeCanvas(size, size);
   const [bumpCanvas, bCtx] = makeCanvas(size, size);
   const [roughCanvas, rCtx] = makeCanvas(size, size);
@@ -495,13 +495,13 @@ function createTerracottaArtwork(variant: 'living' | 'foyer' | 'bedroom') {
 
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
-  tex.anisotropy = 8;
+  tex.anisotropy = 2;
   return tex;
 }
 
 /** Signature ELLEMENTO Large-Format Creamy Italian Travertine / Marble Salon Floor (Ellemento-14/15/16) */
 function createIvoryMarbleFloorTextures() {
-  const size = 1024;
+  const size = 512;
   const [aCanvas, aCtx] = makeCanvas(size, size);
   const [rCanvas, rCtx] = makeCanvas(size, size);
   const rand = seededRandom(404);
@@ -562,7 +562,7 @@ function createIvoryMarbleFloorTextures() {
 
 /** Signature ELLEMENTO Geometric Chevron/Diagonal Grooved Oak Wall Paneling (Ellemento-12/14/15) */
 function createEllementoOakPanelTextures() {
-  const size = 1024;
+  const size = 512;
   const [aCanvas, aCtx] = makeCanvas(size, size);
   const [bCanvas, bCtx] = makeCanvas(size, size);
   const rand = seededRandom(505);
