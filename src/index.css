@@ -33,28 +33,22 @@
   font-family: var(--font-sans);
 }
 
-/* Luxury glassmorphism surfaces */
+/* Fast luxury translucent surfaces (avoids Chrome WebGL backdrop-blur compositor stalls!) */
 .glass-dark {
-  background: rgba(14, 15, 20, 0.56);
-  backdrop-filter: blur(22px) saturate(135%);
-  -webkit-backdrop-filter: blur(22px) saturate(135%);
-  border: 1px solid rgba(255, 255, 255, 0.11);
+  background: rgba(14, 15, 20, 0.84);
+  border: 1px solid rgba(255, 255, 255, 0.14);
 }
 
 .glass-light {
-  background: rgba(252, 250, 246, 0.78);
-  backdrop-filter: blur(22px) saturate(140%);
-  -webkit-backdrop-filter: blur(22px) saturate(140%);
-  border: 1px solid rgba(255, 255, 255, 0.65);
-  box-shadow: 0 20px 50px rgba(24, 20, 14, 0.14);
+  background: rgba(252, 250, 246, 0.94);
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  box-shadow: 0 14px 36px rgba(24, 20, 14, 0.14);
 }
 
 .glass-pill-light {
-  background: rgba(252, 250, 246, 0.76);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-  border: 1px solid rgba(255, 255, 255, 0.6);
-  box-shadow: 0 10px 30px rgba(20, 17, 13, 0.1);
+  background: rgba(252, 250, 246, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.68);
+  box-shadow: 0 8px 22px rgba(20, 17, 13, 0.1);
 }
 
 @keyframes pulseGlow {

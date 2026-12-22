@@ -559,32 +559,20 @@ function DollhousePins({
   );
 }
 
-/** Main 3D Scene Dispatcher: 3D Exterior Building Tower OR Separate 4B2HK Apartment OR Separate 5BE2HK Duplex */
-function SceneContent({
+/** Lazily loads procedural + PBR textures ONLY when rendering non-GLB residences (5BE2HK / Combined) */
+function ProceduralPbrResidence({
   floor,
-  mode,
-  activeStopIndex,
-  timeOfDay,
-  weather,
   flooringFinish,
   woodFinish,
-  onSelectFloor,
-  onEnterFromTower,
-  onSelectStop,
-  onInspectRealRender,
+  timeOfDay,
+  isInterior,
   isMobile,
 }: {
   floor: ResidenceFloor;
-  mode: ViewerMode;
-  activeStopIndex: number;
-  timeOfDay: TimeOfDay;
-  weather: WeatherMode;
   flooringFinish: FlooringFinish;
   woodFinish: WoodFinish;
-  onSelectFloor?: (f: ResidenceFloor) => void;
-  onEnterFromTower?: (f: ResidenceFloor) => void;
-  onSelectStop: (idx: number) => void;
-  onInspectRealRender?: (src: string, title: string) => void;
+  timeOfDay: TimeOfDay;
+  isInterior: boolean;
   isMobile: boolean;
 }) {
   const textures = useMemo(() => getProceduralTextures(), []);
@@ -633,8 +621,59 @@ function SceneContent({
       concreteNor: setup(rawPhotoMaps.concreteNor, 3.0, 2.0, false),
       concreteRough: setup(rawPhotoMaps.concreteRough, 3.0, 2.0, false),
     };
-  }, [rawPhotoMaps]);
+  }, [rawPhotoMaps, isMobile]);
 
+  return floor.isDuplex ? (
+    <Residence5BHKDuplex
+      floor={floor}
+      textures={textures}
+      photoMaps={photoMaps}
+      flooringFinish={flooringFinish}
+      woodFinish={woodFinish}
+      timeOfDay={timeOfDay}
+      isInterior={isInterior}
+    />
+  ) : (
+    <Residence4BHK
+      floor={floor}
+      textures={textures}
+      photoMaps={photoMaps}
+      flooringFinish={flooringFinish}
+      woodFinish={woodFinish}
+      timeOfDay={timeOfDay}
+      isInterior={isInterior}
+    />
+  );
+}
+
+/** Main 3D Scene Dispatcher: 3D Exterior Building Tower OR Custom Blender GLB OR Separate 5BE2HK Duplex */
+function SceneContent({
+  floor,
+  mode,
+  activeStopIndex,
+  timeOfDay,
+  weather,
+  flooringFinish,
+  woodFinish,
+  onSelectFloor,
+  onEnterFromTower,
+  onSelectStop,
+  onInspectRealRender,
+  isMobile,
+}: {
+  floor: ResidenceFloor;
+  mode: ViewerMode;
+  activeStopIndex: number;
+  timeOfDay: TimeOfDay;
+  weather: WeatherMode;
+  flooringFinish: FlooringFinish;
+  woodFinish: WoodFinish;
+  onSelectFloor?: (f: ResidenceFloor) => void;
+  onEnterFromTower?: (f: ResidenceFloor) => void;
+  onSelectStop: (idx: number) => void;
+  onInspectRealRender?: (src: string, title: string) => void;
+  isMobile: boolean;
+}) {
   const isTower = mode === 'tower';
   const isInterior = mode === 'walkthrough' || mode === 'fpv';
   const stops = getStopsForFloor(floor);
@@ -689,31 +728,19 @@ function SceneContent({
         <EllementoTower3D
           selectedFloor={floor}
           timeOfDay={timeOfDay}
-          photoMaps={photoMaps}
           onSelectFloor={(f) => onSelectFloor?.(f)}
           onEnterFloor={(f) => onEnterFromTower?.(f)}
-        />
-      ) : floor.isDuplex ? (
-        <Residence5BHKDuplex
-          floor={floor}
-          textures={textures}
-          photoMaps={photoMaps}
-          flooringFinish={flooringFinish}
-          woodFinish={woodFinish}
-          timeOfDay={timeOfDay}
-          isInterior={isInterior}
         />
       ) : floor.planType === 'typical' ? (
         <EllementoGlbResidence isInterior={isInterior} timeOfDay={timeOfDay} />
       ) : (
-        <Residence4BHK
+        <ProceduralPbrResidence
           floor={floor}
-          textures={textures}
-          photoMaps={photoMaps}
           flooringFinish={flooringFinish}
           woodFinish={woodFinish}
           timeOfDay={timeOfDay}
           isInterior={isInterior}
+          isMobile={isMobile}
         />
       )}
 
@@ -812,7 +839,7 @@ export const ApartmentScene: React.FC<ApartmentSceneProps> = React.memo(
       <div className={`w-full h-full relative ${mode === 'fpv' ? 'cursor-grab active:cursor-grabbing touch-none' : ''}`}>
         <Canvas
           shadows
-          dpr={isMobile ? [1, 1.15] : [1, 1.35]}
+          dpr={isMobile ? 1 : [1, 1.25]}
           camera={{ position: DOLLHOUSE_CAMERA.position, fov: 44, near: 0.1, far: 160 }}
           gl={{
             antialias: true,

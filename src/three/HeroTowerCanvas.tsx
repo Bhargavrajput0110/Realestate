@@ -58,13 +58,6 @@ function HeroTowerSceneContent({
         position={[24, 18, 13]}
         intensity={1.55}
         color="#ffdfb8"
-        castShadow
-        shadow-mapSize={[1024, 1024]}
-        shadow-camera-left={-18}
-        shadow-camera-right={18}
-        shadow-camera-top={20}
-        shadow-camera-bottom={-14}
-        shadow-bias={-0.0004}
       />
       <directionalLight position={[-18, 12, -14]} intensity={0.48} color="#8ab2dc" />
       <Environment files="/hdri/sunset_1k.hdr" environmentIntensity={0.58} />
@@ -107,8 +100,7 @@ export const HeroTowerCanvas: React.FC<HeroTowerCanvasProps> = ({
 
   return (
     <Canvas
-      shadows
-      dpr={isMobile ? [1, 1.15] : [1, 1.35]}
+      dpr={isMobile ? 1 : [1, 1.25]}
       camera={{ position: [0, 3.4, 27.5], fov: 35, near: 0.2, far: 160 }}
       gl={{
         antialias: true,

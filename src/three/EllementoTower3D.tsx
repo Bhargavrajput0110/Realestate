@@ -264,16 +264,14 @@ export const EllementoTower3D: React.FC<EllementoTower3DProps> = ({
         </group>
       </group>
 
-      {/* Serene Sevasi Lake Waters (North, z = +16.5) — Physical Mirror-Reflective Water (tower-lake.jpg!) */}
+      {/* Serene Sevasi Lake Waters (North, z = +16.5) */}
       <mesh ref={waterRef} position={[0, -0.02, 16.5]} rotation={[-Math.PI / 2, 0, 0]}>
         <planeGeometry args={[46, 9.5]} />
-        <meshPhysicalMaterial
+        <meshStandardMaterial
           color={isNight ? '#0c2035' : isSunset ? '#1f4f70' : '#256c8e'}
-          roughness={0.07}
-          metalness={0.38}
-          clearcoat={1.0}
-          clearcoatRoughness={0.06}
-          envMapIntensity={1.95}
+          roughness={0.12}
+          metalness={0.45}
+          envMapIntensity={1.6}
         />
       </mesh>
       {/* Lakefront green tree canopy buffer */}
@@ -416,7 +414,7 @@ export const EllementoTower3D: React.FC<EllementoTower3DProps> = ({
                             </mesh>
                             <mesh position={[0, 0.22, side * (staggerOut / 2)]}>
                               <boxGeometry args={[3.42, 0.28, 0.02]} />
-                              <meshPhysicalMaterial color="#5c8db0" transparent opacity={0.32} roughness={0.08} metalness={0.18} clearcoat={0.9} />
+                              <meshStandardMaterial color="#5c8db0" transparent opacity={0.32} roughness={0.14} metalness={0.22} />
                             </mesh>
                           </group>
                         ))}
@@ -476,7 +474,7 @@ export const EllementoTower3D: React.FC<EllementoTower3DProps> = ({
                             </mesh>
                             <mesh position={[0, 0.24, side * (TOWER_D / 2 + 0.09 + proj)]}>
                               <boxGeometry args={[8.42, 0.3, 0.02]} />
-                              <meshPhysicalMaterial color="#5c8db0" transparent opacity={0.32} roughness={0.08} metalness={0.18} clearcoat={0.9} />
+                              <meshStandardMaterial color="#5c8db0" transparent opacity={0.32} roughness={0.14} metalness={0.22} />
                             </mesh>
                           </>
                         ) : (
@@ -622,16 +620,14 @@ export const EllementoTower3D: React.FC<EllementoTower3DProps> = ({
                       onSelectFloor(tier.floor);
                       onEnterFloor(tier.floor);
                     }}
-                    className={`group flex items-center gap-2.5 rounded-full px-3.5 py-1.5 text-left backdrop-blur-md border transition-all shadow-xl cursor-pointer whitespace-nowrap ${
-                      isHovered
+                    className={`group flex items-center gap-2.5 rounded-full px-3.5 py-1.5 text-left backdrop-blur-md border transition-all shadow-xl cursor-pointer whitespace-nowrap ${isHovered
                         ? 'bg-[#e3c07d] text-[#141210] border-white'
                         : 'bg-[#141210]/84 text-white border-[#e3c07d]/60 hover:bg-[#e3c07d] hover:text-[#141210]'
-                    }`}
+                      }`}
                   >
                     <span
-                      className={`w-2 h-2 rounded-full shrink-0 ${
-                        isHovered ? 'bg-[#141210]' : 'bg-[#e3c07d]'
-                      }`}
+                      className={`w-2 h-2 rounded-full shrink-0 ${isHovered ? 'bg-[#141210]' : 'bg-[#e3c07d]'
+                        }`}
                     />
                     <span className="flex flex-col leading-tight">
                       <span className="text-[10px] font-bold tracking-[0.12em] uppercase">
