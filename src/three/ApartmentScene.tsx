@@ -731,7 +731,7 @@ function SceneContent({
           onSelectFloor={(f) => onSelectFloor?.(f)}
           onEnterFloor={(f) => onEnterFromTower?.(f)}
         />
-      ) : floor.planType === 'typical' ? (
+      ) : !floor.isDuplex ? (
         <EllementoGlbResidence isInterior={isInterior} timeOfDay={timeOfDay} />
       ) : (
         <ProceduralPbrResidence
