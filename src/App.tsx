@@ -25,8 +25,11 @@ const RenderLightbox = lazy(() =>
 const BookingModal = lazy(() =>
   import('./components/BookingModal').then((m) => ({ default: m.BookingModal }))
 );
+const Ue5PanoramaViewer = lazy(() =>
+  import('./components/Ue5PanoramaViewer').then((m) => ({ default: m.Ue5PanoramaViewer }))
+);
 
-type AppStage = 'hero' | 'viewer' | 'gallery';
+type AppStage = 'hero' | 'viewer' | 'gallery' | 'ue5-tour';
 
 export function App() {
   // Default to Level 14 ("Horizon Residence") or Sky Duplex on ELLEMENTO
@@ -189,6 +192,7 @@ export function App() {
           onSelectFloor={setSelectedFloor}
           onEnterResidence={handleEnterResidence}
           onEnterFreeWalk={handleEnterFreeWalk}
+          onOpenUe5Tour={() => setStage('ue5-tour')}
           onOpen3DTower={handleOpen3DTower}
           onOpenGallery={handleOpenGallery}
           onOpenDossier={() => setDossierOpen(true)}
@@ -196,6 +200,17 @@ export function App() {
           onOpenBooking={() => setBookingOpen(true)}
           isZooming={isZooming}
         />
+      ) : stage === 'ue5-tour' ? (
+        <Suspense fallback={<div className="w-full h-full bg-[#0e0c0a]" />}>
+          <Ue5PanoramaViewer
+            onBack={() => setStage('hero')}
+            onSwitchTo3D={() => {
+              setViewerMode('fpv');
+              setStage('viewer');
+            }}
+            onOpenBooking={() => setBookingOpen(true)}
+          />
+        </Suspense>
       ) : stage === 'gallery' ? (
         <Suspense fallback={<div className="w-full h-full bg-[#0b0c10]" />}>
           <RealRendersShowcase

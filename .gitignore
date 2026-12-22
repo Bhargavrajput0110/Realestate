@@ -10,4 +10,7 @@ blender/*.blend1
 blender/*.glb
 blender/panoramas_out/
 blender/raw_videos/
+blender/cad/
+UE5_Ellemento/
+ue5_export/
 

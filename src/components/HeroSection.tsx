@@ -25,6 +25,7 @@ interface HeroSectionProps {
   onSelectFloor: (floor: ResidenceFloor) => void;
   onEnterResidence: (floor: ResidenceFloor) => void;
   onEnterFreeWalk: (floor: ResidenceFloor) => void;
+  onOpenUe5Tour: () => void;
   onOpen3DTower: () => void;
   onOpenGallery: (category?: RenderCategory) => void;
   onOpenDossier: () => void;
@@ -38,6 +39,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
   onSelectFloor,
   onEnterResidence,
   onEnterFreeWalk,
+  onOpenUe5Tour,
   onOpen3DTower,
   onOpenGallery,
   onOpenDossier,
@@ -273,19 +275,25 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
 
             <div className="flex flex-wrap items-center gap-2.5 pt-2">
               <button
-                onClick={() => onEnterFreeWalk(selectedFloor)}
+                onClick={onOpenUe5Tour}
                 className="group inline-flex items-center gap-2 bg-[#e3c07d] text-[#141210] hover:bg-white px-5 py-3 rounded-full text-[11px] font-bold tracking-[0.14em] uppercase transition-all duration-300 shadow-xl cursor-pointer"
+              >
+                <Sparkles className="w-3.5 h-3.5" />
+                UE5 4K 360° Tour
+              </button>
+              <button
+                onClick={() => onEnterFreeWalk(selectedFloor)}
+                className="group inline-flex items-center gap-2 bg-white text-[#101116] hover:bg-[#ebd09c] px-5 py-3 rounded-full text-[11px] font-semibold tracking-[0.14em] uppercase transition-all duration-300 shadow-xl cursor-pointer"
               >
                 <Footprints className="w-3.5 h-3.5" />
                 Free Walk · L{selectedFloor.levelLabel}
               </button>
               <button
                 onClick={() => onEnterResidence(selectedFloor)}
-                className="group inline-flex items-center gap-2 bg-white text-[#101116] hover:bg-[#ebd09c] px-5 py-3 rounded-full text-[11px] font-semibold tracking-[0.14em] uppercase transition-all duration-300 shadow-xl cursor-pointer"
+                className="group inline-flex items-center gap-2 px-4 py-3 rounded-full text-[11px] font-medium tracking-[0.14em] uppercase text-white border border-white/30 hover:border-[#e3c07d] hover:text-[#f0d9ad] hover:bg-black/30 transition-all cursor-pointer"
               >
                 <Layers className="w-3.5 h-3.5" />
                 3D Floorplan
-                <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
               </button>
               <button
                 onClick={onOpen3DTower}
