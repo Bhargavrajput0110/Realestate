@@ -316,8 +316,9 @@ function CameraRig({
       const curZ = camera.position.z;
 
       // Brochure Page 25 Rear Core Staircase: x: 3.2..4.65, z: -0.65 (y=0) -> -4.55 (y=3.35)
-      const onUpperDeck = isDuplex && floorHeightRef.current >= 2.85;
-      const onMidStairs = isDuplex && floorHeightRef.current > 0.25 && floorHeightRef.current < 2.85;
+      const inStairCorridor = isDuplex && curX >= 3.22 && curX <= 4.62 && curZ <= -0.55 && curZ >= -4.65;
+      const onUpperDeck = isDuplex && floorHeightRef.current >= 2.85 && !inStairCorridor;
+      const onMidStairs = isDuplex && (inStairCorridor || (floorHeightRef.current > 0.25 && floorHeightRef.current < 2.85));
 
       if (isMoving) {
         move.normalize();
@@ -326,12 +327,12 @@ function CameraRig({
         const nextZ = curZ + move.z * speed * dt;
 
         if (onMidStairs) {
-          camera.position.x = THREE.MathUtils.clamp(nextX, 3.45, 4.42);
-          camera.position.z = THREE.MathUtils.clamp(nextZ, -5.1, -0.35);
+          camera.position.x = THREE.MathUtils.clamp(nextX, 3.5, 4.38);
+          camera.position.z = THREE.MathUtils.clamp(nextZ, -5.22, -0.25);
         } else if (onUpperDeck) {
-          const steppingDownRear = curZ <= -4.45 && nextX >= 3.35 && nextX <= 4.55 && nextZ > -4.55;
+          const steppingDownRear = curZ <= -4.4 && nextX >= 3.35 && nextX <= 4.55 && nextZ > -4.65;
           if (steppingDownRear) {
-            camera.position.x = THREE.MathUtils.clamp(nextX, 3.45, 4.42);
+            camera.position.x = THREE.MathUtils.clamp(nextX, 3.5, 4.38);
             camera.position.z = nextZ;
           } else {
             if (!collidesUpper(nextX, curZ)) camera.position.x = nextX;
