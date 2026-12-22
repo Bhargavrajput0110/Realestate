@@ -51,7 +51,7 @@ def configure_cycles():
                 break
         except Exception:
             pass
-    scene.cycles.samples = 64
+    scene.cycles.samples = 96
     scene.cycles.use_denoising = True
     try:
         scene.cycles.denoiser = "OPENIMAGEDENOISE"
@@ -308,7 +308,92 @@ def add_sculpted_bed(name, tx, tz, rot_y_deg, width, mat_wood, mat_fabric, mat_l
         orb.data.materials.append(mat_glow)
 
 
-def add_bath_vanity_wc(name, tx, tz, rot_y_deg, has_tub, mat_walnut, mat_quartz, mat_ceramic, mat_brass, mat_mirror, mat_led):
+def add_sculpted_curtain(name, tx, tz, width, height, mat, rot_y_deg=0):
+    """Floor-to-ceiling pleated sheer linen curtain mesh."""
+    mesh = bpy.data.meshes.new(name)
+    bm = bmesh.new()
+    segs_x, segs_z = 22, 4
+    grid = []
+    for iz in range(segs_z + 1):
+        fz = iz / segs_z
+        row = []
+        for ix in range(segs_x + 1):
+            fx = ix / segs_x
+            xb = (fx - 0.5) * width
+            amp = 0.048 + 0.02 * (1.0 - fz)
+            yb = math.sin(fx * math.pi * 8.0) * amp
+            row.append(bm.verts.new((xb, yb, fz * height)))
+        grid.append(row)
+    for iz in range(segs_z):
+        for ix in range(segs_x):
+            bm.faces.new((grid[iz][ix], grid[iz][ix + 1], grid[iz + 1][ix + 1], grid[iz + 1][ix]))
+    uv_layer = bm.loops.layers.uv.new("UVMap")
+    for f in bm.faces:
+        f.smooth = True
+        for l in f.loops:
+            l[uv_layer].uv = (l.vert.co.x * 1.4, l.vert.co.z * 0.6)
+    bm.to_mesh(mesh)
+    bm.free()
+    obj = bpy.data.objects.new(name, mesh)
+    obj.location = tj(tx, 0.02, tz)
+    if rot_y_deg:
+        obj.rotation_euler = Euler((0, 0, math.radians(rot_y_deg)), "XYZ")
+    obj.data.materials.append(mat)
+    bpy.context.collection.objects.link(obj)
+    return obj
+
+
+def add_wardrobe(name, tx, tz, rot_y_deg, width, mat_walnut, mat_bronze, mat_glass):
+    parent = bpy.data.objects.new(name, None)
+    parent.location = tj(tx, 0, tz)
+    parent.rotation_euler = Euler((0, 0, math.radians(rot_y_deg)), "XYZ")
+    bpy.context.collection.objects.link(parent)
+    doors = max(2, int(round(width / 0.62)))
+    dw = width / doors
+    body = add_box(f"{name}_body", 0, 0, 0, width, 2.88, 0.54, mat_walnut, bevel=0.008)
+    body.parent = parent
+    body.location = tj(0, 1.44, 0)
+    for i in range(doors):
+        dx = -width / 2 + dw * (i + 0.5)
+        fr = add_box(f"{name}_fr_{i}", 0, 0, 0, dw - 0.02, 2.82, 0.025, mat_bronze, bevel=0.004)
+        fr.parent = parent
+        fr.location = tj(dx, 1.44, 0.275)
+        pn = add_box(f"{name}_pn_{i}", 0, 0, 0, dw - 0.07, 2.74, 0.015, mat_glass, bevel=0)
+        pn.parent = parent
+        pn.location = tj(dx, 1.44, 0.285)
+
+
+def add_tv_console(name, tx, tz, rot_y_deg, width, mat_walnut, mat_oled):
+    parent = bpy.data.objects.new(name, None)
+    parent.location = tj(tx, 0, tz)
+    parent.rotation_euler = Euler((0, 0, math.radians(rot_y_deg)), "XYZ")
+    bpy.context.collection.objects.link(parent)
+    con = add_box(f"{name}_con", 0, 0, 0, width, 0.32, 0.38, mat_walnut, bevel=0.01)
+    con.parent = parent
+    con.location = tj(0, 0.36, 0)
+    tv = add_box(f"{name}_tv", 0, 0, 0, min(1.55, width * 0.78), 0.86, 0.03, mat_oled, bevel=0.004)
+    tv.parent = parent
+    tv.location = tj(0, 1.32, -0.14)
+
+
+def add_ceiling_fan(name, tx, tz, mat_white):
+    parent = bpy.data.objects.new(name, None)
+    parent.location = tj(tx, H, tz)
+    bpy.context.collection.objects.link(parent)
+    rod = add_box(f"{name}_rod", 0, 0, 0, 0.035, 0.26, 0.035, mat_white, bevel=0.006)
+    rod.parent = parent
+    rod.location = tj(0, -0.13, 0)
+    hub = add_box(f"{name}_hub", 0, 0, 0, 0.16, 0.07, 0.16, mat_white, bevel=0.02)
+    hub.parent = parent
+    hub.location = tj(0, -0.27, 0)
+    for i in range(3):
+        ang = i * (2.0 * math.pi / 3.0)
+        bl = add_box(f"{name}_b{i}", 0, 0, 0, 0.62, 0.016, 0.11, mat_white, bevel=0.005, rot_y_rad=ang)
+        bl.parent = parent
+        bl.location = tj(math.cos(ang) * 0.34, -0.27, -math.sin(ang) * 0.34)
+
+
+def add_bath_vanity_wc(name, tx, tz, rot_y_deg, has_tub, mat_walnut, mat_quartz, mat_ceramic, mat_brass, mat_mirror, mat_led, mat_glass=None):
     parent = bpy.data.objects.new(name, None)
     parent.location = tj(tx, 0, tz)
     parent.rotation_euler = Euler((0, 0, math.radians(rot_y_deg)), "XYZ")
@@ -323,11 +408,16 @@ def add_bath_vanity_wc(name, tx, tz, rot_y_deg, has_tub, mat_walnut, mat_quartz,
     cbox("vanity", 0, 0.56, -0.55, 1.15, 0.38, 0.44, mat_walnut, bev=0.01)
     cbox("top", 0, 0.77, -0.55, 1.18, 0.04, 0.46, mat_quartz, bev=0.008)
     cbox("basin", 0, 0.85, -0.53, 0.46, 0.13, 0.32, mat_ceramic, bev=0.025)
+    cbox("faucet", 0, 0.96, -0.68, 0.03, 0.18, 0.03, mat_brass, bev=0.005)
     cbox("led", 0, 1.50, -0.76, 1.06, 0.88, 0.012, mat_led, bev=0)
     cbox("mirror", 0, 1.50, -0.735, 0.98, 0.80, 0.018, mat_mirror, bev=0.005)
     cbox("wc", 0.32, 0.36, 0.35, 0.38, 0.34, 0.52, mat_ceramic, bev=0.05)
+    if mat_glass is not None:
+        cbox("sh_glass", -0.25, 1.10, 0.92, 0.98, 2.20, 0.025, mat_glass, bev=0)
+        cbox("sh_head", -0.42, 2.24, 1.25, 0.26, 0.025, 0.26, mat_brass, bev=0.006)
     if has_tub:
-        cbox("tub", 0, 0.28, 1.25, 1.38, 0.54, 0.68, mat_ceramic, bev=0.09)
+        cbox("tub", 0, 0.28, 1.38, 1.38, 0.54, 0.68, mat_ceramic, bev=0.09)
+        cbox("tub_faucet", 0.62, 0.48, 1.38, 0.035, 0.72, 0.035, mat_brass, bev=0.008)
 
 
 def join_and_bake_group(objs, group_name, lm_filename, res=1536):
@@ -409,8 +499,13 @@ def build_from_cad():
     mat_rug = make_pbr_mat("WovenRug", (0.85, 0.81, 0.75, 1.0), roughness=0.96)
     mat_quartz = make_pbr_mat("WhiteQuartz", (0.97, 0.96, 0.94, 1.0), roughness=0.20)
     mat_mirror = make_pbr_mat("BathMirror", (0.76, 0.82, 0.86, 1.0), roughness=0.08, metallic=0.82)
-    mat_led = make_emissive_mat("WarmLED", (1.0, 0.88, 0.66, 1.0), strength=5.0)
+    mat_oled = make_pbr_mat("OledScreen", (0.04, 0.04, 0.05, 1.0), roughness=0.12)
+    mat_steel = make_pbr_mat("StainlessSteel", (0.76, 0.78, 0.80, 1.0), roughness=0.26, metallic=0.82)
+    mat_curtain = make_pbr_mat("SheerLinen", (0.95, 0.93, 0.89, 1.0), roughness=0.92)
+    mat_art = make_pbr_mat("GalleryArt", (0.72, 0.34, 0.18, 1.0), roughness=0.68)
+    mat_led = make_emissive_mat("WarmLED", (1.0, 0.88, 0.66, 1.0), strength=5.5)
     mat_glass = make_glass_mat("SlidingGlass", alpha=0.18)
+    mat_frosted = make_glass_mat("FrostedGlass", alpha=0.42)
 
     floor_objs = []
     wall_objs = []
@@ -428,7 +523,24 @@ def build_from_cad():
     floor_objs.append(add_box("Floor_Main", cx_tot, -0.05, cz_tot, w_tot, 0.10, d_tot, mat_marble, bevel=0.004, uv_scale=0.35))
     # Balcony stone overlay (z > 5.0, x in [-4.5, 4.5])
     floor_objs.append(add_box("Floor_Balcony", -0.1, 0.004, 6.08, 6.4, 0.012, 2.15, mat_concrete, bevel=0.003, uv_scale=0.5))
+    # Plush woven living & dining area rugs
+    floor_objs.append(add_box("Rug_Formal", -4.4, 0.009, 1.65, 3.2, 0.016, 3.6, mat_rug, bevel=0.005))
+    floor_objs.append(add_box("Rug_Dining", 0.55, 0.009, 1.68, 3.8, 0.016, 2.9, mat_rug, bevel=0.005))
+    # Main Ceiling + Dropped Recessed Gypsum Cove Tray in Living/Dining + Teak Balcony Soffit
     ceiling_objs.append(add_box("Ceiling_Main", cx_tot, H + 0.06, cz_tot, w_tot, 0.12, d_tot, mat_plaster, bevel=0.004))
+    ceiling_objs.append(add_box("Ceiling_CoveL", -6.05, H - 0.07, 2.2, 0.55, 0.14, 5.2, mat_plaster, bevel=0.005))
+    ceiling_objs.append(add_box("Ceiling_CoveR", 2.95, H - 0.07, 2.2, 0.55, 0.14, 5.2, mat_plaster, bevel=0.005))
+    ceiling_objs.append(add_box("Ceiling_CoveF", -1.55, H - 0.07, 4.65, 9.5, 0.14, 0.55, mat_plaster, bevel=0.005))
+    ceiling_objs.append(add_box("Ceiling_BalconyTeak", -0.1, H + 0.04, 6.08, 6.5, 0.12, 2.2, mat_teak, bevel=0.005))
+    # Warm Recessed LED Cove Strips & Ceiling Recessed Spotlights
+    add_box("LED_CoveL", -5.75, H - 0.02, 2.2, 0.04, 0.02, 4.8, mat_led, bevel=0)
+    add_box("LED_CoveR", 2.65, H - 0.02, 2.2, 0.04, 0.02, 4.8, mat_led, bevel=0)
+    add_box("LED_CoveF", -1.55, H - 0.02, 4.35, 8.4, 0.02, 0.04, mat_led, bevel=0)
+    for idx, (dx, dz) in enumerate([
+        (-4.8, 0.5), (-4.8, 2.6), (-1.5, 1.5), (0.6, 0.3), (0.6, 3.1),
+        (-2.6, -2.4), (8.5, 4.2), (8.5, -1.9), (-8.1, 2.4), (3.5, -3.0),
+    ]):
+        add_box(f"LED_Spot_{idx}", dx, H - 0.005, dz, 0.12, 0.015, 0.12, mat_led, bevel=0.02)
 
     # 2. Extrude EVERY exact CAD WALL, COLUMN & GLASS segment directly from RAAMAH_ELLEMENTO_18.12.26.dwg!
     seg_idx = 0
@@ -469,19 +581,55 @@ def build_from_cad():
     print(f"[CAD Extrude] Built {len(wall_objs)} exact CAD wall/column segments & {len(colliders)} exact colliders!")
 
     # 3. Furnish EVERY Room at its EXACT CAD Room Label Coordinates from unit_a_4bhk_cad.json!
-    # Formal Living (-4.89, 1.31) & Family Dining (0.54, 1.68)
-    import_gltf_model("sofa_03/sofa_03.gltf", "Sofa_Formal", -5.2, 0.01, 1.3, rot_y_deg=90, target_width=2.55)
-    import_gltf_model("modern_coffee_table_01/modern_coffee_table_01.gltf", "CoffeeTable_Formal", -3.9, 0.01, 1.3, rot_y_deg=0, target_width=1.18)
-    import_gltf_model("mid_century_lounge_chair/mid_century_lounge_chair.gltf", "Lounge_Formal", -3.8, 0.01, 3.0, rot_y_deg=145, target_height=0.82)
+    # Signature Physical Fluted Teak Slats (Formal Living Accent Wall & Master Headboard Wall — merged into 1 mesh!)
+    slat_objs = []
+    for i in range(22):
+        slat_objs.append(add_box(f"SlatLiv_{i}", -6.12, H / 2, -0.1 + i * 0.145, 0.04, H - 0.16, 0.08, mat_teak, bevel=0.003))
+    for i in range(18):
+        slat_objs.append(add_box(f"SlatMas_{i}", 10.05, H / 2, 2.95 + i * 0.145, 0.04, H - 0.16, 0.08, mat_teak, bevel=0.003))
+    bpy.ops.object.select_all(action="DESELECT")
+    for s in slat_objs:
+        s.select_set(True)
+    bpy.context.view_layer.objects.active = slat_objs[0]
+    bpy.ops.object.join()
+    bpy.context.active_object.name = "Arch_TeakSlats"
 
-    # Family Dining Table & 6 Sculpted Chairs at (0.54, 1.68)
+    # Framed Gallery Artwork in Dining & Formal Living
+    add_box("Art_Dining_Frame", 2.85, 1.65, 1.75, 0.04, 1.25, 1.65, mat_bronze, bevel=0.005)
+    add_box("Art_Dining_Canvas", 2.82, 1.65, 1.75, 0.02, 1.15, 1.55, mat_art, bevel=0)
+
+    # Formal Living (-4.89, 1.31): Real Sofa, Coffee Table, Lounge Chair, Floating 75" OLED TV Console & Plant
+    import_gltf_model("sofa_03/sofa_03.gltf", "Sofa_Formal", -5.2, 0.018, 1.35, rot_y_deg=90, target_width=2.55)
+    import_gltf_model("modern_coffee_table_01/modern_coffee_table_01.gltf", "CoffeeTable_Formal", -3.9, 0.018, 1.35, rot_y_deg=0, target_width=1.18)
+    import_gltf_model("mid_century_lounge_chair/mid_century_lounge_chair.gltf", "Lounge_Formal", -3.85, 0.018, 3.0, rot_y_deg=145, target_height=0.82)
+    add_tv_console("TV_Living", -2.35, 1.35, -90, 2.1, mat_walnut, mat_oled)
+    import_gltf_model("potted_plant_04/potted_plant_04.gltf", "Plant_Living", -5.65, 0.018, 3.6, target_height=1.5)
+
+    # Family Dining Table & 6 Sculpted Chairs at (0.54, 1.68) + 16-Orb Brass Chandelier + 2 Matte-White Designer Fans!
     add_box("Dining_Top", 0.55, 0.76, 1.68, 2.2, 0.055, 1.02, mat_walnut, bevel=0.014)
     add_box("Dining_LegL", -0.15, 0.37, 1.68, 0.15, 0.74, 0.68, mat_walnut)
     add_box("Dining_LegR", 1.25, 0.37, 1.68, 0.15, 0.74, 0.68, mat_walnut)
     for i, cx in enumerate((-0.18, 0.55, 1.28)):
-        import_gltf_model("dining_chair_02/dining_chair_02.gltf", f"ChairN_{i}", cx, 0.01, 1.02, rot_y_deg=0, target_height=0.85)
-        import_gltf_model("dining_chair_02/dining_chair_02.gltf", f"ChairS_{i}", cx, 0.01, 2.34, rot_y_deg=180, target_height=0.85)
+        import_gltf_model("dining_chair_02/dining_chair_02.gltf", f"ChairN_{i}", cx, 0.018, 1.02, rot_y_deg=0, target_height=0.85)
+        import_gltf_model("dining_chair_02/dining_chair_02.gltf", f"ChairS_{i}", cx, 0.018, 2.34, rot_y_deg=180, target_height=0.85)
     import_gltf_model("ceramic_vase_01/ceramic_vase_01.gltf", "Vase_Dining", 0.55, 0.79, 1.68, target_height=0.28)
+    # 16-Orb Linear Brass Chandelier above Dining Table
+    add_box("Chandelier_Rod", 0.55, 2.74, 1.68, 0.02, 1.0, 0.02, mat_brass, bevel=0.004)
+    add_box("Chandelier_Bar", 0.55, 2.24, 1.68, 1.9, 0.026, 0.026, mat_brass, bevel=0.004)
+    for idx, gx in enumerate((-0.78, -0.52, -0.26, 0.0, 0.26, 0.52, 0.78)):
+        for sgn, dy in ((1, 0.055), (-1, -0.05)):
+            bpy.ops.mesh.primitive_uv_sphere_add(segments=12, ring_count=8, radius=0.068, location=tj(0.55 + gx, 2.24 + dy, 1.68 + sgn * 0.12))
+            orb = bpy.context.active_object
+            orb.name = f"Chandelier_Orb_{idx}_{sgn}"
+            orb.data.materials.append(mat_led)
+    add_ceiling_fan("Fan_Formal", -4.4, 1.6, mat_linen)
+    add_ceiling_fan("Fan_Family", -1.4, 2.2, mat_linen)
+
+    # Sculpted Floor-to-Ceiling Sheer Linen Curtains framing Lakefront & Bedroom Glass
+    add_sculpted_curtain("Curtain_BalL", -3.2, 4.92, 0.85, H - 0.14, mat_curtain)
+    add_sculpted_curtain("Curtain_BalR", 2.9, 4.92, 0.85, H - 0.14, mat_curtain)
+    add_sculpted_curtain("Curtain_Mas", 9.6, 5.85, 0.78, H - 0.14, mat_curtain)
+    add_sculpted_curtain("Curtain_Par", -7.2, 4.85, 0.78, H - 0.14, mat_curtain)
 
     # Lakefront Balcony (-0.08, 6.08)
     import_gltf_model("modern_arm_chair_01/modern_arm_chair_01.gltf", "Bal_ChairL", -1.4, 0.01, 6.05, rot_y_deg=25, target_height=0.82)
@@ -489,23 +637,44 @@ def build_from_cad():
     import_gltf_model("potted_plant_04/potted_plant_04.gltf", "Bal_PlantL", -2.8, 0.01, 6.3, target_height=1.35)
     import_gltf_model("potted_plant_04/potted_plant_04.gltf", "Bal_PlantR", 2.6, 0.01, 6.3, target_height=1.35)
 
-    # Kitchen (-2.65, -2.46)
+    # Finished Luxury Kitchen (-2.65, -2.46): Walnut Cabinets, White Backsplash, Hob, Sink+Brass Faucet, Tall Appliance Unit & Island
     add_box("Kit_Counter", -2.65, 0.44, -3.55, 3.6, 0.88, 0.65, mat_walnut, bevel=0.008)
     add_box("Kit_Top", -2.65, 0.90, -3.55, 3.64, 0.04, 0.67, mat_quartz, bevel=0.005)
-    add_box("Kit_Upper", -2.65, 2.45, -3.60, 3.6, 0.92, 0.52, mat_walnut, bevel=0.008)
+    add_box("Kit_Backsplash", -2.65, 1.48, -3.84, 3.6, 1.12, 0.04, mat_quartz, bevel=0.004)
+    add_box("Kit_Hob", -3.45, 0.925, -3.55, 0.72, 0.012, 0.48, mat_oled, bevel=0.003)
+    add_box("Kit_Sink", -1.85, 0.915, -3.55, 0.62, 0.02, 0.42, mat_steel, bevel=0.004)
+    add_box("Kit_Faucet", -1.85, 1.07, -3.75, 0.03, 0.28, 0.03, mat_brass, bevel=0.005)
+    add_box("Kit_Upper", -2.65, 2.48, -3.60, 3.6, 0.92, 0.52, mat_walnut, bevel=0.008)
+    add_box("LED_Kit", -2.65, 2.00, -3.66, 3.4, 0.02, 0.04, mat_led, bevel=0)
+    add_box("Kit_TallUnit", -4.78, 1.45, -3.55, 0.65, 2.90, 0.65, mat_walnut, bevel=0.008)
+    add_box("Kit_Oven", -4.78, 1.35, -3.22, 0.56, 0.56, 0.03, mat_oled, bevel=0.004)
     add_box("Kit_Island", -2.65, 0.44, -1.65, 2.4, 0.88, 0.72, mat_quartz, bevel=0.01)
 
-    # 4 Properly Proportioned Luxury Bedrooms at EXACT CAD Centers!
-    add_sculpted_bed("Bed_Master", 8.55, 4.25, -90, 1.64, mat_walnut, mat_fabric, mat_linen, mat_throw_t, mat_marble, mat_brass, mat_led, mat_rug)
-    add_sculpted_bed("Bed_Kids", 8.55, -1.88, -90, 1.48, mat_walnut, mat_fabric, mat_linen, mat_throw_s, mat_marble, mat_brass, mat_led, mat_rug)
-    add_sculpted_bed("Bed_Parents", -8.17, 2.38, 0, 1.56, mat_walnut, mat_fabric, mat_linen, mat_throw_o, mat_marble, mat_brass, mat_led, mat_rug)
-    add_sculpted_bed("Bed_Guest", 3.52, -3.06, 0, 1.50, mat_walnut, mat_fabric, mat_linen, mat_throw_o, mat_marble, mat_brass, mat_led, mat_rug)
+    # 4 Complete Luxury Bedroom Suites (Beds + Wardrobes + TV Consoles + Reading Chairs + Study Desk!)
+    add_sculpted_bed("Bed_Master", 8.95, 4.25, -90, 1.64, mat_walnut, mat_fabric, mat_linen, mat_throw_t, mat_marble, mat_brass, mat_led, mat_rug)
+    add_wardrobe("Wardrobe_Master", 8.55, 2.05, 0, 2.0, mat_walnut, mat_bronze, mat_frosted)
+    add_tv_console("TV_Master", 7.15, 4.25, 90, 1.65, mat_walnut, mat_oled)
+    import_gltf_model("modern_arm_chair_01/modern_arm_chair_01.gltf", "Chair_Master", 8.3, 0.01, 5.55, rot_y_deg=155, target_height=0.82)
 
-    # 4 Luxury Bathrooms at EXACT CAD Dress/Toilet Centers!
-    add_bath_vanity_wc("Bath_Master", 5.98, 4.85, 0, True, mat_walnut, mat_quartz, mat_linen, mat_brass, mat_mirror, mat_led)
-    add_bath_vanity_wc("Bath_Kids", 5.96, -2.07, 0, False, mat_walnut, mat_quartz, mat_linen, mat_brass, mat_mirror, mat_led)
-    add_bath_vanity_wc("Bath_Parents", -10.8, 0.1, 0, False, mat_walnut, mat_quartz, mat_linen, mat_brass, mat_mirror, mat_led)
-    add_bath_vanity_wc("Bath_Guest", 0.64, -2.65, 0, False, mat_walnut, mat_quartz, mat_linen, mat_brass, mat_mirror, mat_led)
+    add_sculpted_bed("Bed_Kids", 8.95, -1.88, -90, 1.48, mat_walnut, mat_fabric, mat_linen, mat_throw_s, mat_marble, mat_brass, mat_led, mat_rug)
+    add_wardrobe("Wardrobe_Kids", 8.55, -4.15, 0, 1.9, mat_walnut, mat_bronze, mat_frosted)
+    add_box("Kids_Desk", 8.55, 0.75, -0.35, 1.35, 0.045, 0.58, mat_walnut, bevel=0.008)
+    import_gltf_model("dining_chair_02/dining_chair_02.gltf", "Chair_Kids", 8.55, 0.01, -0.95, rot_y_deg=0, target_height=0.84)
+
+    add_sculpted_bed("Bed_Parents", -8.17, 1.65, 0, 1.56, mat_walnut, mat_fabric, mat_linen, mat_throw_o, mat_marble, mat_brass, mat_led, mat_rug)
+    add_wardrobe("Wardrobe_Parents", -9.75, 2.85, 90, 2.0, mat_walnut, mat_bronze, mat_frosted)
+    add_tv_console("TV_Parents", -6.55, 2.85, -90, 1.55, mat_walnut, mat_oled)
+    import_gltf_model("mid_century_lounge_chair/mid_century_lounge_chair.gltf", "Chair_Parents", -8.1, 0.01, 4.25, rot_y_deg=160, target_height=0.82)
+
+    add_sculpted_bed("Bed_Guest", 3.52, -3.55, 0, 1.50, mat_walnut, mat_fabric, mat_linen, mat_throw_o, mat_marble, mat_brass, mat_led, mat_rug)
+    add_wardrobe("Wardrobe_Guest", 2.05, -2.95, 90, 1.8, mat_walnut, mat_bronze, mat_frosted)
+    add_tv_console("TV_Guest", 4.95, -2.95, -90, 1.45, mat_walnut, mat_oled)
+
+    # 4 Complete Spa Bathrooms at EXACT CAD Dress/Toilet Centers!
+    add_bath_vanity_wc("Bath_Master", 5.98, 4.85, 0, True, mat_walnut, mat_quartz, mat_linen, mat_brass, mat_mirror, mat_led, mat_frosted)
+    add_bath_vanity_wc("Bath_Kids", 5.96, -2.07, 0, False, mat_walnut, mat_quartz, mat_linen, mat_brass, mat_mirror, mat_led, mat_frosted)
+    add_bath_vanity_wc("Bath_Parents", -10.8, 0.1, 0, False, mat_walnut, mat_quartz, mat_linen, mat_brass, mat_mirror, mat_led, mat_frosted)
+    add_bath_vanity_wc("Bath_Guest", 0.64, -2.65, 0, False, mat_walnut, mat_quartz, mat_linen, mat_brass, mat_mirror, mat_led, mat_frosted)
 
     # 4. Bright Warm Architectural Lighting for Cycles OptiX Bake
     sun_data = bpy.data.lights.new("Sun", type="SUN")
@@ -572,3 +741,4 @@ def build_from_cad():
 
 if __name__ == "__main__":
     build_from_cad()
+

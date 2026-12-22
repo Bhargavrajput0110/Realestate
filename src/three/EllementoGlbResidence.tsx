@@ -52,11 +52,12 @@ export const EllementoGlbResidence: React.FC<EllementoGlbResidenceProps> = ({
       if (!(obj instanceof THREE.Mesh)) return;
       const name = obj.name || '';
 
-      // Hide ceiling & cove strips in Dollhouse 3D Floorplan cutaway mode
+      // Hide ceiling, cove strips, fans, chandelier & curtains in Dollhouse 3D Floorplan cutaway mode
       const isCeilingPart =
         name.startsWith('Arch_Ceiling') ||
-        name.startsWith('LED_Cove') ||
+        name.startsWith('LED_') ||
         name.startsWith('Chandelier_') ||
+        name.startsWith('Fan_') ||
         name.startsWith('Curtain_');
       obj.visible = isCeilingPart ? isInterior : true;
 
