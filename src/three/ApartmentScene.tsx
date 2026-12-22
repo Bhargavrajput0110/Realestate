@@ -36,6 +36,7 @@ import { getProceduralTextures } from './textures';
 import { EllementoTower3D } from './EllementoTower3D';
 import { Residence4BHK } from './Residence4BHK';
 import { Residence5BHKDuplex } from './Residence5BHKDuplex';
+import { EllementoGlbResidence } from './EllementoGlbResidence';
 import {
   collidesLower,
   collidesUpper,
@@ -716,6 +717,8 @@ function SceneContent({
           timeOfDay={timeOfDay}
           isInterior={isInterior}
         />
+      ) : floor.planType === 'typical' ? (
+        <EllementoGlbResidence isInterior={isInterior} timeOfDay={timeOfDay} />
       ) : (
         <Residence4BHK
           floor={floor}
