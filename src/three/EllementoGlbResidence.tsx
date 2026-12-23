@@ -80,3 +80,28 @@ export const EllementoGlbResidence: React.FC<EllementoGlbResidenceProps> = ({
 
   return <primitive object={clonedScene} />;
 };
+
+/**
+ * Loads our exact AutoCAD 5BE2HK Duplex Penthouse 2-Storey `.glb` (`/models/ellemento-5bhk-duplex.glb`)
+ * featuring Lower Level (3 Bedrooms + Double-Height Salon + Kitchen + WFH + Staircase + Sky Terrace)
+ * and Upper Level (2 Bedrooms + Master Spa Bath + Entertainment Lounge + Double-Height Void).
+ */
+export const EllementoDuplexGlbResidence: React.FC<EllementoGlbResidenceProps> = ({
+  isInterior,
+}) => {
+  const { scene } = useGLTF('/models/ellemento-5bhk-duplex.glb?v=1');
+  const clonedScene = useMemo(() => scene.clone(true), [scene]);
+
+  useEffect(() => {
+    clonedScene.traverse((obj) => {
+      if (!(obj instanceof THREE.Mesh)) return;
+      const name = obj.name || '';
+      const isCeilingPart = name.startsWith('Ceiling_') || name.startsWith('Arch_Ceiling');
+      obj.visible = isCeilingPart ? isInterior : true;
+      obj.castShadow = false;
+      obj.receiveShadow = false;
+    });
+  }, [clonedScene, isInterior]);
+
+  return <primitive object={clonedScene} />;
+};

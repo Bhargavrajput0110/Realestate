@@ -26,7 +26,7 @@ import { getProceduralTextures } from './textures';
 import { EllementoTower3D } from './EllementoTower3D';
 import { Residence4BHK } from './Residence4BHK';
 import { Residence5BHKDuplex } from './Residence5BHKDuplex';
-import { EllementoGlbResidence } from './EllementoGlbResidence';
+import { EllementoGlbResidence, EllementoDuplexGlbResidence } from './EllementoGlbResidence';
 import {
   collidesLower,
   collidesUpper,
@@ -734,14 +734,7 @@ function SceneContent({
       ) : !floor.isDuplex ? (
         <EllementoGlbResidence isInterior={isInterior} timeOfDay={timeOfDay} />
       ) : (
-        <ProceduralPbrResidence
-          floor={floor}
-          flooringFinish={flooringFinish}
-          woodFinish={woodFinish}
-          timeOfDay={timeOfDay}
-          isInterior={isInterior}
-          isMobile={isMobile}
-        />
+        <EllementoDuplexGlbResidence isInterior={isInterior} timeOfDay={timeOfDay} />
       )}
 
       {/* Clean 4K Render Comparison Pin in Salon/Balcony Walkthrough stops only */}
