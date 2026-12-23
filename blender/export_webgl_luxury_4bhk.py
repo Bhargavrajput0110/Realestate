@@ -306,6 +306,47 @@ def downscale_all_images(max_dim=512):
             pass
 
 
+def load_ph_plant_template(target_height=1.65):
+    fbx_path = os.path.join(PROJECT_ROOT, "ue5_export", "polyhaven", "models", "potted_plant_01", "potted_plant_01.fbx")
+    if not os.path.exists(fbx_path):
+        return None
+    before = set(bpy.data.objects)
+    try:
+        bpy.ops.import_scene.fbx(filepath=fbx_path)
+    except Exception:
+        return None
+    new_objs = [o for o in (set(bpy.data.objects) - before) if o.type == "MESH"]
+    if not new_objs:
+        return None
+    col = bpy.data.collections.new("TPL_ph_plant")
+    bpy.context.scene.collection.children.link(col)
+    for o in new_objs:
+        for c in list(o.users_collection):
+            c.objects.unlink(o)
+        col.objects.link(o)
+        decimate_if_heavy(o, max_polys=1800)
+    bpy.context.view_layer.update()
+    min_v = Vector((1e9, 1e9, 1e9))
+    max_v = Vector((-1e9, -1e9, -1e9))
+    for o in new_objs:
+        for c in o.bound_box:
+            wc = o.matrix_world @ Vector(c)
+            min_v.x = min(min_v.x, wc.x); min_v.y = min(min_v.y, wc.y); min_v.z = min(min_v.z, wc.z)
+            max_v.x = max(max_v.x, wc.x); max_v.y = max(max_v.y, wc.y); max_v.z = max(max_v.z, wc.z)
+    size = max_v - min_v
+    scale = target_height / max(size.z, 1e-4)
+    cx, cy, bz = (min_v.x + max_v.x) * 0.5, (min_v.y + max_v.y) * 0.5, min_v.z
+    root = bpy.data.objects.new("ROOT_ph_plant", None)
+    col.objects.link(root)
+    for o in new_objs:
+        wm = o.matrix_world.copy()
+        o.parent = root
+        o.matrix_world = wm
+        o.location.x -= cx; o.location.y -= cy; o.location.z -= bz
+    root.scale = (scale, scale, scale)
+    return (root, new_objs, scale, col)
+
+
 def main():
     clear_scene()
     build_architecture()
@@ -321,7 +362,7 @@ def main():
         "chandelier": load_bk_template("chandelier", target_max_dim=1.15, max_polys=1200),
         "console": load_bk_template("console_table", target_max_dim=1.45, max_polys=1200),
         "mirror": load_bk_template("floor_mirror", target_height=2.10, max_polys=1000),
-        "plant": load_bk_template("indoor_plant", target_height=1.85, max_polys=2200),
+        "plant": load_ph_plant_template(target_height=1.55),
         "curtains": load_bk_template("curtains", target_height=3.02, max_polys=1800),
         "tv_unit": load_bk_template("tv_unit", target_max_dim=2.35, max_polys=1500),
         "kitchen": load_bk_template("kitchen_island", target_max_dim=2.80, max_polys=2500),

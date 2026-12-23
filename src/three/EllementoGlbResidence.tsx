@@ -17,7 +17,7 @@ export const EllementoGlbResidence: React.FC<EllementoGlbResidenceProps> = ({
   isInterior,
   timeOfDay,
 }) => {
-  const { scene } = useGLTF('/models/ellemento-4bhk-archviz.glb?v=5');
+  const { scene } = useGLTF('/models/ellemento-4bhk-archviz.glb?v=6');
   const clonedScene = useMemo(() => scene.clone(true), [scene]);
 
   useEffect(() => {
