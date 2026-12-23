@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo } from 'react';
 import * as THREE from 'three';
-import { useGLTF } from '@react-three/drei';
+import { useGLTF, useTexture } from '@react-three/drei';
 import { TimeOfDay } from '../data/atmosphere';
 
 interface EllementoGlbResidenceProps {
@@ -10,29 +10,51 @@ interface EllementoGlbResidenceProps {
 
 /**
  * Loads our WebGL-optimized Blender 5.3 Luxury Show Flat `.glb` (`/models/ellemento-4bhk-archviz.glb`)
- * featuring exact AutoCAD 4B2HK walls, 11cm white skirting boards, recessed LED ceiling coves,
- * dual Natural Oak & Italian Marble floors, and 17 real artist-sculpted modern luxury models.
+ * and binds our freshly-baked Cycles OptiX RTX ray-traced lightmaps onto UV1 (`lightMap`)
+ * for real architectural shadows & soft corner AO at 60 FPS!
  */
 export const EllementoGlbResidence: React.FC<EllementoGlbResidenceProps> = ({
   isInterior,
   timeOfDay,
 }) => {
-  const { scene } = useGLTF('/models/ellemento-4bhk-archviz.glb?v=6');
+  const { scene } = useGLTF('/models/ellemento-4bhk-archviz.glb?v=7');
+  const lightmaps = useTexture({
+    floor: '/lightmaps/4bhk_floor_lm.jpg?v=7',
+    walls: '/lightmaps/4bhk_walls_lm.jpg?v=7',
+    ceiling: '/lightmaps/4bhk_ceiling_lm.jpg?v=7',
+  });
+
+  const maps = useMemo(() => {
+    const prep = (tex: THREE.Texture) => {
+      tex.flipY = false; // glTF UV1 convention
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.anisotropy = 4;
+      tex.needsUpdate = true;
+      return tex;
+    };
+    return {
+      floor: prep(lightmaps.floor),
+      walls: prep(lightmaps.walls),
+      ceiling: prep(lightmaps.ceiling),
+    };
+  }, [lightmaps]);
+
   const clonedScene = useMemo(() => scene.clone(true), [scene]);
 
   useEffect(() => {
-    const envBoost = timeOfDay === 'night' ? 0.55 : timeOfDay === 'noon' ? 1.15 : 1.0;
+    const lmIntensity =
+      timeOfDay === 'night' ? 0.55 : timeOfDay === 'morning' ? 1.05 : timeOfDay === 'noon' ? 1.2 : 1.0;
 
     clonedScene.traverse((obj) => {
       if (!(obj instanceof THREE.Mesh)) return;
       const name = obj.name || '';
 
-      // Hide ceiling & cove strips in Dollhouse 3D Floorplan cutaway mode
+      const isHiddenGlitch = name.includes('FullMirror') || name.includes('MirFrame');
       const isCeilingPart =
         name.startsWith('Ceiling_') ||
         name.startsWith('Arch_Ceiling') ||
         name.startsWith('Arch_Coves');
-      obj.visible = isCeilingPart ? isInterior : true;
+      obj.visible = isHiddenGlitch ? false : isCeilingPart ? isInterior : true;
 
       obj.castShadow = false;
       obj.receiveShadow = false;
@@ -40,17 +62,21 @@ export const EllementoGlbResidence: React.FC<EllementoGlbResidenceProps> = ({
       const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
       mats.forEach((m) => {
         if (!(m instanceof THREE.MeshStandardMaterial)) return;
-        m.envMapIntensity = envBoost;
-        if (m.name.includes('M_Marble')) {
+        if (name === 'Floor_Marble') {
+          m.lightMap = maps.floor;
+          m.lightMapIntensity = lmIntensity;
           m.roughness = 0.24;
-        } else if (m.name.includes('M_Mirror')) {
-          m.roughness = 0.05;
-          m.metalness = 0.92;
+        } else if (name === 'Arch_Walls') {
+          m.lightMap = maps.walls;
+          m.lightMapIntensity = lmIntensity;
+        } else if (name === 'Ceiling_Main') {
+          m.lightMap = maps.ceiling;
+          m.lightMapIntensity = lmIntensity;
         }
         m.needsUpdate = true;
       });
     });
-  }, [clonedScene, isInterior, timeOfDay]);
+  }, [clonedScene, maps, isInterior, timeOfDay]);
 
   return <primitive object={clonedScene} />;
 };
