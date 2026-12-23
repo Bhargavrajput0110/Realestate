@@ -20,69 +20,69 @@ export const UE5_PANO_ROOMS: Ue5PanoRoom[] = [
   {
     id: '01_living',
     label: 'Formal Living Salon',
-    subtitle: '4B2HK · Unreal Engine 5 Lumen · 4K 360°',
+    subtitle: '4B2HK · Ray-Traced 4K 360°',
     image: '/ue5-panos/01_living.jpg',
-    initialYawDeg: 210,
+    initialYawDeg: 155,
     hotspots: [
-      { targetRoomId: '02_dining', label: 'Family Dining', yawDeg: 0, pitchDeg: -6 },
-      { targetRoomId: '04_balcony', label: 'Lakefront Balcony', yawDeg: -85, pitchDeg: -5 },
-      { targetRoomId: '03_kitchen', label: 'Italian Kitchen', yawDeg: 82, pitchDeg: -6 },
-      { targetRoomId: '06_parents', label: "Parent's Suite", yawDeg: 175, pitchDeg: -7 },
+      { targetRoomId: '04_balcony', label: 'Step to Lake Balcony', yawDeg: 88, pitchDeg: -6 },
+      { targetRoomId: '02_dining', label: 'Step to Family Dining', yawDeg: 180, pitchDeg: -7 },
+      { targetRoomId: '03_kitchen', label: 'Step to Italian Kitchen', yawDeg: 235, pitchDeg: -7 },
+      { targetRoomId: '06_parents', label: "Step to Parent's Suite", yawDeg: -15, pitchDeg: -7 },
     ],
   },
   {
     id: '02_dining',
     label: 'Family Dining',
-    subtitle: 'Chandelier Salon · Unreal Engine 5 Lumen · 4K 360°',
+    subtitle: 'Minotti Dining Salon · Ray-Traced 4K 360°',
     image: '/ue5-panos/02_dining.jpg',
-    initialYawDeg: 180,
+    initialYawDeg: 175,
     hotspots: [
-      { targetRoomId: '01_living', label: 'Formal Living', yawDeg: 180, pitchDeg: -6 },
-      { targetRoomId: '05_master', label: 'Master Suite', yawDeg: 5, pitchDeg: -6 },
-      { targetRoomId: '04_balcony', label: 'Lakefront Balcony', yawDeg: -95, pitchDeg: -5 },
-      { targetRoomId: '03_kitchen', label: 'Italian Kitchen', yawDeg: 128, pitchDeg: -6 },
+      { targetRoomId: '04_balcony', label: 'Step to Lake Balcony', yawDeg: 95, pitchDeg: -6 },
+      { targetRoomId: '05_master', label: 'Step to Master Suite', yawDeg: 185, pitchDeg: -7 },
+      { targetRoomId: '01_living', label: 'Step to Living Salon', yawDeg: 15, pitchDeg: -7 },
+      { targetRoomId: '03_kitchen', label: 'Step to Italian Kitchen', yawDeg: 295, pitchDeg: -7 },
     ],
   },
   {
     id: '03_kitchen',
     label: 'Italian Modular Kitchen',
-    subtitle: 'Calacatta Waterfall Island · UE5 Lumen · 4K 360°',
+    subtitle: 'Calacatta Waterfall Island · Ray-Traced 4K 360°',
     image: '/ue5-panos/03_kitchen.jpg',
-    initialYawDeg: 90,
+    initialYawDeg: 185,
     hotspots: [
-      { targetRoomId: '01_living', label: 'Formal Living', yawDeg: -102, pitchDeg: -6 },
-      { targetRoomId: '02_dining', label: 'Family Dining', yawDeg: -45, pitchDeg: -6 },
+      { targetRoomId: '01_living', label: 'Step to Living Salon', yawDeg: 145, pitchDeg: -7 },
+      { targetRoomId: '02_dining', label: 'Step to Family Dining', yawDeg: 115, pitchDeg: -7 },
     ],
   },
   {
     id: '04_balcony',
     label: 'Sevasi Lake Balcony',
-    subtitle: 'Panoramic Lakefront Deck · UE5 Lumen · 4K 360°',
+    subtitle: 'Panoramic Lakefront Deck · Ray-Traced 4K 360°',
     image: '/ue5-panos/04_balcony.jpg',
-    initialYawDeg: 90,
+    initialYawDeg: 265,
     hotspots: [
-      { targetRoomId: '01_living', label: 'Enter Living Salon', yawDeg: 110, pitchDeg: -5 },
-      { targetRoomId: '02_dining', label: 'Enter Dining', yawDeg: 62, pitchDeg: -5 },
+      { targetRoomId: '01_living', label: 'Step Inside · Living', yawDeg: 290, pitchDeg: -6 },
+      { targetRoomId: '02_dining', label: 'Step Inside · Dining', yawDeg: 245, pitchDeg: -6 },
     ],
   },
   {
     id: '05_master',
     label: 'Master Bedroom Suite',
-    subtitle: 'King Suite · Unreal Engine 5 Lumen · 4K 360°',
+    subtitle: 'Ultima King Suite · Ray-Traced 4K 360°',
     image: '/ue5-panos/05_master.jpg',
-    initialYawDeg: -90,
+    initialYawDeg: 170,
     hotspots: [
-      { targetRoomId: '02_dining', label: 'Back to Dining', yawDeg: 170, pitchDeg: -6 },
+      { targetRoomId: '02_dining', label: 'Back to Family Dining', yawDeg: 35, pitchDeg: -7 },
     ],
   },
   {
     id: '06_parents',
     label: "Parent's Bedroom Suite",
-    subtitle: 'Private Suite · Unreal Engine 5 Lumen · 4K 360°',
+    subtitle: 'Private Suite · Ray-Traced 4K 360°',
     image: '/ue5-panos/06_parents.jpg',
-    initialYawDeg: -90,
+    initialYawDeg: 175,
     hotspots: [
-      { targetRoomId: '01_living', label: 'Back to Living Salon', yawDeg: 5, pitchDeg: -6 },
+      { targetRoomId: '01_living', label: 'Back to Living Salon', yawDeg: 10, pitchDeg: -7 },
     ],
   },
 ];
@@ -101,7 +101,19 @@ export const Ue5PanoramaViewer: React.FC<Ue5PanoramaViewerProps> = ({
   const containerRef = useRef<HTMLDivElement>(null);
   const [activeRoomId, setActiveRoomId] = useState<string>('01_living');
   const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [isStepping, setIsStepping] = useState<boolean>(false);
   const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
+
+  const stepToRoom = (targetId: string) => {
+    if (targetId === activeRoomId || isStepping) return;
+    setIsStepping(true);
+    targetFovRef.current = 46; // Matterport-style smooth walk-forward zoom glide!
+    setTimeout(() => {
+      setActiveRoomId(targetId);
+      targetFovRef.current = 72;
+      setTimeout(() => setIsStepping(false), 220);
+    }, 260);
+  };
   const [projectedHotspots, setProjectedHotspots] = useState<
     { targetRoomId: string; label: string; x: number; y: number; visible: boolean }[]
   >([]);
@@ -285,7 +297,10 @@ export const Ue5PanoramaViewer: React.FC<Ue5PanoramaViewerProps> = ({
   return (
     <div className="w-screen h-screen relative overflow-hidden bg-[#0e0c0a] select-none">
       {/* 360° WebGL Canvas */}
-      <div ref={containerRef} className="w-full h-full" />
+      <div
+        ref={containerRef}
+        className={`w-full h-full transition-opacity duration-300 ${isStepping ? 'opacity-30' : 'opacity-100'}`}
+      />
 
       {/* Interactive Room-to-Room Hotspots */}
       {!isLoading &&
@@ -295,7 +310,7 @@ export const Ue5PanoramaViewer: React.FC<Ue5PanoramaViewerProps> = ({
               <button
                 key={hs.targetRoomId + hs.label}
                 type="button"
-                onClick={() => setActiveRoomId(hs.targetRoomId)}
+                onClick={() => stepToRoom(hs.targetRoomId)}
                 style={{ left: hs.x, top: hs.y }}
                 className="absolute -translate-x-1/2 -translate-y-1/2 z-20 group flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#15120e]/85 hover:bg-[#c8a45d] text-[#f5efe6] hover:text-[#15120e] border border-[#c8a45d]/65 shadow-xl transition-all duration-200 cursor-pointer"
               >
@@ -375,7 +390,7 @@ export const Ue5PanoramaViewer: React.FC<Ue5PanoramaViewerProps> = ({
               <button
                 key={room.id}
                 type="button"
-                onClick={() => setActiveRoomId(room.id)}
+                onClick={() => stepToRoom(room.id)}
                 className={`px-3.5 py-1.5 rounded-full text-[11px] font-semibold tracking-[0.1em] uppercase whitespace-nowrap transition-all cursor-pointer ${
                   active
                     ? 'bg-[#c8a45d] text-[#14110c] shadow'
@@ -391,3 +406,4 @@ export const Ue5PanoramaViewer: React.FC<Ue5PanoramaViewerProps> = ({
     </div>
   );
 };
+
