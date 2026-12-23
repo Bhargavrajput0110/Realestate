@@ -56,8 +56,8 @@ def build_duplex_arch(cad):
         base.add_box("Up_Right", 8.4, 0.2, Z2 - 0.06, 6.8, 12.2, 0.12, m_marble, uv_scale=0.55),
     ], "Floor_Upper_Marble")
     base.join_objs([
-        base.add_box("Oak_U1", 8.8, 3.2, Z2 + 0.006, 4.6, 4.8, 0.012, m_oak, uv_scale=0.65),
-        base.add_box("Oak_U2", -8.6, 2.4, Z2 + 0.006, 4.4, 4.4, 0.012, m_oak, uv_scale=0.65),
+        base.add_box("Oak_U1", 9.0, -2.2, Z2 + 0.006, 4.6, 4.4, 0.012, m_oak, uv_scale=0.65),
+        base.add_box("Oak_U2", -8.8, -2.2, Z2 + 0.006, 4.4, 4.4, 0.012, m_oak, uv_scale=0.65),
         base.add_box("Oak_U3", -0.5, -2.6, Z2 + 0.006, 6.4, 4.2, 0.012, m_oak, uv_scale=0.65),
     ], "Floor_Upper_Oak")
 
@@ -174,22 +174,22 @@ def main():
     base.place_asset(t["armchair"], (1.0, -2.6, Z2), 60)
     base.place_asset(t["plant"], (2.5, -1.2, Z2), 0, 0.95)
 
-    # Upper Bed 4 (Grand Master — Right-South, headboard flush to North partition!) + Spa Bath
-    base.place_asset(t["king_bed"], (9.0, 2.7, Z2), 0)
-    base.place_asset(t["nightstand"], (7.6, 1.95, Z2), 0)
-    base.place_asset(t["nightstand"], (10.4, 1.95, Z2), 0)
-    base.place_asset(t["armchair"], (10.1, 4.75, Z2), 140)
-    base.place_asset(t["plant"], (10.3, 3.65, Z2), 0, 0.85)
-    base.place_asset(t["vanity"], (6.1, 3.4, Z2 + 0.42), -90)
-    base.place_asset(t["toilet"], (6.2, 2.1, Z2), -90)
+    # Upper Bed 4 (Grand Master — North-East room, headboard flush to South wall!) + Spa Bath
+    base.place_asset(t["king_bed"], (9.1, -2.2, Z2), 0)
+    base.place_asset(t["nightstand"], (7.75, -2.9, Z2), 0)
+    base.place_asset(t["nightstand"], (10.45, -2.9, Z2), 0)
+    base.place_asset(t["armchair"], (10.2, -0.5, Z2), 140)
+    base.place_asset(t["plant"], (7.5, -0.5, Z2), 0, 0.85)
+    base.place_asset(t["vanity"], (6.1, -1.5, Z2 + 0.42), -90)
+    base.place_asset(t["toilet"], (6.2, -2.6, Z2), -90)
 
-    # Upper Bed 5 (Left-South, headboard flush to West wall!) + Bath
-    base.place_asset(t["king_bed"], (-9.2, 2.2, Z2), -90)
-    base.place_asset(t["nightstand"], (-10.0, 0.8, Z2), -90)
-    base.place_asset(t["nightstand"], (-10.0, 3.6, Z2), -90)
-    base.place_asset(t["armchair"], (-7.4, 3.8, Z2), 145)
-    base.place_asset(t["vanity"], (-6.6, -1.6, Z2 + 0.42), 90)
-    base.place_asset(t["toilet"], (-6.6, -2.7, Z2), 90)
+    # Upper Bed 5 (Upper Kid's Suite — North-West room, headboard flush to West wall!) + Bath
+    base.place_asset(t["king_bed"], (-9.0, -2.2, Z2), -90, 0.92)
+    base.place_asset(t["nightstand"], (-9.8, -3.5, Z2), -90)
+    base.place_asset(t["nightstand"], (-9.8, -0.9, Z2), -90)
+    base.place_asset(t["armchair"], (-7.4, -0.8, Z2), 145)
+    base.place_asset(t["vanity"], (-6.4, -3.2, Z2 + 0.42), 90)
+    base.place_asset(t["toilet"], (-6.4, -2.1, Z2), 90)
 
     for v in t.values():
         if not v:
