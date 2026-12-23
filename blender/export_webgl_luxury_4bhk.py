@@ -114,10 +114,10 @@ def build_architecture():
     with open(CAD_JSON, "r", encoding="utf-8") as f:
         cad = json.load(f)
 
-    m_marble = make_gltf_mat("M_Marble", find_file(os.path.join(PH_TEX, "marble_01"), "*_Diffuse.*"), scale=0.7, rough=0.25)
-    m_oak = make_gltf_mat("M_Oak", find_file(os.path.join(BK_DIR, "oak_floor"), "*_Diffuse.*"), scale=1.0, rough=0.45)
-    m_plaster = make_gltf_mat("M_Plaster", find_file(os.path.join(PH_TEX, "beige_wall_001"), "*_Diffuse.*"), scale=0.8, rough=0.82)
-    m_walnut = make_gltf_mat("M_Walnut", find_file(os.path.join(PH_TEX, "american_walnut_veneer"), "*_Diffuse.*"), scale=0.8, rough=0.42)
+    m_marble = make_gltf_mat("M_Marble", find_file(os.path.join(PH_TEX, "marble_01"), "*_Diffuse.*"), scale=0.7, rough=0.22)
+    m_oak = make_gltf_mat("M_Oak", find_file(os.path.join(BK_DIR, "oak_floor"), "*_Diffuse.*"), scale=1.0, rough=0.42)
+    m_plaster = make_gltf_mat("M_Plaster", None, tint=(0.95, 0.94, 0.91), rough=0.82)
+    m_walnut = make_gltf_mat("M_Walnut", None, tint=(0.78, 0.68, 0.56), rough=0.48)
     m_balcony = make_gltf_mat("M_Balcony", find_file(os.path.join(PH_TEX, "concrete_pavers_02"), "*_Diffuse.*"), scale=0.9, rough=0.72)
     m_skirting = make_gltf_mat("M_Skirting", tint=(0.95, 0.94, 0.91), rough=0.35)
     m_ceiling = make_gltf_mat("M_Ceiling", tint=(0.96, 0.95, 0.93), rough=0.85)
@@ -395,13 +395,22 @@ def main():
             bpy.data.objects.remove(o, do_unlink=True)
         bpy.data.collections.remove(col)
 
-    downscale_all_images(384)
+    downscale_all_images(512)
+
+    # Preserve clean alpha cutout on plant leaves (zero white rectangles!)
+    for m in bpy.data.materials:
+        if not m.use_nodes or not m.node_tree:
+            continue
+        bsdf = next((n for n in m.node_tree.nodes if n.type == "BSDF_PRINCIPLED"), None)
+        if bsdf and bsdf.inputs["Alpha"].is_linked:
+            m.blend_method = "CLIP"
+            if hasattr(m, "alpha_threshold"):
+                m.alpha_threshold = 0.5
 
     bpy.ops.export_scene.gltf(
         filepath=OUT_GLB,
         export_format="GLB",
-        export_image_format="JPEG",
-        export_image_quality=75,
+        export_image_format="AUTO",
         export_yup=True,
         export_apply=True,
         export_materials="EXPORT",
