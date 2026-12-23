@@ -367,7 +367,7 @@ export const Panorama360Viewer: React.FC<Panorama360ViewerProps> = ({
             </button>
             <div className="glass-pill-light text-[#1d1915] px-4 py-2 rounded-full text-[11px] font-semibold tracking-[0.15em] uppercase inline-flex items-center gap-2">
               <Sparkles className="w-3.5 h-3.5 text-[#a47c3e]" />
-              <span>Ray-Traced 360°</span>
+              <span>360° View</span>
               <span className="text-[#1d1915]/30">·</span>
               <span className="text-[#a47c3e]">L{floor.levelLabel}</span>
             </div>
@@ -381,7 +381,7 @@ export const Panorama360Viewer: React.FC<Panorama360ViewerProps> = ({
                 className="px-3 py-1.5 rounded-full text-[11px] font-bold tracking-[0.11em] uppercase inline-flex items-center gap-1.5 bg-[#e3c07d]/30 text-[#5e4110] hover:bg-[#1d1915] hover:text-[#ebd09c] cursor-pointer"
               >
                 <Film className="w-3.5 h-3.5" />
-                AI Cinema
+                Virtual Film
               </button>
             )}
             <button
@@ -400,7 +400,7 @@ export const Panorama360Viewer: React.FC<Panorama360ViewerProps> = ({
             </button>
             <button className="px-3 py-1.5 rounded-full text-[11px] font-semibold tracking-[0.11em] uppercase inline-flex items-center gap-1.5 bg-[#1d1915] text-[#ebd09c] shadow-sm cursor-default">
               <Eye className="w-3.5 h-3.5" />
-              360° Ray-Traced
+              360° View
             </button>
             <button
               onClick={() => onSwitchTo3D('fpv')}

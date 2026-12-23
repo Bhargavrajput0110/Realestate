@@ -1,13 +1,17 @@
 import React, { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
-import { ArrowLeft, Compass, Maximize2, Minimize2, Sparkles } from 'lucide-react';
+import { ArrowLeft, Compass, Map as MapIcon, Maximize2, Minimize2, Sparkles } from 'lucide-react';
 
 export interface Ue5PanoRoom {
   id: string;
   label: string;
+  shortLabel: string;
   subtitle: string;
   image: string;
   initialYawDeg: number;
+  /** Position on the 200x130 SVG architectural minimap */
+  mapX: number;
+  mapY: number;
   hotspots: {
     targetRoomId: string;
     label: string;
@@ -20,9 +24,12 @@ export const UE5_PANO_ROOMS: Ue5PanoRoom[] = [
   {
     id: '01_living',
     label: 'Formal Living Salon',
+    shortLabel: 'Living',
     subtitle: '4B2HK · Ray-Traced 4K 360°',
     image: '/ue5-panos/01_living.jpg',
     initialYawDeg: 155,
+    mapX: 74,
+    mapY: 78,
     hotspots: [
       { targetRoomId: '04_balcony', label: 'Step to Lake Balcony', yawDeg: 88, pitchDeg: -6 },
       { targetRoomId: '02_dining', label: 'Step to Family Dining', yawDeg: 180, pitchDeg: -7 },
@@ -33,12 +40,16 @@ export const UE5_PANO_ROOMS: Ue5PanoRoom[] = [
   {
     id: '02_dining',
     label: 'Family Dining',
+    shortLabel: 'Dining',
     subtitle: 'Minotti Dining Salon · Ray-Traced 4K 360°',
     image: '/ue5-panos/02_dining.jpg',
     initialYawDeg: 175,
+    mapX: 112,
+    mapY: 78,
     hotspots: [
       { targetRoomId: '04_balcony', label: 'Step to Lake Balcony', yawDeg: 95, pitchDeg: -6 },
       { targetRoomId: '05_master', label: 'Step to Master Suite', yawDeg: 185, pitchDeg: -7 },
+      { targetRoomId: '07_guest', label: 'Step to Guest Bedroom', yawDeg: 245, pitchDeg: -7 },
       { targetRoomId: '01_living', label: 'Step to Living Salon', yawDeg: 15, pitchDeg: -7 },
       { targetRoomId: '03_kitchen', label: 'Step to Italian Kitchen', yawDeg: 295, pitchDeg: -7 },
     ],
@@ -46,9 +57,12 @@ export const UE5_PANO_ROOMS: Ue5PanoRoom[] = [
   {
     id: '03_kitchen',
     label: 'Italian Modular Kitchen',
+    shortLabel: 'Kitchen',
     subtitle: 'Calacatta Waterfall Island · Ray-Traced 4K 360°',
     image: '/ue5-panos/03_kitchen.jpg',
     initialYawDeg: 185,
+    mapX: 76,
+    mapY: 38,
     hotspots: [
       { targetRoomId: '01_living', label: 'Step to Living Salon', yawDeg: 145, pitchDeg: -7 },
       { targetRoomId: '02_dining', label: 'Step to Family Dining', yawDeg: 115, pitchDeg: -7 },
@@ -57,9 +71,12 @@ export const UE5_PANO_ROOMS: Ue5PanoRoom[] = [
   {
     id: '04_balcony',
     label: 'Sevasi Lake Balcony',
+    shortLabel: 'Balcony',
     subtitle: 'Panoramic Lakefront Deck · Ray-Traced 4K 360°',
     image: '/ue5-panos/04_balcony.jpg',
     initialYawDeg: 265,
+    mapX: 95,
+    mapY: 114,
     hotspots: [
       { targetRoomId: '01_living', label: 'Step Inside · Living', yawDeg: 290, pitchDeg: -6 },
       { targetRoomId: '02_dining', label: 'Step Inside · Dining', yawDeg: 245, pitchDeg: -6 },
@@ -68,21 +85,155 @@ export const UE5_PANO_ROOMS: Ue5PanoRoom[] = [
   {
     id: '05_master',
     label: 'Master Bedroom Suite',
+    shortLabel: 'Master Bed',
     subtitle: 'Ultima King Suite · Ray-Traced 4K 360°',
-    image: '/ue5-panos/05_master.jpg',
-    initialYawDeg: 170,
+    image: '/ue5-panos/05_master.jpg?v=2',
+    initialYawDeg: 270,
+    mapX: 172,
+    mapY: 80,
     hotspots: [
-      { targetRoomId: '02_dining', label: 'Back to Family Dining', yawDeg: 35, pitchDeg: -7 },
+      { targetRoomId: '09_master_bath', label: 'Enter Master Spa Bath', yawDeg: 180, pitchDeg: -6 },
+      { targetRoomId: '02_dining', label: 'Back to Family Dining', yawDeg: 155, pitchDeg: -7 },
+    ],
+  },
+  {
+    id: '09_master_bath',
+    label: 'Master Spa Bathroom',
+    shortLabel: 'Spa Bath',
+    subtitle: 'Vanity, Backlit Mirror & Glass Shower · 4K 360°',
+    image: '/ue5-panos/09_master_bath.jpg?v=2',
+    initialYawDeg: 180,
+    mapX: 146,
+    mapY: 80,
+    hotspots: [
+      { targetRoomId: '05_master', label: 'Back to Master Suite', yawDeg: 0, pitchDeg: -6 },
     ],
   },
   {
     id: '06_parents',
     label: "Parent's Bedroom Suite",
-    subtitle: 'Private Suite · Ray-Traced 4K 360°',
-    image: '/ue5-panos/06_parents.jpg',
-    initialYawDeg: 175,
+    shortLabel: "Parent's Bed",
+    subtitle: 'Private Lake-Facing Suite · Ray-Traced 4K 360°',
+    image: '/ue5-panos/06_parents.jpg?v=2',
+    initialYawDeg: 0,
+    mapX: 28,
+    mapY: 80,
     hotspots: [
-      { targetRoomId: '01_living', label: 'Back to Living Salon', yawDeg: 10, pitchDeg: -7 },
+      { targetRoomId: '01_living', label: 'Back to Living Salon', yawDeg: 180, pitchDeg: -7 },
+    ],
+  },
+  {
+    id: '07_guest',
+    label: 'Guest Bedroom Suite',
+    shortLabel: 'Guest Bed',
+    subtitle: 'King Guest Suite · Ray-Traced 4K 360°',
+    image: '/ue5-panos/07_guest.jpg?v=2',
+    initialYawDeg: 90,
+    mapX: 118,
+    mapY: 36,
+    hotspots: [
+      { targetRoomId: '02_dining', label: 'Back to Family Dining', yawDeg: 145, pitchDeg: -7 },
+      { targetRoomId: '08_kids', label: "Step to Kid's Suite", yawDeg: 180, pitchDeg: -7 },
+    ],
+  },
+  {
+    id: '08_kids',
+    label: "Kid's Bedroom Suite",
+    shortLabel: "Kid's Bed",
+    subtitle: 'Modern Bedroom & Study · Ray-Traced 4K 360°',
+    image: '/ue5-panos/08_kids.jpg?v=2',
+    initialYawDeg: 270,
+    mapX: 170,
+    mapY: 36,
+    hotspots: [
+      { targetRoomId: '07_guest', label: 'Step to Guest Bedroom', yawDeg: 0, pitchDeg: -7 },
+      { targetRoomId: '02_dining', label: 'Back to Family Dining', yawDeg: 45, pitchDeg: -7 },
+    ],
+  },
+];
+
+export const UE5_DUPLEX_ROOMS: Ue5PanoRoom[] = [
+  {
+    id: 'd1_salon',
+    label: 'Double-Height Living & Dining',
+    shortLabel: '2-Ht. Salon',
+    subtitle: '5BE2HK Duplex · Lower Level · Ray-Traced 4K 360°',
+    image: '/ue5-panos/d1_salon.jpg',
+    initialYawDeg: 165,
+    mapX: 88,
+    mapY: 78,
+    hotspots: [
+      { targetRoomId: 'd3_terrace', label: 'Step to 32-ft Sky Terrace', yawDeg: 90, pitchDeg: -6 },
+      { targetRoomId: 'd2_kitchen', label: 'Step to Open Kitchen & WFH', yawDeg: 255, pitchDeg: -7 },
+      { targetRoomId: 'd4_upper_lounge', label: 'Go Upstairs · Entertainment', yawDeg: 215, pitchDeg: 18 },
+    ],
+  },
+  {
+    id: 'd2_kitchen',
+    label: 'Open Italian Kitchen & WFH',
+    shortLabel: 'Kitchen & WFH',
+    subtitle: '5BE2HK Duplex · Lower Level · Ray-Traced 4K 360°',
+    image: '/ue5-panos/d2_kitchen.jpg',
+    initialYawDeg: 185,
+    mapX: 86,
+    mapY: 38,
+    hotspots: [
+      { targetRoomId: 'd1_salon', label: 'Step to 2-Ht. Salon', yawDeg: 95, pitchDeg: -7 },
+      { targetRoomId: 'd4_upper_lounge', label: 'Go Upstairs · Lounge', yawDeg: 175, pitchDeg: 14 },
+    ],
+  },
+  {
+    id: 'd3_terrace',
+    label: '32-ft Lakefront Sky Terrace',
+    shortLabel: 'Sky Terrace',
+    subtitle: '5BE2HK Duplex · Lower Level · Ray-Traced 4K 360°',
+    image: '/ue5-panos/d3_terrace.jpg',
+    initialYawDeg: 265,
+    mapX: 95,
+    mapY: 114,
+    hotspots: [
+      { targetRoomId: 'd1_salon', label: 'Step Inside · 2-Ht. Salon', yawDeg: 270, pitchDeg: -6 },
+    ],
+  },
+  {
+    id: 'd4_upper_lounge',
+    label: 'Upper Entertainment Lounge',
+    shortLabel: 'Upper Lounge',
+    subtitle: '5BE2HK Duplex · Upper Level · Ray-Traced 4K 360°',
+    image: '/ue5-panos/d4_upper_lounge.jpg',
+    initialYawDeg: 95,
+    mapX: 96,
+    mapY: 42,
+    hotspots: [
+      { targetRoomId: 'd5_upper_master', label: 'Step to 05 Master Suite', yawDeg: 185, pitchDeg: -6 },
+      { targetRoomId: 'd6_upper_kids', label: "Step to 03 Kid's Suite", yawDeg: 15, pitchDeg: -6 },
+      { targetRoomId: 'd1_salon', label: 'Go Downstairs · 2-Ht. Salon', yawDeg: 90, pitchDeg: -16 },
+    ],
+  },
+  {
+    id: 'd5_upper_master',
+    label: '05 · Grand Master Bedroom',
+    shortLabel: 'Upper Master',
+    subtitle: '5BE2HK Duplex · Upper Level · Ray-Traced 4K 360°',
+    image: '/ue5-panos/d5_upper_master.jpg',
+    initialYawDeg: 270,
+    mapX: 168,
+    mapY: 42,
+    hotspots: [
+      { targetRoomId: 'd4_upper_lounge', label: 'Back to Upper Lounge', yawDeg: 25, pitchDeg: -7 },
+    ],
+  },
+  {
+    id: 'd6_upper_kids',
+    label: "03 · Upper Kid's Bedroom",
+    shortLabel: "Upper Kid's",
+    subtitle: '5BE2HK Duplex · Upper Level · Ray-Traced 4K 360°',
+    image: '/ue5-panos/d6_upper_kids.jpg',
+    initialYawDeg: 0,
+    mapX: 28,
+    mapY: 78,
+    hotspots: [
+      { targetRoomId: 'd4_upper_lounge', label: 'Back to Upper Lounge', yawDeg: 175, pitchDeg: -7 },
     ],
   },
 ];
@@ -99,26 +250,25 @@ export const Ue5PanoramaViewer: React.FC<Ue5PanoramaViewerProps> = ({
   onOpenBooking,
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
-  const [activeRoomId, setActiveRoomId] = useState<string>('01_living');
+  const [residenceType, setResidenceType] = useState<'4bhk' | 'duplex'>('duplex');
+  const roomsList = residenceType === 'duplex' ? UE5_DUPLEX_ROOMS : UE5_PANO_ROOMS;
+  const [activeRoomId, setActiveRoomId] = useState<string>('d1_salon');
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [isStepping, setIsStepping] = useState<boolean>(false);
   const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
-
-  const stepToRoom = (targetId: string) => {
-    if (targetId === activeRoomId || isStepping) return;
-    setIsStepping(true);
-    targetFovRef.current = 46; // Matterport-style smooth walk-forward zoom glide!
-    setTimeout(() => {
-      setActiveRoomId(targetId);
-      targetFovRef.current = 72;
-      setTimeout(() => setIsStepping(false), 220);
-    }, 260);
-  };
+  const [showMinimap, setShowMinimap] = useState<boolean>(true);
+  const [radarYawDeg, setRadarYawDeg] = useState<number>(165);
   const [projectedHotspots, setProjectedHotspots] = useState<
     { targetRoomId: string; label: string; x: number; y: number; visible: boolean }[]
   >([]);
 
-  const activeRoom = UE5_PANO_ROOMS.find((r) => r.id === activeRoomId) ?? UE5_PANO_ROOMS[0];
+  const activeRoom = roomsList.find((r) => r.id === activeRoomId) ?? roomsList[0];
+
+  const switchResidence = (nextType: '4bhk' | 'duplex') => {
+    if (nextType === residenceType) return;
+    setResidenceType(nextType);
+    setActiveRoomId(nextType === 'duplex' ? 'd1_salon' : '01_living');
+  };
   const activeRoomRef = useRef(activeRoom);
   activeRoomRef.current = activeRoom;
 
@@ -128,8 +278,19 @@ export const Ue5PanoramaViewer: React.FC<Ue5PanoramaViewerProps> = ({
   const targetFovRef = useRef<number>(72);
   const sphereMatRef = useRef<THREE.MeshBasicMaterial | null>(null);
   const textureCacheRef = useRef<Map<string, THREE.Texture>>(new Map());
+  const lastRadarSyncRef = useRef<number>(0);
 
-  // Initialize lightweight Three.js 360 sphere renderer (runs at 60 FPS on any device)
+  const stepToRoom = (targetId: string) => {
+    if (targetId === activeRoomId || isStepping) return;
+    setIsStepping(true);
+    targetFovRef.current = 46;
+    setTimeout(() => {
+      setActiveRoomId(targetId);
+      targetFovRef.current = 72;
+      setTimeout(() => setIsStepping(false), 220);
+    }, 260);
+  };
+
   useEffect(() => {
     const el = containerRef.current;
     if (!el) return;
@@ -143,7 +304,7 @@ export const Ue5PanoramaViewer: React.FC<Ue5PanoramaViewerProps> = ({
     el.appendChild(renderer.domElement);
 
     const geom = new THREE.SphereGeometry(50, 64, 32);
-    geom.scale(-1, 1, 1); // Render inside of sphere
+    geom.scale(-1, 1, 1);
     const mat = new THREE.MeshBasicMaterial({ color: 0xffffff });
     sphereMatRef.current = mat;
     const sphere = new THREE.Mesh(geom, mat);
@@ -209,7 +370,12 @@ export const Ue5PanoramaViewer: React.FC<Ue5PanoramaViewerProps> = ({
       camera.lookAt(look);
       renderer.render(scene, camera);
 
-      // Project 3D hotspots to screen coordinates
+      const now = performance.now();
+      if (now - lastRadarSyncRef.current > 80) {
+        lastRadarSyncRef.current = now;
+        setRadarYawDeg(yawRef.current);
+      }
+
       const w = el.clientWidth;
       const h = el.clientHeight;
       const room = activeRoomRef.current;
@@ -249,12 +415,12 @@ export const Ue5PanoramaViewer: React.FC<Ue5PanoramaViewerProps> = ({
     };
   }, []);
 
-  // Load room panorama texture (cached for instant switching)
   useEffect(() => {
     const mat = sphereMatRef.current;
     if (!mat) return;
     yawRef.current = activeRoom.initialYawDeg;
     pitchRef.current = 0;
+    setRadarYawDeg(activeRoom.initialYawDeg);
 
     const cached = textureCacheRef.current.get(activeRoom.image);
     if (cached) {
@@ -326,7 +492,7 @@ export const Ue5PanoramaViewer: React.FC<Ue5PanoramaViewerProps> = ({
       {isLoading && (
         <div className="absolute inset-0 z-30 flex items-center justify-center bg-[#0e0c0a]/75 pointer-events-none">
           <div className="px-5 py-3 rounded-full bg-[#191510] border border-[#c8a45d]/40 text-[#f5efe6] text-xs tracking-[0.16em] uppercase">
-            Loading 4K UE5 Lumen View…
+            Loading 4K Ray-Traced View…
           </div>
         </div>
       )}
@@ -345,12 +511,44 @@ export const Ue5PanoramaViewer: React.FC<Ue5PanoramaViewerProps> = ({
           <div className="hidden sm:flex items-center gap-2 px-4 py-2 rounded-full bg-[#15120e]/85 border border-[#c8a45d]/45 text-[#f5efe6]">
             <Sparkles className="w-3.5 h-3.5 text-[#e6c47a]" />
             <span className="text-[11px] font-semibold tracking-[0.15em] uppercase">
-              UE5 Lumen 4K · {activeRoom.label}
+              4K Tour · {activeRoom.label}
             </span>
+          </div>
+          <div className="flex items-center p-1 rounded-full bg-[#15120e]/88 border border-[#c8a45d]/40">
+            <button
+              type="button"
+              onClick={() => switchResidence('4bhk')}
+              className={`px-3 py-1 rounded-full text-[10px] font-semibold tracking-[0.12em] uppercase cursor-pointer transition-all ${
+                residenceType === '4bhk' ? 'bg-[#c8a45d] text-[#14110c]' : 'text-[#e8dfd0] hover:text-white'
+              }`}
+            >
+              4B2HK
+            </button>
+            <button
+              type="button"
+              onClick={() => switchResidence('duplex')}
+              className={`px-3 py-1 rounded-full text-[10px] font-semibold tracking-[0.12em] uppercase cursor-pointer transition-all ${
+                residenceType === 'duplex' ? 'bg-[#c8a45d] text-[#14110c]' : 'text-[#e8dfd0] hover:text-white'
+              }`}
+            >
+              5BE2HK Duplex
+            </button>
           </div>
         </div>
 
         <div className="flex items-center gap-2 pointer-events-auto">
+          <button
+            type="button"
+            onClick={() => setShowMinimap((v) => !v)}
+            className={`px-3 py-2 rounded-full border text-[11px] font-semibold tracking-[0.12em] uppercase flex items-center gap-1.5 cursor-pointer ${
+              showMinimap
+                ? 'bg-[#c8a45d]/20 text-[#f0d9ad] border-[#c8a45d]/60'
+                : 'bg-[#15120e]/85 text-[#f5efe6] border-white/15'
+            }`}
+          >
+            <MapIcon className="w-3.5 h-3.5" />
+            Floorplan
+          </button>
           <button
             type="button"
             onClick={onSwitchTo3D}
@@ -376,28 +574,96 @@ export const Ue5PanoramaViewer: React.FC<Ue5PanoramaViewerProps> = ({
         </div>
       </div>
 
+      {/* Live Interactive 2D Floorplan Minimap (Top-Right like Video-830) */}
+      {showMinimap && (
+        <div className="absolute top-16 right-4 z-30 w-[235px] sm:w-[260px] rounded-2xl bg-[#f7f4ee]/94 border border-[#c8a45d]/45 shadow-2xl p-3 text-[#1a1612]">
+          <div className="flex items-center justify-between text-[9px] font-bold tracking-[0.16em] uppercase text-[#7a6850] mb-1.5">
+            <span>4B2HK LAYOUT · LIVE MAP</span>
+            <span>2,834 SQFT</span>
+          </div>
+          <svg viewBox="0 0 200 130" className="w-full h-auto block">
+            {/* Outer Apartment Shell */}
+            <rect x="6" y="10" width="188" height="92" fill="#fcfaf6" stroke="#2c241b" strokeWidth="2" />
+            {/* Balcony Deck */}
+            <rect x="52" y="102" width="96" height="22" fill="#efe9de" stroke="#2c241b" strokeWidth="1.5" strokeDasharray="3 2" />
+            {/* Room Dividers */}
+            <line x1="50" y1="10" x2="50" y2="102" stroke="#2c241b" strokeWidth="1.4" />
+            <line x1="6" y1="54" x2="50" y2="54" stroke="#2c241b" strokeWidth="1.4" />
+            <line x1="50" y1="56" x2="100" y2="56" stroke="#2c241b" strokeWidth="1.4" />
+            <line x1="100" y1="10" x2="100" y2="56" stroke="#2c241b" strokeWidth="1.4" />
+            <line x1="138" y1="10" x2="138" y2="102" stroke="#2c241b" strokeWidth="1.4" />
+            <line x1="138" y1="58" x2="194" y2="58" stroke="#2c241b" strokeWidth="1.4" />
+            <line x1="156" y1="58" x2="156" y2="102" stroke="#2c241b" strokeWidth="1.2" />
+
+            {/* Room Labels */}
+            <text x="28" y="34" textAnchor="middle" fontSize="6" fill="#6f6254" fontWeight="600">FOYER</text>
+            <text x="75" y="25" textAnchor="middle" fontSize="6" fill="#6f6254" fontWeight="600">KITCHEN</text>
+            <text x="119" y="25" textAnchor="middle" fontSize="6" fill="#6f6254" fontWeight="600">GUEST</text>
+            <text x="166" y="25" textAnchor="middle" fontSize="6" fill="#6f6254" fontWeight="600">KID&apos;S</text>
+            <text x="28" y="68" textAnchor="middle" fontSize="6" fill="#6f6254" fontWeight="600">PARENT&apos;S</text>
+            <text x="74" y="94" textAnchor="middle" fontSize="6" fill="#6f6254" fontWeight="600">LIVING</text>
+            <text x="112" y="94" textAnchor="middle" fontSize="6" fill="#6f6254" fontWeight="600">DINING</text>
+            <text x="147" y="94" textAnchor="middle" fontSize="5" fill="#6f6254" fontWeight="600">BATH</text>
+            <text x="175" y="94" textAnchor="middle" fontSize="6" fill="#6f6254" fontWeight="600">MASTER</text>
+            <text x="100" y="121" textAnchor="middle" fontSize="5.5" fill="#6f6254" fontWeight="600">LAKE BALCONY</text>
+
+            {/* Live Radar View Cone */}
+            <g transform={`translate(${activeRoom.mapX}, ${activeRoom.mapY}) rotate(${radarYawDeg})`}>
+              <path d="M 0 0 L 22 -12 A 24 24 0 0 1 22 12 Z" fill="rgba(200, 164, 93, 0.42)" />
+            </g>
+
+            {/* Clickable Room Nodes */}
+            {roomsList.map((r) => {
+              const isCurrent = r.id === activeRoom.id;
+              return (
+                <g
+                  key={r.id}
+                  onClick={() => stepToRoom(r.id)}
+                  style={{ cursor: 'pointer' }}
+                >
+                  {isCurrent && (
+                    <circle cx={r.mapX} cy={r.mapY} r="7.5" fill="rgba(200, 164, 93, 0.35)" />
+                  )}
+                  <circle
+                    cx={r.mapX}
+                    cy={r.mapY}
+                    r={isCurrent ? 4.3 : 3.2}
+                    fill={isCurrent ? '#b8872d' : '#ffffff'}
+                    stroke={isCurrent ? '#1a1612' : '#7a6850'}
+                    strokeWidth="1.2"
+                  />
+                </g>
+              );
+            })}
+          </svg>
+          <div className="mt-1 text-[9px] text-[#6d5d48] text-center tracking-wide">
+            Click any dot on the plan to jump straight to that room
+          </div>
+        </div>
+      )}
+
       {/* Bottom Room Selector & Drag Hint */}
-      <div className="absolute bottom-5 left-1/2 -translate-x-1/2 z-30 flex flex-col items-center gap-2.5 max-w-[96vw]">
+      <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-30 flex flex-col items-center gap-2 max-w-[96vw]">
         <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#15120e]/75 border border-white/10 text-[#e4dac8] text-[10px] tracking-[0.14em] uppercase">
           <Compass className="w-3 h-3 text-[#e6c47a]" />
-          Drag to look 360° · Scroll to zoom · Click room pins to step inside
+          Drag to look 360° · Click pins or floorplan dots to step inside
         </div>
 
-        <div className="flex items-center gap-1.5 p-1.5 rounded-full bg-[#15120e]/90 border border-[#c8a45d]/35 shadow-2xl overflow-x-auto max-w-full">
-          {UE5_PANO_ROOMS.map((room) => {
+        <div className="flex items-center gap-1 p-1.5 rounded-full bg-[#15120e]/90 border border-[#c8a45d]/35 shadow-2xl overflow-x-auto max-w-full">
+          {roomsList.map((room) => {
             const active = room.id === activeRoom.id;
             return (
               <button
                 key={room.id}
                 type="button"
                 onClick={() => stepToRoom(room.id)}
-                className={`px-3.5 py-1.5 rounded-full text-[11px] font-semibold tracking-[0.1em] uppercase whitespace-nowrap transition-all cursor-pointer ${
+                className={`px-3 py-1.5 rounded-full text-[10px] font-semibold tracking-[0.1em] uppercase whitespace-nowrap transition-all cursor-pointer ${
                   active
                     ? 'bg-[#c8a45d] text-[#14110c] shadow'
                     : 'text-[#e8dfd0] hover:bg-white/10'
                 }`}
               >
-                {room.label}
+                {room.shortLabel}
               </button>
             );
           })}
@@ -406,4 +672,3 @@ export const Ue5PanoramaViewer: React.FC<Ue5PanoramaViewerProps> = ({
     </div>
   );
 };
-

@@ -32,31 +32,31 @@ export const AI_CINEMA_CLIPS: AiCinemaClip[] = [
   {
     id: '5bhk-duplex',
     houseType: '5bhk',
-    badge: '5BE2HK + WFH DOUBLE-HEIGHT DUPLEX · WAN 2.2 14B',
+    badge: '5BE2HK + WFH DOUBLE-HEIGHT DUPLEX',
     shortLabel: '5BHK Duplex',
     title: 'Double-Height Living, Sculpted Teak & Mezzanine',
     subtitle:
       'Steadycam glide through the soaring 5.85m double-height living & dining salon with 6 sculpted cloud pendants, aqua velvet chairs, travertine coffee tables, and glass mezzanine.',
     videoSrc: '/videos/5bhk-duplex-walkthrough.mp4',
     posterSrc: '/ellemento/duplex-penthouse.jpg',
-    specs: ['5,015–5,725 SQFT', '5.85m Double-Ht.', 'Photoreal AI Cinema'],
+    specs: ['5,015–5,725 SQFT', '5.85m Double-Ht.', 'Virtual Walkthrough'],
   },
   {
     id: '4bhk-salon',
     houseType: '4bhk',
-    badge: '4B2HK TYPICAL APARTMENT · WAN 2.2 14B',
+    badge: '4B2HK TYPICAL APARTMENT',
     shortLabel: '4BHK Grand Salon',
     title: '32\'-9" Panoramic Living, Dining & Sunset Vista',
     subtitle:
       'Smooth cinematic push-in uniting Formal Living, freestanding charcoal TV console, walnut dining table under 16 glowing glass globes, and chevron oak family lounge.',
     videoSrc: '/videos/4bhk-salon-walkthrough.mp4',
     posterSrc: '/ellemento/panoramic-salon.jpg',
-    specs: ['2,834 / 2,792 SQFT', '32\'-9" × 18\'-0" Hall', 'Photoreal AI Cinema'],
+    specs: ['2,834 / 2,792 SQFT', '32\'-9" × 18\'-0" Hall', 'Virtual Walkthrough'],
   },
   {
     id: 'sunset-terrace',
     houseType: 'terrace',
-    badge: '5A SKY BALCONY & DOUBLE-HEIGHT TERRACE · WAN 2.2 14B',
+    badge: '5A SKY BALCONY & DOUBLE-HEIGHT TERRACE',
     shortLabel: 'Sunset Terrace',
     title: 'Cantilevered Teak Soffits & Golden-Hour Horizon',
     subtitle:
@@ -68,7 +68,7 @@ export const AI_CINEMA_CLIPS: AiCinemaClip[] = [
   {
     id: 'lakefront-tower',
     houseType: 'exterior',
-    badge: '20-STOREY LAKEFRONT ARCHITECTURE · WAN 2.2 14B',
+    badge: '20-STOREY LAKEFRONT ARCHITECTURE',
     shortLabel: 'Lakefront Tower',
     title: 'Raamah ELLEMENTO Rising Over Sevasi Lake',
     subtitle:
@@ -171,9 +171,9 @@ export const CinematicWalkthrough: React.FC<CinematicWalkthroughProps> = ({
             </button>
             <div className="glass-dark px-4 py-2 rounded-full text-[11px] font-semibold tracking-[0.15em] uppercase inline-flex items-center gap-2">
               <Film className="w-3.5 h-3.5 text-[#e3c07d]" />
-              <span className="text-[#e3c07d]">AI Cinema Tour</span>
+              <span className="text-[#e3c07d]">Virtual Film</span>
               <span className="text-white/30">·</span>
-              <span className="hidden sm:inline text-white/85">Photorealistic Walkthrough</span>
+              <span className="hidden sm:inline text-white/85">Raamah Ellemento</span>
             </div>
           </div>
 
@@ -181,14 +181,14 @@ export const CinematicWalkthrough: React.FC<CinematicWalkthroughProps> = ({
           <div className="hidden lg:flex items-center glass-dark p-1 rounded-full">
             <button className="px-3 py-1.5 rounded-full text-[10px] font-bold tracking-[0.12em] uppercase inline-flex items-center gap-1.5 bg-[#e3c07d] text-[#141210] cursor-default">
               <Film className="w-3.5 h-3.5" />
-              AI Cinema
+              Virtual Film
             </button>
             <button
               onClick={onOpen360}
               className="px-3 py-1.5 rounded-full text-[10px] font-medium tracking-[0.12em] uppercase inline-flex items-center gap-1.5 text-white/75 hover:text-white cursor-pointer"
             >
               <Sparkles className="w-3.5 h-3.5 text-[#e3c07d]" />
-              360° Ray-Traced
+              360° View
             </button>
             <button
               onClick={() => onSwitchTo3D('tower')}
@@ -291,7 +291,7 @@ export const CinematicWalkthrough: React.FC<CinematicWalkthroughProps> = ({
           </div>
 
           {/* 4-Scene Thumbnail Filmstrip */}
-          <div className="flex items-center gap-2 overflow-x-auto pb-1">
+          <div className="flex items-center gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             {AI_CINEMA_CLIPS.map((clip, idx) => {
               const isCurrent = idx === activeIndex;
               return (
