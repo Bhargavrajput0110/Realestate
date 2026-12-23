@@ -142,18 +142,18 @@ def main():
     base.place_asset(t["armchair"], (-1.6, 1.6, 0.0), 65)
     base.place_asset(t["dining_table"], (1.6, 2.1, 0.0), 0)
 
-    # Lower Bed 1 (Left-South)
-    base.place_asset(t["king_bed"], (-9.2, 2.2, 0.0), 90)
-    base.place_asset(t["nightstand"], (-10.0, 0.8, 0.0), 90)
-    base.place_asset(t["nightstand"], (-10.0, 3.6, 0.0), 90)
-    # Lower Bed 2 (Right-South) + Bath
-    base.place_asset(t["king_bed"], (9.0, 2.7, 0.0), 180)
+    # Lower Bed 1 (Left-South — headboard flush to West wall!)
+    base.place_asset(t["king_bed"], (-9.2, 2.2, 0.0), -90)
+    base.place_asset(t["nightstand"], (-10.0, 0.8, 0.0), -90)
+    base.place_asset(t["nightstand"], (-10.0, 3.6, 0.0), -90)
+    # Lower Bed 2 (Right-South — headboard flush to North partition wall!) + Bath
+    base.place_asset(t["king_bed"], (9.0, 2.7, 0.0), 0)
     base.place_asset(t["nightstand"], (7.6, 1.95, 0.0), 0)
     base.place_asset(t["nightstand"], (10.4, 1.95, 0.0), 0)
     base.place_asset(t["vanity"], (6.1, 3.4, 0.42), -90)
     base.place_asset(t["toilet"], (6.2, 2.1, 0.0), -90)
-    # Lower Bed 3 (Right-North) + Bath
-    base.place_asset(t["king_bed"], (9.1, -2.2, 0.0), 180, 0.92)
+    # Lower Bed 3 (Right-North — headboard flush to South wall!) + Bath
+    base.place_asset(t["king_bed"], (9.1, -2.2, 0.0), 0, 0.92)
     base.place_asset(t["nightstand"], (7.75, -2.9, 0.0), 0)
     base.place_asset(t["nightstand"], (10.45, -2.9, 0.0), 0)
     base.place_asset(t["vanity"], (6.1, -1.5, 0.42), -90)
@@ -174,8 +174,8 @@ def main():
     base.place_asset(t["armchair"], (1.0, -2.6, Z2), 60)
     base.place_asset(t["plant"], (2.5, -1.2, Z2), 0, 0.95)
 
-    # Upper Bed 4 (Grand Master — Right-South) + Spa Bath
-    base.place_asset(t["king_bed"], (9.0, 2.7, Z2), 180)
+    # Upper Bed 4 (Grand Master — Right-South, headboard flush to North partition!) + Spa Bath
+    base.place_asset(t["king_bed"], (9.0, 2.7, Z2), 0)
     base.place_asset(t["nightstand"], (7.6, 1.95, Z2), 0)
     base.place_asset(t["nightstand"], (10.4, 1.95, Z2), 0)
     base.place_asset(t["armchair"], (10.1, 4.75, Z2), 140)
@@ -183,10 +183,10 @@ def main():
     base.place_asset(t["vanity"], (6.1, 3.4, Z2 + 0.42), -90)
     base.place_asset(t["toilet"], (6.2, 2.1, Z2), -90)
 
-    # Upper Bed 5 (Left-South) + Bath
-    base.place_asset(t["king_bed"], (-9.2, 2.2, Z2), 90)
-    base.place_asset(t["nightstand"], (-10.0, 0.8, Z2), 90)
-    base.place_asset(t["nightstand"], (-10.0, 3.6, Z2), 90)
+    # Upper Bed 5 (Left-South, headboard flush to West wall!) + Bath
+    base.place_asset(t["king_bed"], (-9.2, 2.2, Z2), -90)
+    base.place_asset(t["nightstand"], (-10.0, 0.8, Z2), -90)
+    base.place_asset(t["nightstand"], (-10.0, 3.6, Z2), -90)
     base.place_asset(t["armchair"], (-7.4, 3.8, Z2), 145)
     base.place_asset(t["vanity"], (-6.6, -1.6, Z2 + 0.42), 90)
     base.place_asset(t["toilet"], (-6.6, -2.7, Z2), 90)
@@ -213,3 +213,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+
