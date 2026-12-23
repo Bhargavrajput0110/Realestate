@@ -238,6 +238,92 @@ export const UE5_DUPLEX_ROOMS: Ue5PanoRoom[] = [
   },
 ];
 
+export const UE5_F14_PENTHOUSE_ROOMS: Ue5PanoRoom[] = [
+  {
+    id: 'f14_1_ent_room',
+    label: '14F · Grand Entertainment Room & Bar',
+    shortLabel: '14F Ent. Salon',
+    subtitle: 'Floor 14–15 Inverted Penthouse · 5,725 SQFT · 4K 360°',
+    image: '/ue5-panos/f14_1_ent_room.jpg',
+    initialYawDeg: 185,
+    mapX: 88,
+    mapY: 42,
+    hotspots: [
+      { targetRoomId: 'f14_2_sky_garden', label: 'Step to Double-Ht. Sky Garden', yawDeg: 0, pitchDeg: -6 },
+      { targetRoomId: 'f14_3_master1', label: 'Step to 14F Primary Master Suite', yawDeg: 55, pitchDeg: -7 },
+      { targetRoomId: 'f14_4_upper_living', label: 'Go Upstairs · 15F Living & Dining', yawDeg: 145, pitchDeg: 16 },
+    ],
+  },
+  {
+    id: 'f14_2_sky_garden',
+    label: '14F · Double-Height Sky Garden',
+    shortLabel: 'Sky Garden',
+    subtitle: "18'-10\" × 25'-1\" Private Terrace · 4K 360°",
+    image: '/ue5-panos/f14_2_sky_garden.jpg',
+    initialYawDeg: 180,
+    mapX: 30,
+    mapY: 38,
+    hotspots: [
+      { targetRoomId: 'f14_1_ent_room', label: 'Step Inside · Entertainment Room', yawDeg: 180, pitchDeg: -6 },
+      { targetRoomId: 'f14_4_upper_living', label: 'View 15F Upper Living', yawDeg: 180, pitchDeg: 22 },
+    ],
+  },
+  {
+    id: 'f14_3_master1',
+    label: '14F · Primary Master Suite (16×20)',
+    shortLabel: '14F Master 1',
+    subtitle: 'Walk-in Dress & Spa Bath · 4K 360°',
+    image: '/ue5-panos/f14_3_master1.jpg',
+    initialYawDeg: 0,
+    mapX: 66,
+    mapY: 92,
+    hotspots: [
+      { targetRoomId: 'f14_1_ent_room', label: 'Back to Entertainment Room', yawDeg: 255, pitchDeg: -7 },
+    ],
+  },
+  {
+    id: 'f14_4_upper_living',
+    label: '15F · Formal Living & Dining Hall',
+    shortLabel: '15F Living',
+    subtitle: "32'-9\" × 20'-0\" Grand Hall · 4K 360°",
+    image: '/ue5-panos/f14_4_upper_living.jpg',
+    initialYawDeg: 185,
+    mapX: 92,
+    mapY: 42,
+    hotspots: [
+      { targetRoomId: 'f14_5_upper_kitchen', label: 'Step to Italian Modular Kitchen', yawDeg: 95, pitchDeg: -7 },
+      { targetRoomId: 'f14_6_upper_parents', label: "Step to 15F Parent's Suite", yawDeg: 180, pitchDeg: -6 },
+      { targetRoomId: 'f14_1_ent_room', label: 'Go Downstairs · 14F Ent. Salon', yawDeg: 135, pitchDeg: -16 },
+    ],
+  },
+  {
+    id: 'f14_5_upper_kitchen',
+    label: '15F · Italian Modular Kitchen',
+    shortLabel: '15F Kitchen',
+    subtitle: 'Waterfall Marble Island & Utility · 4K 360°',
+    image: '/ue5-panos/f14_5_upper_kitchen.jpg',
+    initialYawDeg: 270,
+    mapX: 98,
+    mapY: 92,
+    hotspots: [
+      { targetRoomId: 'f14_4_upper_living', label: 'Back to 15F Living & Dining', yawDeg: 270, pitchDeg: -7 },
+    ],
+  },
+  {
+    id: 'f14_6_upper_parents',
+    label: "15F · Parent's Bedroom Suite",
+    shortLabel: "15F Parent's",
+    subtitle: 'Private Dress & Bath Suite · 4K 360°',
+    image: '/ue5-panos/f14_6_upper_parents.jpg',
+    initialYawDeg: 180,
+    mapX: 168,
+    mapY: 42,
+    hotspots: [
+      { targetRoomId: 'f14_4_upper_living', label: 'Back to 15F Living & Dining', yawDeg: 0, pitchDeg: -7 },
+    ],
+  },
+];
+
 interface Ue5PanoramaViewerProps {
   onBack: () => void;
   onSwitchTo3D: () => void;
@@ -250,24 +336,31 @@ export const Ue5PanoramaViewer: React.FC<Ue5PanoramaViewerProps> = ({
   onOpenBooking,
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
-  const [residenceType, setResidenceType] = useState<'4bhk' | 'duplex'>('duplex');
-  const roomsList = residenceType === 'duplex' ? UE5_DUPLEX_ROOMS : UE5_PANO_ROOMS;
-  const [activeRoomId, setActiveRoomId] = useState<string>('d1_salon');
+  const [residenceType, setResidenceType] = useState<'f14' | 'duplex' | '4bhk'>('f14');
+  const roomsList =
+    residenceType === 'f14'
+      ? UE5_F14_PENTHOUSE_ROOMS
+      : residenceType === 'duplex'
+      ? UE5_DUPLEX_ROOMS
+      : UE5_PANO_ROOMS;
+  const [activeRoomId, setActiveRoomId] = useState<string>('f14_1_ent_room');
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [isStepping, setIsStepping] = useState<boolean>(false);
   const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
   const [showMinimap, setShowMinimap] = useState<boolean>(true);
-  const [radarYawDeg, setRadarYawDeg] = useState<number>(165);
+  const [radarYawDeg, setRadarYawDeg] = useState<number>(185);
   const [projectedHotspots, setProjectedHotspots] = useState<
     { targetRoomId: string; label: string; x: number; y: number; visible: boolean }[]
   >([]);
 
   const activeRoom = roomsList.find((r) => r.id === activeRoomId) ?? roomsList[0];
 
-  const switchResidence = (nextType: '4bhk' | 'duplex') => {
+  const switchResidence = (nextType: 'f14' | 'duplex' | '4bhk') => {
     if (nextType === residenceType) return;
     setResidenceType(nextType);
-    setActiveRoomId(nextType === 'duplex' ? 'd1_salon' : '01_living');
+    setActiveRoomId(
+      nextType === 'f14' ? 'f14_1_ent_room' : nextType === 'duplex' ? 'd1_salon' : '01_living'
+    );
   };
   const activeRoomRef = useRef(activeRoom);
   activeRoomRef.current = activeRoom;
@@ -517,12 +610,12 @@ export const Ue5PanoramaViewer: React.FC<Ue5PanoramaViewerProps> = ({
           <div className="flex items-center p-1 rounded-full bg-[#15120e]/88 border border-[#c8a45d]/40">
             <button
               type="button"
-              onClick={() => switchResidence('4bhk')}
+              onClick={() => switchResidence('f14')}
               className={`px-3 py-1 rounded-full text-[10px] font-semibold tracking-[0.12em] uppercase cursor-pointer transition-all ${
-                residenceType === '4bhk' ? 'bg-[#c8a45d] text-[#14110c]' : 'text-[#e8dfd0] hover:text-white'
+                residenceType === 'f14' ? 'bg-[#c8a45d] text-[#14110c]' : 'text-[#e8dfd0] hover:text-white'
               }`}
             >
-              4B2HK
+              F14 Penthouse
             </button>
             <button
               type="button"
@@ -531,7 +624,16 @@ export const Ue5PanoramaViewer: React.FC<Ue5PanoramaViewerProps> = ({
                 residenceType === 'duplex' ? 'bg-[#c8a45d] text-[#14110c]' : 'text-[#e8dfd0] hover:text-white'
               }`}
             >
-              5BE2HK Duplex
+              5BE2HK
+            </button>
+            <button
+              type="button"
+              onClick={() => switchResidence('4bhk')}
+              className={`px-3 py-1 rounded-full text-[10px] font-semibold tracking-[0.12em] uppercase cursor-pointer transition-all ${
+                residenceType === '4bhk' ? 'bg-[#c8a45d] text-[#14110c]' : 'text-[#e8dfd0] hover:text-white'
+              }`}
+            >
+              4B2HK
             </button>
           </div>
         </div>
@@ -578,34 +680,64 @@ export const Ue5PanoramaViewer: React.FC<Ue5PanoramaViewerProps> = ({
       {showMinimap && (
         <div className="absolute top-16 right-4 z-30 w-[235px] sm:w-[260px] rounded-2xl bg-[#f7f4ee]/94 border border-[#c8a45d]/45 shadow-2xl p-3 text-[#1a1612]">
           <div className="flex items-center justify-between text-[9px] font-bold tracking-[0.16em] uppercase text-[#7a6850] mb-1.5">
-            <span>4B2HK LAYOUT · LIVE MAP</span>
-            <span>2,834 SQFT</span>
+            <span>
+              {residenceType === 'f14'
+                ? 'F14–15 PENTHOUSE · PAGE 26'
+                : residenceType === 'duplex'
+                ? '5BE2HK DUPLEX · PAGE 25'
+                : '4B2HK LAYOUT · LIVE MAP'}
+            </span>
+            <span>
+              {residenceType === 'f14' ? '5,725 SQFT' : residenceType === 'duplex' ? '5,015 SQFT' : '2,834 SQFT'}
+            </span>
           </div>
           <svg viewBox="0 0 200 130" className="w-full h-auto block">
-            {/* Outer Apartment Shell */}
-            <rect x="6" y="10" width="188" height="92" fill="#fcfaf6" stroke="#2c241b" strokeWidth="2" />
-            {/* Balcony Deck */}
-            <rect x="52" y="102" width="96" height="22" fill="#efe9de" stroke="#2c241b" strokeWidth="1.5" strokeDasharray="3 2" />
-            {/* Room Dividers */}
-            <line x1="50" y1="10" x2="50" y2="102" stroke="#2c241b" strokeWidth="1.4" />
-            <line x1="6" y1="54" x2="50" y2="54" stroke="#2c241b" strokeWidth="1.4" />
-            <line x1="50" y1="56" x2="100" y2="56" stroke="#2c241b" strokeWidth="1.4" />
-            <line x1="100" y1="10" x2="100" y2="56" stroke="#2c241b" strokeWidth="1.4" />
-            <line x1="138" y1="10" x2="138" y2="102" stroke="#2c241b" strokeWidth="1.4" />
-            <line x1="138" y1="58" x2="194" y2="58" stroke="#2c241b" strokeWidth="1.4" />
-            <line x1="156" y1="58" x2="156" y2="102" stroke="#2c241b" strokeWidth="1.2" />
+            {residenceType === 'f14' ? (
+              <>
+                {/* Page 26 Floor 14-15 Inverted Penthouse Schematic */}
+                <rect x="6" y="10" width="46" height="58" fill="#dbe6cf" stroke="#2c241b" strokeWidth="1.6" />
+                <rect x="52" y="10" width="142" height="104" fill="#fcfaf6" stroke="#2c241b" strokeWidth="2" />
+                <rect x="18" y="68" width="34" height="46" fill="#fcfaf6" stroke="#2c241b" strokeWidth="1.6" />
+                <line x1="52" y1="68" x2="140" y2="68" stroke="#2c241b" strokeWidth="1.4" />
+                <line x1="140" y1="10" x2="140" y2="114" stroke="#2c241b" strokeWidth="1.4" />
+                <line x1="140" y1="64" x2="194" y2="64" stroke="#2c241b" strokeWidth="1.4" />
+                <line x1="82" y1="68" x2="82" y2="114" stroke="#2c241b" strokeWidth="1.2" />
+                <text x="29" y="34" textAnchor="middle" fontSize="5.2" fill="#3a5228" fontWeight="700">2-HT. SKY</text>
+                <text x="29" y="42" textAnchor="middle" fontSize="5.2" fill="#3a5228" fontWeight="700">GARDEN</text>
+                <text x="96" y="28" textAnchor="middle" fontSize="5.8" fill="#6f6254" fontWeight="600">ENT. SALON / 15F LIVING</text>
+                <text x="66" y="84" textAnchor="middle" fontSize="5.4" fill="#6f6254" fontWeight="600">MASTER-1</text>
+                <text x="110" y="84" textAnchor="middle" fontSize="5.4" fill="#6f6254" fontWeight="600">SITTING / KITCHEN</text>
+                <text x="167" y="28" textAnchor="middle" fontSize="5.5" fill="#6f6254" fontWeight="600">NE SUITE</text>
+                <text x="167" y="86" textAnchor="middle" fontSize="5.5" fill="#6f6254" fontWeight="600">SE SUITE</text>
+              </>
+            ) : (
+              <>
+                {/* Outer Apartment Shell */}
+                <rect x="6" y="10" width="188" height="92" fill="#fcfaf6" stroke="#2c241b" strokeWidth="2" />
+                {/* Balcony Deck */}
+                <rect x="52" y="102" width="96" height="22" fill="#efe9de" stroke="#2c241b" strokeWidth="1.5" strokeDasharray="3 2" />
+                {/* Room Dividers */}
+                <line x1="50" y1="10" x2="50" y2="102" stroke="#2c241b" strokeWidth="1.4" />
+                <line x1="6" y1="54" x2="50" y2="54" stroke="#2c241b" strokeWidth="1.4" />
+                <line x1="50" y1="56" x2="100" y2="56" stroke="#2c241b" strokeWidth="1.4" />
+                <line x1="100" y1="10" x2="100" y2="56" stroke="#2c241b" strokeWidth="1.4" />
+                <line x1="138" y1="10" x2="138" y2="102" stroke="#2c241b" strokeWidth="1.4" />
+                <line x1="138" y1="58" x2="194" y2="58" stroke="#2c241b" strokeWidth="1.4" />
+                <line x1="156" y1="58" x2="156" y2="102" stroke="#2c241b" strokeWidth="1.2" />
 
-            {/* Room Labels */}
-            <text x="28" y="34" textAnchor="middle" fontSize="6" fill="#6f6254" fontWeight="600">FOYER</text>
-            <text x="75" y="25" textAnchor="middle" fontSize="6" fill="#6f6254" fontWeight="600">KITCHEN</text>
-            <text x="119" y="25" textAnchor="middle" fontSize="6" fill="#6f6254" fontWeight="600">GUEST</text>
-            <text x="166" y="25" textAnchor="middle" fontSize="6" fill="#6f6254" fontWeight="600">KID&apos;S</text>
-            <text x="28" y="68" textAnchor="middle" fontSize="6" fill="#6f6254" fontWeight="600">PARENT&apos;S</text>
-            <text x="74" y="94" textAnchor="middle" fontSize="6" fill="#6f6254" fontWeight="600">LIVING</text>
-            <text x="112" y="94" textAnchor="middle" fontSize="6" fill="#6f6254" fontWeight="600">DINING</text>
-            <text x="147" y="94" textAnchor="middle" fontSize="5" fill="#6f6254" fontWeight="600">BATH</text>
-            <text x="175" y="94" textAnchor="middle" fontSize="6" fill="#6f6254" fontWeight="600">MASTER</text>
-            <text x="100" y="121" textAnchor="middle" fontSize="5.5" fill="#6f6254" fontWeight="600">LAKE BALCONY</text>
+                {/* Room Labels */}
+                <text x="28" y="34" textAnchor="middle" fontSize="6" fill="#6f6254" fontWeight="600">FOYER</text>
+                <text x="75" y="25" textAnchor="middle" fontSize="6" fill="#6f6254" fontWeight="600">KITCHEN</text>
+                <text x="119" y="25" textAnchor="middle" fontSize="6" fill="#6f6254" fontWeight="600">GUEST</text>
+                <text x="166" y="25" textAnchor="middle" fontSize="6" fill="#6f6254" fontWeight="600">KID&apos;S</text>
+                <text x="28" y="68" textAnchor="middle" fontSize="6" fill="#6f6254" fontWeight="600">PARENT&apos;S</text>
+                <text x="74" y="94" textAnchor="middle" fontSize="6" fill="#6f6254" fontWeight="600">LIVING</text>
+                <text x="112" y="94" textAnchor="middle" fontSize="6" fill="#6f6254" fontWeight="600">DINING</text>
+                <text x="147" y="94" textAnchor="middle" fontSize="5" fill="#6f6254" fontWeight="600">BATH</text>
+                <text x="175" y="94" textAnchor="middle" fontSize="6" fill="#6f6254" fontWeight="600">MASTER</text>
+                <text x="100" y="121" textAnchor="middle" fontSize="5.5" fill="#6f6254" fontWeight="600">LAKE BALCONY</text>
+              </>
+            )}
 
             {/* Live Radar View Cone */}
             <g transform={`translate(${activeRoom.mapX}, ${activeRoom.mapY}) rotate(${radarYawDeg})`}>
