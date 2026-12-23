@@ -299,8 +299,8 @@ export const TOUR_STOPS: TourStop[] = [
     description:
       'Formal Living (12\'-0" × 18\'-0") pairs geometric chevron oak paneling, cream modular L-seating with olive pillows, twin travertine pedestal tables, and a freestanding charcoal TV divider.',
     specs: ["12'-0\" × 18'-0\"", 'Chevron Oak Wall', 'Freestanding TV Divider'],
-    cameraPos: [-2.15, 1.55, -1.65],
-    cameraTarget: [0.60, 1.35, -1.70],
+    cameraPos: [-2.15, 1.55, 1.65],
+    cameraTarget: [0.60, 1.35, 1.70],
     mapX: 46,
     mapY: 48,
     mapAngleDeg: 135,

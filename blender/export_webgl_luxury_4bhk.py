@@ -90,8 +90,8 @@ def add_box(name, x, y, z, sx, sy, sz, mat, rot_z=0.0, uv_scale=0.5):
     bm.to_mesh(mesh)
     bm.free()
     obj = bpy.data.objects.new(name, mesh)
-    obj.location = (x, y, z)
-    obj.rotation_euler = Euler((0, 0, rot_z), "XYZ")
+    obj.location = (x, -y, z)
+    obj.rotation_euler = Euler((0, 0, -rot_z), "XYZ")
     obj.data.materials.append(mat)
     bpy.context.collection.objects.link(obj)
     return obj
@@ -273,8 +273,8 @@ def place_asset(tpl, loc, rot_z_deg=0.0, extra_scale=1.0, hang_from_z=None):
     bpy.context.collection.objects.link(new_root)
     s = base_scale * extra_scale
     new_root.scale = (s, s, s)
-    new_root.rotation_euler = Euler((0, 0, math.radians(rot_z_deg)), "XYZ")
-    new_root.location = loc
+    new_root.rotation_euler = Euler((0, 0, math.radians(-rot_z_deg)), "XYZ")
+    new_root.location = (loc[0], -loc[1], loc[2])
 
     for om in orig_meshes:
         dup = om.copy()
