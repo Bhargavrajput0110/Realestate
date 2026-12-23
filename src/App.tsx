@@ -205,8 +205,17 @@ export function App() {
           <Ue5PanoramaViewer
             onBack={() => setStage('hero')}
             onSwitchTo3D={() => {
+              const firstStop = getStopsForFloor(selectedFloor)[0];
+              setActiveStopIndex(0);
               setViewerMode('fpv');
               setStage('viewer');
+              if (firstStop) {
+                setFpvTeleportTarget({
+                  pos: firstStop.cameraPos,
+                  target: firstStop.cameraTarget,
+                  seq: Date.now(),
+                });
+              }
             }}
             onOpenBooking={() => setBookingOpen(true)}
           />

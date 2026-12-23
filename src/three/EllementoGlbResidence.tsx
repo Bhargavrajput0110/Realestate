@@ -64,14 +64,14 @@ export const EllementoGlbResidence: React.FC<EllementoGlbResidenceProps> = ({
         if (!(m instanceof THREE.MeshStandardMaterial)) return;
         if (name === 'Floor_Marble') {
           m.lightMap = maps.floor;
-          m.lightMapIntensity = lmIntensity;
+          m.lightMapIntensity = lmIntensity * 0.85;
           m.roughness = 0.24;
-        } else if (name === 'Arch_Walls') {
-          m.lightMap = maps.walls;
-          m.lightMapIntensity = lmIntensity;
         } else if (name === 'Ceiling_Main') {
           m.lightMap = maps.ceiling;
-          m.lightMapIntensity = lmIntensity;
+          m.lightMapIntensity = lmIntensity * 0.85;
+        } else if (name === 'Arch_Walls') {
+          m.lightMap = null;
+          m.roughness = 0.88;
         }
         m.needsUpdate = true;
       });
