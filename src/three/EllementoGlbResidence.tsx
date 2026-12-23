@@ -89,7 +89,7 @@ export const EllementoGlbResidence: React.FC<EllementoGlbResidenceProps> = ({
 export const EllementoDuplexGlbResidence: React.FC<EllementoGlbResidenceProps> = ({
   isInterior,
 }) => {
-  const { scene } = useGLTF('/models/ellemento-5bhk-duplex.glb?v=3');
+  const { scene } = useGLTF('/models/ellemento-5bhk-duplex.glb?v=4');
   const clonedScene = useMemo(() => scene.clone(true), [scene]);
 
   useEffect(() => {

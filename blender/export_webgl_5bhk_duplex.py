@@ -49,16 +49,20 @@ def build_duplex_arch(cad):
         stairs.append(base.add_box(f"Stair_{i}", 4.1, -3.1 + i * 0.26, 0.14 + i * 0.22, 1.15, 0.25, 0.06, m_walnut))
     base.join_objs(stairs, "Arch_Staircase")
 
-    # --- UPPER LEVEL FLOORS (Z = Z2, leaving Double-Height Void open over Center-South Salon!) ---
+    # --- UPPER LEVEL FLOORS (100% EXACT PAGE 25 BROCHURE REGULAR PENTHOUSE UPPER!) ---
+    # Left: ONLY 03 Kid's Bedroom + 3A Bath (y: -0.6..+5.0); NO room on Bottom-Left!
+    # Center: ONLY 01 Entertainment Room + Pantry (y: -5.2..+0.2); South is Double-Height Void!
+    # Right: 05 Master Bedroom + 5A Bath (y: -4.8..+1.0) + 06/6A Open Sky Terrace (y: +1.0..+5.6)!
     base.join_objs([
-        base.add_box("Up_Left", -8.4, 0.2, Z2 - 0.06, 6.8, 12.2, 0.12, m_marble, uv_scale=0.55),
-        base.add_box("Up_North", 0.0, -2.8, Z2 - 0.06, 11.0, 5.4, 0.12, m_marble, uv_scale=0.55),
-        base.add_box("Up_Right", 8.4, 0.2, Z2 - 0.06, 6.8, 12.2, 0.12, m_marble, uv_scale=0.55),
+        base.add_box("Up_Left_Kids", -8.6, 2.2, Z2 - 0.06, 6.4, 5.6, 0.12, m_marble, uv_scale=0.55),
+        base.add_box("Up_Center_Ent", -0.2, -2.5, Z2 - 0.06, 10.6, 5.4, 0.12, m_marble, uv_scale=0.55),
+        base.add_box("Up_Right_Master", 8.4, -1.9, Z2 - 0.06, 6.8, 5.8, 0.12, m_marble, uv_scale=0.55),
     ], "Floor_Upper_Marble")
+    base.add_box("Floor_Upper_Terrace", 8.6, 3.3, Z2 - 0.06, 6.2, 4.6, 0.12, m_balcony, uv_scale=0.6)
     base.join_objs([
-        base.add_box("Oak_U1", 9.0, -2.2, Z2 + 0.006, 4.6, 4.4, 0.012, m_oak, uv_scale=0.65),
-        base.add_box("Oak_U2", -8.8, -2.2, Z2 + 0.006, 4.4, 4.4, 0.012, m_oak, uv_scale=0.65),
-        base.add_box("Oak_U3", -0.5, -2.6, Z2 + 0.006, 6.4, 4.2, 0.012, m_oak, uv_scale=0.65),
+        base.add_box("Oak_U_Master", 9.0, -2.0, Z2 + 0.006, 4.4, 4.6, 0.012, m_oak, uv_scale=0.65),
+        base.add_box("Oak_U_Kids", -8.2, 2.2, Z2 + 0.006, 4.2, 4.4, 0.012, m_oak, uv_scale=0.65),
+        base.add_box("Oak_U_Ent", -0.5, -2.5, Z2 + 0.006, 6.4, 4.2, 0.012, m_oak, uv_scale=0.65),
     ], "Floor_Upper_Oak")
 
     # Top Roof Ceiling (hidden automatically in 3D Floorplan Dollhouse mode!)
@@ -174,22 +178,25 @@ def main():
     base.place_asset(t["armchair"], (1.0, -2.6, Z2), 60)
     base.place_asset(t["plant"], (2.5, -1.2, Z2), 0, 0.95)
 
-    # Upper Bed 4 (Grand Master — North-East room, headboard flush to South wall!) + Spa Bath
-    base.place_asset(t["king_bed"], (9.1, -2.2, Z2), 0)
-    base.place_asset(t["nightstand"], (7.75, -2.9, Z2), 0)
-    base.place_asset(t["nightstand"], (10.45, -2.9, Z2), 0)
-    base.place_asset(t["armchair"], (10.2, -0.5, Z2), 140)
-    base.place_asset(t["plant"], (7.5, -0.5, Z2), 0, 0.85)
+    # Upper Bed 4 (05 MASTER BEDROOM — North-East room, headboard flush to East wall!) + 5A Dress/Toilet
+    base.place_asset(t["king_bed"], (9.1, -2.0, Z2), 0)
+    base.place_asset(t["nightstand"], (7.75, -2.7, Z2), 0)
+    base.place_asset(t["nightstand"], (10.45, -2.7, Z2), 0)
+    base.place_asset(t["armchair"], (10.2, -0.3, Z2), 140)
     base.place_asset(t["vanity"], (6.1, -1.5, Z2 + 0.42), -90)
     base.place_asset(t["toilet"], (6.2, -2.6, Z2), -90)
 
-    # Upper Bed 5 (Upper Kid's Suite — North-West room, headboard flush to West wall!) + Bath
-    base.place_asset(t["king_bed"], (-9.0, -2.2, Z2), -90, 0.92)
-    base.place_asset(t["nightstand"], (-9.8, -3.5, Z2), -90)
-    base.place_asset(t["nightstand"], (-9.8, -0.9, Z2), -90)
-    base.place_asset(t["armchair"], (-7.4, -0.8, Z2), 145)
-    base.place_asset(t["vanity"], (-6.4, -3.2, Z2 + 0.42), 90)
-    base.place_asset(t["toilet"], (-6.4, -2.1, Z2), 90)
+    # 06 & 6A UPPER SKY TERRACE & DECK (South-East open outdoor terrace!)
+    base.place_asset(t["armchair"], (8.8, 3.2, Z2), -35)
+    base.place_asset(t["coffee"], (7.8, 3.5, Z2), 0, 0.72)
+    base.place_asset(t["plant"], (10.2, 4.4, Z2), 0, 1.05)
+
+    # Upper Bed 5 (03 KID'S BEDROOM — South-West room, headboard flush to West wall!) + 3A Dress/Toilet
+    base.place_asset(t["king_bed"], (-8.5, 2.2, Z2), -90, 0.92)
+    base.place_asset(t["nightstand"], (-9.3, 0.9, Z2), -90)
+    base.place_asset(t["nightstand"], (-9.3, 3.5, Z2), -90)
+    base.place_asset(t["vanity"], (-10.8, 2.8, Z2 + 0.42), 90)
+    base.place_asset(t["toilet"], (-10.8, 1.6, Z2), 90)
 
     for v in t.values():
         if not v:
