@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
-import { ArrowLeft, Compass, Map as MapIcon, Maximize2, Minimize2, Sparkles } from 'lucide-react';
+import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Compass, Footprints, Map as MapIcon, Maximize2, Minimize2, Pause, Sparkles } from 'lucide-react';
 
 export interface Ue5PanoRoom {
   id: string;
@@ -9,6 +9,7 @@ export interface Ue5PanoRoom {
   subtitle: string;
   image: string;
   initialYawDeg: number;
+  floorLevel?: '14F' | '15F';
   /** Position on the 200x130 SVG architectural minimap */
   mapX: number;
   mapY: number;
@@ -155,85 +156,205 @@ export const UE5_PANO_ROOMS: Ue5PanoRoom[] = [
 export const UE5_DUPLEX_ROOMS: Ue5PanoRoom[] = [
   {
     id: 'd1_salon',
-    label: 'Double-Height Living & Dining',
+    label: 'Lower · Double-Height Living & Dining',
     shortLabel: '2-Ht. Salon',
-    subtitle: '5BE2HK Duplex · Lower Level · Ray-Traced 4K 360°',
-    image: '/ue5-panos/d1_salon.jpg',
-    initialYawDeg: 165,
+    subtitle: 'Penthouse Lower Floor · 5,015 SQFT · 4K 360°',
+    image: '/ue5-panos/d1_salon.jpg?v=10',
+    initialYawDeg: 270,
+    floorLevel: '14F',
     mapX: 88,
     mapY: 78,
     hotspots: [
-      { targetRoomId: 'd3_terrace', label: 'Step to 32-ft Sky Terrace', yawDeg: 90, pitchDeg: -6 },
-      { targetRoomId: 'd2_kitchen', label: 'Step to Open Kitchen & WFH', yawDeg: 255, pitchDeg: -7 },
-      { targetRoomId: 'd4_upper_lounge', label: 'Go Upstairs · Entertainment', yawDeg: 215, pitchDeg: 18 },
+      { targetRoomId: 'd3_terrace', label: 'Walk to 32-ft Sky Terrace', yawDeg: 270, pitchDeg: -16 },
+      { targetRoomId: 'd2_kitchen', label: 'Walk to Italian Kitchen', yawDeg: 85, pitchDeg: -16 },
+      { targetRoomId: 'd12_lower_wfh', label: 'Walk to 03 WFH Office', yawDeg: 45, pitchDeg: -16 },
+      { targetRoomId: 'd11_lower_foyer', label: 'Walk to 02 Foyer / Mandir', yawDeg: 25, pitchDeg: -16 },
+      { targetRoomId: 'd7_lower_parents', label: "06 Parent's Bed Door", yawDeg: 10, pitchDeg: -8 },
+      { targetRoomId: 'd8_lower_guest1', label: '10 Guest Bed 1 Door', yawDeg: 196, pitchDeg: -8 },
+      { targetRoomId: 'd9_lower_guest2', label: '11 Guest Bed 2 Corridor', yawDeg: 168, pitchDeg: -8 },
+      { targetRoomId: 'd4_upper_lounge', label: 'Stairs Up · 1st Floor Hall', yawDeg: 135, pitchDeg: 10 },
+    ],
+  },
+  {
+    id: 'd11_lower_foyer',
+    label: 'Lower · 02 Grand Foyer & Mandir',
+    shortLabel: '02 Foyer',
+    subtitle: 'Penthouse Lower Floor · Private Entrance & Mandir Niche',
+    image: '/ue5-panos/d11_lower_foyer.jpg?v=2',
+    initialYawDeg: 90,
+    floorLevel: '14F',
+    mapX: 28,
+    mapY: 34,
+    hotspots: [
+      { targetRoomId: 'd12_lower_wfh', label: 'Walk to 03 WFH Office', yawDeg: 180, pitchDeg: -14 },
+      { targetRoomId: 'd1_salon', label: 'Walk to 2-Ht. Living Salon', yawDeg: 225, pitchDeg: -14 },
+    ],
+  },
+  {
+    id: 'd12_lower_wfh',
+    label: 'Lower · 03 Executive WFH Office',
+    shortLabel: '03 WFH',
+    subtitle: 'Penthouse Lower Floor · Private Glass-Front Study',
+    image: '/ue5-panos/d12_lower_wfh.jpg?v=2',
+    initialYawDeg: 90,
+    floorLevel: '14F',
+    mapX: 63,
+    mapY: 34,
+    hotspots: [
+      { targetRoomId: 'd11_lower_foyer', label: 'Walk to 02 Foyer', yawDeg: 0, pitchDeg: -14 },
+      { targetRoomId: 'd2_kitchen', label: 'Walk to Italian Kitchen', yawDeg: 180, pitchDeg: -14 },
+      { targetRoomId: 'd1_salon', label: 'Walk to 2-Ht. Salon', yawDeg: 270, pitchDeg: -14 },
     ],
   },
   {
     id: 'd2_kitchen',
-    label: 'Open Italian Kitchen & WFH',
-    shortLabel: 'Kitchen & WFH',
-    subtitle: '5BE2HK Duplex · Lower Level · Ray-Traced 4K 360°',
-    image: '/ue5-panos/d2_kitchen.jpg',
-    initialYawDeg: 185,
-    mapX: 86,
-    mapY: 38,
+    label: 'Lower · Open L-Shape Italian Kitchen',
+    shortLabel: 'Kitchen',
+    subtitle: 'Penthouse Lower Floor · Airy Calacatta L-Kitchen',
+    image: '/ue5-panos/d2_kitchen.jpg?v=5',
+    initialYawDeg: 255,
+    floorLevel: '14F',
+    mapX: 96,
+    mapY: 36,
     hotspots: [
-      { targetRoomId: 'd1_salon', label: 'Step to 2-Ht. Salon', yawDeg: 95, pitchDeg: -7 },
-      { targetRoomId: 'd4_upper_lounge', label: 'Go Upstairs · Lounge', yawDeg: 175, pitchDeg: 14 },
+      { targetRoomId: 'd1_salon', label: 'Walk to 2-Ht. Living & Dining', yawDeg: 90, pitchDeg: -16 },
+      { targetRoomId: 'd9_lower_guest2', label: 'Walk to 11 Guest Bed 2', yawDeg: 5, pitchDeg: -16 },
+      { targetRoomId: 'd4_upper_lounge', label: 'Stairs Up · 1st Floor Hall', yawDeg: 340, pitchDeg: 12 },
     ],
   },
   {
     id: 'd3_terrace',
-    label: '32-ft Lakefront Sky Terrace',
+    label: 'Lower · 32-ft Lakefront Sky Terrace',
     shortLabel: 'Sky Terrace',
-    subtitle: '5BE2HK Duplex · Lower Level · Ray-Traced 4K 360°',
+    subtitle: 'Penthouse Lower Floor · Double-Height Balcony',
     image: '/ue5-panos/d3_terrace.jpg',
     initialYawDeg: 265,
+    floorLevel: '14F',
     mapX: 95,
     mapY: 114,
     hotspots: [
-      { targetRoomId: 'd1_salon', label: 'Step Inside · 2-Ht. Salon', yawDeg: 270, pitchDeg: -6 },
+      { targetRoomId: 'd1_salon', label: 'Walk Inside · 2-Ht. Salon', yawDeg: 270, pitchDeg: -16 },
+    ],
+  },
+  {
+    id: 'd7_lower_parents',
+    label: "Lower · 06 Parent's Bedroom Suite",
+    shortLabel: "06 Parent's",
+    subtitle: 'Penthouse Lower Floor · En-Suite Spa Bath',
+    image: '/ue5-panos/d7_lower_parents.jpg',
+    initialYawDeg: 0,
+    floorLevel: '14F',
+    mapX: 28,
+    mapY: 80,
+    hotspots: [
+      { targetRoomId: 'd10_spa_bath', label: 'Enter En-Suite Spa Bath (6A)', yawDeg: 315, pitchDeg: -14 },
+      { targetRoomId: 'd1_salon', label: 'Exit Door · 2-Ht. Salon', yawDeg: 180, pitchDeg: -12 },
+    ],
+  },
+  {
+    id: 'd8_lower_guest1',
+    label: 'Lower · 10 Guest Bedroom 1',
+    shortLabel: '10 Guest 1',
+    subtitle: 'Penthouse Lower Floor · En-Suite Spa Bath',
+    image: '/ue5-panos/d8_lower_guest1.jpg?v=4',
+    initialYawDeg: 180,
+    floorLevel: '14F',
+    mapX: 168,
+    mapY: 82,
+    hotspots: [
+      { targetRoomId: 'd1_salon', label: 'Exit Door · 2-Ht. Salon', yawDeg: 0, pitchDeg: -10 },
+      { targetRoomId: 'd10_spa_bath', label: 'Enter En-Suite Spa Bath (10A)', yawDeg: 35, pitchDeg: -12 },
+    ],
+  },
+  {
+    id: 'd9_lower_guest2',
+    label: 'Lower · 11 Guest Bedroom 2',
+    shortLabel: '11 Guest 2',
+    subtitle: 'Penthouse Lower Floor · En-Suite Spa Bath',
+    image: '/ue5-panos/d9_lower_guest2.jpg?v=3',
+    initialYawDeg: 180,
+    floorLevel: '14F',
+    mapX: 168,
+    mapY: 34,
+    hotspots: [
+      { targetRoomId: 'd1_salon', label: 'Exit Door · 2-Ht. Salon', yawDeg: 0, pitchDeg: -10 },
+      { targetRoomId: 'd10_spa_bath', label: 'Enter En-Suite Spa Bath (11A)', yawDeg: 330, pitchDeg: -12 },
+    ],
+  },
+  {
+    id: 'd10_spa_bath',
+    label: 'Luxury En-Suite Spa Bathroom',
+    shortLabel: 'Spa Bath',
+    subtitle: 'Italian Marble · Backlit Mirror · Walk-in Rain Shower',
+    image: '/ue5-panos/d10_spa_bath.jpg?v=2',
+    initialYawDeg: 180,
+    floorLevel: '14F',
+    mapX: 146,
+    mapY: 80,
+    hotspots: [
+      { targetRoomId: 'd8_lower_guest1', label: 'Back to Bedroom', yawDeg: 0, pitchDeg: -14 },
+      { targetRoomId: 'd1_salon', label: 'Walk to 2-Ht. Salon', yawDeg: 90, pitchDeg: -16 },
     ],
   },
   {
     id: 'd4_upper_lounge',
-    label: 'Upper Entertainment Lounge',
-    shortLabel: 'Upper Lounge',
-    subtitle: '5BE2HK Duplex · Upper Level · Ray-Traced 4K 360°',
-    image: '/ue5-panos/d4_upper_lounge.jpg',
-    initialYawDeg: 95,
-    mapX: 96,
-    mapY: 42,
+    label: '1st Floor · Entertainment Hall',
+    shortLabel: '1st Flr Hall',
+    subtitle: 'Penthouse Upper Floor · Overlooking 2-Ht. Void',
+    image: '/ue5-panos/d4_upper_lounge.jpg?v=7',
+    initialYawDeg: 270,
+    floorLevel: '15F',
+    mapX: 94,
+    mapY: 36,
     hotspots: [
-      { targetRoomId: 'd5_upper_master', label: 'Step to 05 Master Suite', yawDeg: 185, pitchDeg: -6 },
-      { targetRoomId: 'd6_upper_kids', label: "Step to 03 Kid's Suite", yawDeg: 15, pitchDeg: -6 },
-      { targetRoomId: 'd1_salon', label: 'Go Downstairs · 2-Ht. Salon', yawDeg: 90, pitchDeg: -16 },
+      { targetRoomId: 'd5_upper_master', label: 'Master Bedroom Door (05)', yawDeg: 180, pitchDeg: -8 },
+      { targetRoomId: 'd6_upper_kids', label: "Kid's Bedroom Door (03)", yawDeg: 0, pitchDeg: -8 },
+      { targetRoomId: 'd1_salon', label: 'Stairs Down · Ground Floor', yawDeg: 155, pitchDeg: -16 },
     ],
   },
   {
     id: 'd5_upper_master',
-    label: '05 · Grand Master Bedroom',
-    shortLabel: 'Upper Master',
-    subtitle: '5BE2HK Duplex · Upper Level · Ray-Traced 4K 360°',
-    image: '/ue5-panos/d5_upper_master.jpg',
-    initialYawDeg: 270,
+    label: '1st Floor · Master Bedroom (05)',
+    shortLabel: 'Master Bed',
+    subtitle: 'Penthouse Upper Floor · Private Terrace & Spa Bath',
+    image: '/ue5-panos/d5_upper_master.jpg?v=3',
+    initialYawDeg: 90,
+    floorLevel: '15F',
     mapX: 168,
-    mapY: 42,
+    mapY: 38,
     hotspots: [
-      { targetRoomId: 'd4_upper_lounge', label: 'Back to Upper Lounge', yawDeg: 25, pitchDeg: -7 },
+      { targetRoomId: 'd10_upper_bath', label: 'Enter Master Spa Bath (5A)', yawDeg: 35, pitchDeg: -12 },
+      { targetRoomId: 'd4_upper_lounge', label: 'Exit Door · Entertainment Hall', yawDeg: 0, pitchDeg: -12 },
     ],
   },
   {
     id: 'd6_upper_kids',
-    label: "03 · Upper Kid's Bedroom",
-    shortLabel: "Upper Kid's",
-    subtitle: '5BE2HK Duplex · Upper Level · Ray-Traced 4K 360°',
-    image: '/ue5-panos/d6_upper_kids.jpg',
+    label: "1st Floor · Kid's Bedroom (03)",
+    shortLabel: "Kid's Bed",
+    subtitle: 'Penthouse Upper Floor · En-Suite Dress & Spa Bath',
+    image: '/ue5-panos/d6_upper_kids.jpg?v=2',
     initialYawDeg: 0,
+    floorLevel: '15F',
     mapX: 28,
-    mapY: 78,
+    mapY: 82,
     hotspots: [
-      { targetRoomId: 'd4_upper_lounge', label: 'Back to Upper Lounge', yawDeg: 175, pitchDeg: -7 },
+      { targetRoomId: 'd10_upper_bath', label: 'Enter En-Suite Spa Bath (3A)', yawDeg: 140, pitchDeg: -12 },
+      { targetRoomId: 'd4_upper_lounge', label: 'Exit Door · Entertainment Hall', yawDeg: 180, pitchDeg: -12 },
+    ],
+  },
+  {
+    id: 'd10_upper_bath',
+    label: '1st Floor · Master Spa Bathroom (5A)',
+    shortLabel: 'Spa Bath',
+    subtitle: 'Penthouse Upper Floor · Italian Marble & Rain Shower',
+    image: '/ue5-panos/d10_spa_bath.jpg?v=2',
+    initialYawDeg: 180,
+    floorLevel: '15F',
+    mapX: 148,
+    mapY: 38,
+    hotspots: [
+      { targetRoomId: 'd5_upper_master', label: 'Back to Master Bedroom', yawDeg: 0, pitchDeg: -14 },
+      { targetRoomId: 'd4_upper_lounge', label: 'Walk to Entertainment Hall', yawDeg: 90, pitchDeg: -16 },
     ],
   },
 ];
@@ -243,83 +364,89 @@ export const UE5_F14_PENTHOUSE_ROOMS: Ue5PanoRoom[] = [
     id: 'f14_1_ent_room',
     label: '14F · Grand Entertainment Room & Bar',
     shortLabel: '14F Ent. Salon',
-    subtitle: 'Floor 14–15 Inverted Penthouse · 5,725 SQFT · 4K 360°',
+    subtitle: 'Floor 14 Lower · 5,725 SQFT · 4K 360°',
     image: '/ue5-panos/f14_1_ent_room.jpg',
     initialYawDeg: 185,
-    mapX: 88,
+    floorLevel: '14F',
+    mapX: 92,
     mapY: 42,
     hotspots: [
-      { targetRoomId: 'f14_2_sky_garden', label: 'Step to Double-Ht. Sky Garden', yawDeg: 0, pitchDeg: -6 },
-      { targetRoomId: 'f14_3_master1', label: 'Step to 14F Primary Master Suite', yawDeg: 55, pitchDeg: -7 },
-      { targetRoomId: 'f14_4_upper_living', label: 'Go Upstairs · 15F Living & Dining', yawDeg: 145, pitchDeg: 16 },
+      { targetRoomId: 'f14_2_sky_garden', label: 'Walk to Double-Ht. Sky Garden', yawDeg: 0, pitchDeg: -16 },
+      { targetRoomId: 'f14_3_master1', label: 'Walk to Primary Master Suite', yawDeg: 55, pitchDeg: -16 },
+      { targetRoomId: 'f14_4_upper_living', label: 'Stairs Up · 15F Second Floor', yawDeg: 145, pitchDeg: 12 },
     ],
   },
   {
     id: 'f14_2_sky_garden',
     label: '14F · Double-Height Sky Garden',
     shortLabel: 'Sky Garden',
-    subtitle: "18'-10\" × 25'-1\" Private Terrace · 4K 360°",
+    subtitle: "Floor 14 Lower · 18'-10\" × 25'-1\" Terrace",
     image: '/ue5-panos/f14_2_sky_garden.jpg',
     initialYawDeg: 180,
-    mapX: 30,
-    mapY: 38,
+    floorLevel: '14F',
+    mapX: 29,
+    mapY: 40,
     hotspots: [
-      { targetRoomId: 'f14_1_ent_room', label: 'Step Inside · Entertainment Room', yawDeg: 180, pitchDeg: -6 },
-      { targetRoomId: 'f14_4_upper_living', label: 'View 15F Upper Living', yawDeg: 180, pitchDeg: 22 },
+      { targetRoomId: 'f14_1_ent_room', label: 'Walk Inside · Ent. Salon', yawDeg: 180, pitchDeg: -15 },
+      { targetRoomId: 'f14_4_upper_living', label: 'Go Up · 15F Living Hall', yawDeg: 180, pitchDeg: 20 },
     ],
   },
   {
     id: 'f14_3_master1',
     label: '14F · Primary Master Suite (16×20)',
     shortLabel: '14F Master 1',
-    subtitle: 'Walk-in Dress & Spa Bath · 4K 360°',
+    subtitle: 'Floor 14 Lower · Walk-in Dress & Spa Bath',
     image: '/ue5-panos/f14_3_master1.jpg',
     initialYawDeg: 0,
+    floorLevel: '14F',
     mapX: 66,
     mapY: 92,
     hotspots: [
-      { targetRoomId: 'f14_1_ent_room', label: 'Back to Entertainment Room', yawDeg: 255, pitchDeg: -7 },
+      { targetRoomId: 'f14_1_ent_room', label: 'Walk to Entertainment Salon', yawDeg: 255, pitchDeg: -16 },
     ],
   },
   {
     id: 'f14_4_upper_living',
     label: '15F · Formal Living & Dining Hall',
     shortLabel: '15F Living',
-    subtitle: "32'-9\" × 20'-0\" Grand Hall · 4K 360°",
+    subtitle: "Floor 15 Upper · 32'-9\" × 20'-0\" Grand Hall",
     image: '/ue5-panos/f14_4_upper_living.jpg',
     initialYawDeg: 185,
-    mapX: 92,
+    floorLevel: '15F',
+    mapX: 94,
     mapY: 42,
     hotspots: [
-      { targetRoomId: 'f14_5_upper_kitchen', label: 'Step to Italian Modular Kitchen', yawDeg: 95, pitchDeg: -7 },
-      { targetRoomId: 'f14_6_upper_parents', label: "Step to 15F Parent's Suite", yawDeg: 180, pitchDeg: -6 },
-      { targetRoomId: 'f14_1_ent_room', label: 'Go Downstairs · 14F Ent. Salon', yawDeg: 135, pitchDeg: -16 },
+      { targetRoomId: 'f14_5_upper_kitchen', label: 'Walk to Italian Show Kitchen', yawDeg: 95, pitchDeg: -16 },
+      { targetRoomId: 'f14_6_upper_parents', label: "Walk to 15F Parent's Suite", yawDeg: 180, pitchDeg: -15 },
+      { targetRoomId: 'f14_1_ent_room', label: 'Stairs Down · 14F Lower Floor', yawDeg: 135, pitchDeg: -14 },
     ],
   },
   {
     id: 'f14_5_upper_kitchen',
-    label: '15F · Italian Modular Kitchen',
+    label: '15F · Italian Show Kitchen',
     shortLabel: '15F Kitchen',
-    subtitle: 'Waterfall Marble Island & Utility · 4K 360°',
-    image: '/ue5-panos/f14_5_upper_kitchen.jpg',
-    initialYawDeg: 270,
-    mapX: 98,
+    subtitle: 'Floor 15 Upper · Calacatta Backsplash & Island',
+    image: '/ue5-panos/f14_5_upper_kitchen.jpg?v=2',
+    initialYawDeg: 90,
+    floorLevel: '15F',
+    mapX: 108,
     mapY: 92,
     hotspots: [
-      { targetRoomId: 'f14_4_upper_living', label: 'Back to 15F Living & Dining', yawDeg: 270, pitchDeg: -7 },
+      { targetRoomId: 'f14_4_upper_living', label: 'Walk to 15F Living & Dining', yawDeg: 270, pitchDeg: -16 },
     ],
   },
   {
     id: 'f14_6_upper_parents',
     label: "15F · Parent's Bedroom Suite",
     shortLabel: "15F Parent's",
-    subtitle: 'Private Dress & Bath Suite · 4K 360°',
+    subtitle: 'Floor 15 Upper · Private Dress & Bath Suite',
     image: '/ue5-panos/f14_6_upper_parents.jpg',
     initialYawDeg: 180,
+    floorLevel: '15F',
     mapX: 168,
     mapY: 42,
     hotspots: [
-      { targetRoomId: 'f14_4_upper_living', label: 'Back to 15F Living & Dining', yawDeg: 0, pitchDeg: -7 },
+      { targetRoomId: 'f14_4_upper_living', label: 'Walk to 15F Living & Dining', yawDeg: 0, pitchDeg: -16 },
     ],
   },
 ];
@@ -331,19 +458,14 @@ interface Ue5PanoramaViewerProps {
 }
 
 export const Ue5PanoramaViewer: React.FC<Ue5PanoramaViewerProps> = ({
-  onBack,
   onSwitchTo3D,
   onOpenBooking,
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
-  const [residenceType, setResidenceType] = useState<'f14' | 'duplex' | '4bhk'>('f14');
-  const roomsList =
-    residenceType === 'f14'
-      ? UE5_F14_PENTHOUSE_ROOMS
-      : residenceType === 'duplex'
-      ? UE5_DUPLEX_ROOMS
-      : UE5_PANO_ROOMS;
-  const [activeRoomId, setActiveRoomId] = useState<string>('f14_1_ent_room');
+  const roomsList = UE5_DUPLEX_ROOMS;
+  const [activeRoomId, setActiveRoomId] = useState<string>('d1_salon');
+  const [prevRoomId, setPrevRoomId] = useState<string>('d1_salon');
+  const [isAutoWalk, setIsAutoWalk] = useState<boolean>(false);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [isStepping, setIsStepping] = useState<boolean>(false);
   const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
@@ -354,16 +476,12 @@ export const Ue5PanoramaViewer: React.FC<Ue5PanoramaViewerProps> = ({
   >([]);
 
   const activeRoom = roomsList.find((r) => r.id === activeRoomId) ?? roomsList[0];
-
-  const switchResidence = (nextType: 'f14' | 'duplex' | '4bhk') => {
-    if (nextType === residenceType) return;
-    setResidenceType(nextType);
-    setActiveRoomId(
-      nextType === 'f14' ? 'f14_1_ent_room' : nextType === 'duplex' ? 'd1_salon' : '01_living'
-    );
-  };
+  const activeFloor: '14F' | '15F' = activeRoom.floorLevel ?? '14F';
+  const floorRooms = roomsList.filter((r) => (r.floorLevel ?? '14F') === activeFloor);
   const activeRoomRef = useRef(activeRoom);
   activeRoomRef.current = activeRoom;
+  const isAutoWalkRef = useRef(isAutoWalk);
+  isAutoWalkRef.current = isAutoWalk;
 
   const yawRef = useRef<number>(activeRoom.initialYawDeg);
   const pitchRef = useRef<number>(0);
@@ -374,15 +492,87 @@ export const Ue5PanoramaViewer: React.FC<Ue5PanoramaViewerProps> = ({
   const lastRadarSyncRef = useRef<number>(0);
 
   const stepToRoom = (targetId: string) => {
-    if (targetId === activeRoomId || isStepping) return;
+    if (targetId === activeRoomRef.current.id || isStepping) return;
+    setPrevRoomId(activeRoomRef.current.id);
     setIsStepping(true);
-    targetFovRef.current = 46;
+    targetFovRef.current = 44;
     setTimeout(() => {
       setActiveRoomId(targetId);
       targetFovRef.current = 72;
-      setTimeout(() => setIsStepping(false), 220);
-    }, 260);
+      setTimeout(() => setIsStepping(false), 240);
+    }, 280);
   };
+
+  const switchFloor = (floor: '14F' | '15F') => {
+    if (floor === activeFloor) return;
+    const first = roomsList.find((r) => r.floorLevel === floor);
+    if (first) stepToRoom(first.id);
+  };
+
+  const walkForward = () => {
+    setIsAutoWalk(false);
+    const room = activeRoomRef.current;
+    if (room.hotspots.length === 0) return;
+    const curYaw = ((yawRef.current % 360) + 360) % 360;
+    let best = room.hotspots[0];
+    let bestDiff = 999;
+    for (const hs of room.hotspots) {
+      const hy = ((hs.yawDeg % 360) + 360) % 360;
+      const d = Math.min(Math.abs(curYaw - hy), 360 - Math.abs(curYaw - hy));
+      if (d < bestDiff) {
+        bestDiff = d;
+        best = hs;
+      }
+    }
+    stepToRoom(best.targetRoomId);
+  };
+
+  const walkBackward = () => {
+    setIsAutoWalk(false);
+    if (prevRoomId && prevRoomId !== activeRoomRef.current.id) {
+      stepToRoom(prevRoomId);
+    }
+  };
+
+  // WASD + Arrow Keys 3D Walk Controls
+  useEffect(() => {
+    const keys = new Set<string>();
+    const onKeyDown = (e: KeyboardEvent) => {
+      const k = e.key.toLowerCase();
+      if (['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(k)) {
+        setIsAutoWalk(false);
+        keys.add(k);
+      }
+      if (k === 'w' || k === 'arrowup') {
+        walkForward();
+      } else if (k === 's' || k === 'arrowdown') {
+        walkBackward();
+      }
+    };
+    const onKeyUp = (e: KeyboardEvent) => keys.delete(e.key.toLowerCase());
+    const turnInterval = window.setInterval(() => {
+      if (keys.has('a') || keys.has('arrowleft')) yawRef.current -= 2.4;
+      if (keys.has('d') || keys.has('arrowright')) yawRef.current += 2.4;
+    }, 16);
+    window.addEventListener('keydown', onKeyDown);
+    window.addEventListener('keyup', onKeyUp);
+    return () => {
+      window.clearInterval(turnInterval);
+      window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('keyup', onKeyUp);
+    };
+  }, [prevRoomId]);
+
+  // Guided 3D Auto-Walk across all Floor 14 & Floor 15 rooms
+  useEffect(() => {
+    if (!isAutoWalk) return;
+    const timer = window.setInterval(() => {
+      const idx = roomsList.findIndex((r) => r.id === activeRoomRef.current.id);
+      const next = roomsList[(idx + 1) % roomsList.length];
+      if (next) stepToRoom(next.id);
+    }, 5200);
+    return () => window.clearInterval(timer);
+  }, [isAutoWalk, roomsList]);
 
   useEffect(() => {
     const el = containerRef.current;
@@ -531,7 +721,27 @@ export const Ue5PanoramaViewer: React.FC<Ue5PanoramaViewerProps> = ({
         tex.colorSpace = THREE.SRGBColorSpace;
         tex.minFilter = THREE.LinearFilter;
         tex.magFilter = THREE.LinearFilter;
-        textureCacheRef.current.set(activeRoom.image, tex);
+        tex.generateMipmaps = false;
+        // Fix horizontal left-right mirror caused by inside-out SphereGeometry(-1, 1, 1)
+        tex.wrapS = THREE.RepeatWrapping;
+        tex.repeat.x = -1;
+        tex.offset.x = 1;
+        // Fix horizontal mirror caused by inside-out SphereGeometry.scale(-1, 1, 1)
+        tex.wrapS = THREE.RepeatWrapping;
+        tex.repeat.x = -1;
+        tex.offset.x = 1;
+        // 2GB-RAM optimization: keep max 2 textures in GPU VRAM, dispose older ones immediately
+        const cache = textureCacheRef.current;
+        cache.set(activeRoom.image, tex);
+        if (cache.size > 2) {
+          for (const [key, oldTex] of cache.entries()) {
+            if (key !== activeRoom.image) {
+              oldTex.dispose();
+              cache.delete(key);
+              break;
+            }
+          }
+        }
         if (sphereMatRef.current) {
           sphereMatRef.current.map = tex;
           sphereMatRef.current.needsUpdate = true;
@@ -561,7 +771,7 @@ export const Ue5PanoramaViewer: React.FC<Ue5PanoramaViewerProps> = ({
         className={`w-full h-full transition-opacity duration-300 ${isStepping ? 'opacity-30' : 'opacity-100'}`}
       />
 
-      {/* Interactive Room-to-Room Hotspots */}
+      {/* Interactive Matterport-Style 3D Floor Walk Rings + Labels */}
       {!isLoading &&
         projectedHotspots.map(
           (hs) =>
@@ -569,13 +779,18 @@ export const Ue5PanoramaViewer: React.FC<Ue5PanoramaViewerProps> = ({
               <button
                 key={hs.targetRoomId + hs.label}
                 type="button"
-                onClick={() => stepToRoom(hs.targetRoomId)}
+                onClick={() => {
+                  setIsAutoWalk(false);
+                  stepToRoom(hs.targetRoomId);
+                }}
                 style={{ left: hs.x, top: hs.y }}
-                className="absolute -translate-x-1/2 -translate-y-1/2 z-20 group flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#15120e]/85 hover:bg-[#c8a45d] text-[#f5efe6] hover:text-[#15120e] border border-[#c8a45d]/65 shadow-xl transition-all duration-200 cursor-pointer"
+                className="absolute -translate-x-1/2 -translate-y-1/2 z-20 group flex flex-col items-center gap-1.5 cursor-pointer"
               >
-                <span className="w-2.5 h-2.5 rounded-full bg-[#e6c47a] group-hover:bg-[#15120e] animate-pulse" />
-                <span className="text-[11px] font-semibold tracking-[0.12em] uppercase whitespace-nowrap">
+                <span className="px-3 py-1 rounded-full bg-[#15120e]/88 group-hover:bg-[#c8a45d] text-[#f5efe6] group-hover:text-[#15120e] border border-[#c8a45d]/65 shadow-xl text-[10px] font-semibold tracking-[0.12em] uppercase whitespace-nowrap transition-all">
                   {hs.label}
+                </span>
+                <span className="w-11 h-5 rounded-full border-2 border-white/85 group-hover:border-[#e6c47a] bg-white/18 group-hover:bg-[#c8a45d]/35 shadow-[0_0_18px_rgba(255,255,255,0.45)] flex items-center justify-center transition-transform group-hover:scale-110">
+                  <span className="w-2.5 h-1.5 rounded-full bg-white group-hover:bg-[#e6c47a]" />
                 </span>
               </button>
             )
@@ -593,52 +808,47 @@ export const Ue5PanoramaViewer: React.FC<Ue5PanoramaViewerProps> = ({
       {/* Top Bar */}
       <div className="absolute top-4 left-4 right-4 z-30 flex items-center justify-between gap-2 pointer-events-none">
         <div className="flex items-center gap-2 pointer-events-auto">
-          <button
-            type="button"
-            onClick={onBack}
-            className="flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#15120e]/85 hover:bg-[#241e17] text-[#f5efe6] border border-white/15 text-[11px] font-semibold tracking-[0.14em] uppercase cursor-pointer"
-          >
-            <ArrowLeft className="w-3.5 h-3.5" />
-            Home
-          </button>
-          <div className="hidden sm:flex items-center gap-2 px-4 py-2 rounded-full bg-[#15120e]/85 border border-[#c8a45d]/45 text-[#f5efe6]">
+          <div className="flex items-center gap-2 px-4 py-2 rounded-full bg-[#15120e]/88 border border-[#c8a45d]/45 text-[#f5efe6]">
             <Sparkles className="w-3.5 h-3.5 text-[#e6c47a]" />
             <span className="text-[11px] font-semibold tracking-[0.15em] uppercase">
-              4K Tour · {activeRoom.label}
+              Ellemento · 5BE2HK Duplex Penthouse
             </span>
           </div>
           <div className="flex items-center p-1 rounded-full bg-[#15120e]/88 border border-[#c8a45d]/40">
             <button
               type="button"
-              onClick={() => switchResidence('f14')}
+              onClick={() => switchFloor('14F')}
               className={`px-3 py-1 rounded-full text-[10px] font-semibold tracking-[0.12em] uppercase cursor-pointer transition-all ${
-                residenceType === 'f14' ? 'bg-[#c8a45d] text-[#14110c]' : 'text-[#e8dfd0] hover:text-white'
+                activeFloor === '14F' ? 'bg-[#c8a45d] text-[#14110c]' : 'text-[#e8dfd0] hover:text-white'
               }`}
             >
-              F14 Penthouse
+              Lower Floor
             </button>
             <button
               type="button"
-              onClick={() => switchResidence('duplex')}
+              onClick={() => switchFloor('15F')}
               className={`px-3 py-1 rounded-full text-[10px] font-semibold tracking-[0.12em] uppercase cursor-pointer transition-all ${
-                residenceType === 'duplex' ? 'bg-[#c8a45d] text-[#14110c]' : 'text-[#e8dfd0] hover:text-white'
+                activeFloor === '15F' ? 'bg-[#c8a45d] text-[#14110c]' : 'text-[#e8dfd0] hover:text-white'
               }`}
             >
-              5BE2HK
-            </button>
-            <button
-              type="button"
-              onClick={() => switchResidence('4bhk')}
-              className={`px-3 py-1 rounded-full text-[10px] font-semibold tracking-[0.12em] uppercase cursor-pointer transition-all ${
-                residenceType === '4bhk' ? 'bg-[#c8a45d] text-[#14110c]' : 'text-[#e8dfd0] hover:text-white'
-              }`}
-            >
-              4B2HK
+              1st Floor (Upper)
             </button>
           </div>
         </div>
 
         <div className="flex items-center gap-2 pointer-events-auto">
+          <button
+            type="button"
+            onClick={() => setIsAutoWalk((v) => !v)}
+            className={`px-3.5 py-2 rounded-full border text-[11px] font-semibold tracking-[0.12em] uppercase flex items-center gap-1.5 cursor-pointer transition-all ${
+              isAutoWalk
+                ? 'bg-[#c8a45d] text-[#14110c] border-[#c8a45d]'
+                : 'bg-[#15120e]/85 text-[#f5efe6] border-white/15 hover:bg-[#241e17]'
+            }`}
+          >
+            {isAutoWalk ? <Pause className="w-3.5 h-3.5" /> : <Footprints className="w-3.5 h-3.5" />}
+            {isAutoWalk ? 'Stop Walk' : 'Auto Walk'}
+          </button>
           <button
             type="button"
             onClick={() => setShowMinimap((v) => !v)}
@@ -650,13 +860,6 @@ export const Ue5PanoramaViewer: React.FC<Ue5PanoramaViewerProps> = ({
           >
             <MapIcon className="w-3.5 h-3.5" />
             Floorplan
-          </button>
-          <button
-            type="button"
-            onClick={onSwitchTo3D}
-            className="px-3.5 py-2 rounded-full bg-[#15120e]/85 hover:bg-[#241e17] text-[#f5efe6] border border-white/15 text-[11px] font-semibold tracking-[0.13em] uppercase cursor-pointer"
-          >
-            3D Free Walk
           </button>
           <button
             type="button"
@@ -676,76 +879,57 @@ export const Ue5PanoramaViewer: React.FC<Ue5PanoramaViewerProps> = ({
         </div>
       </div>
 
-      {/* Live Interactive 2D Floorplan Minimap (Top-Right like Video-830) */}
+      {/* Live Interactive 2D Floorplan Minimap (Separate 14F Lower vs 15F Upper Page-26 Plans!) */}
       {showMinimap && (
         <div className="absolute top-16 right-4 z-30 w-[235px] sm:w-[260px] rounded-2xl bg-[#f7f4ee]/94 border border-[#c8a45d]/45 shadow-2xl p-3 text-[#1a1612]">
           <div className="flex items-center justify-between text-[9px] font-bold tracking-[0.16em] uppercase text-[#7a6850] mb-1.5">
-            <span>
-              {residenceType === 'f14'
-                ? 'F14–15 PENTHOUSE · PAGE 26'
-                : residenceType === 'duplex'
-                ? '5BE2HK DUPLEX · PAGE 25'
-                : '4B2HK LAYOUT · LIVE MAP'}
-            </span>
-            <span>
-              {residenceType === 'f14' ? '5,725 SQFT' : residenceType === 'duplex' ? '5,015 SQFT' : '2,834 SQFT'}
-            </span>
+            <span>{activeFloor === '14F' ? 'PENTHOUSE LOWER · PAGE 25' : 'PENTHOUSE UPPER (1ST) · PAGE 25'}</span>
+            <span>5,015 SQFT</span>
           </div>
           <svg viewBox="0 0 200 130" className="w-full h-auto block">
-            {residenceType === 'f14' ? (
+            {activeFloor === '14F' ? (
               <>
-                {/* Page 26 Floor 14-15 Inverted Penthouse Schematic */}
-                <rect x="6" y="10" width="46" height="58" fill="#dbe6cf" stroke="#2c241b" strokeWidth="1.6" />
-                <rect x="52" y="10" width="142" height="104" fill="#fcfaf6" stroke="#2c241b" strokeWidth="2" />
-                <rect x="18" y="68" width="34" height="46" fill="#fcfaf6" stroke="#2c241b" strokeWidth="1.6" />
-                <line x1="52" y1="68" x2="140" y2="68" stroke="#2c241b" strokeWidth="1.4" />
-                <line x1="140" y1="10" x2="140" y2="114" stroke="#2c241b" strokeWidth="1.4" />
-                <line x1="140" y1="64" x2="194" y2="64" stroke="#2c241b" strokeWidth="1.4" />
-                <line x1="82" y1="68" x2="82" y2="114" stroke="#2c241b" strokeWidth="1.2" />
-                <text x="29" y="34" textAnchor="middle" fontSize="5.2" fill="#3a5228" fontWeight="700">2-HT. SKY</text>
-                <text x="29" y="42" textAnchor="middle" fontSize="5.2" fill="#3a5228" fontWeight="700">GARDEN</text>
-                <text x="96" y="28" textAnchor="middle" fontSize="5.8" fill="#6f6254" fontWeight="600">ENT. SALON / 15F LIVING</text>
-                <text x="66" y="84" textAnchor="middle" fontSize="5.4" fill="#6f6254" fontWeight="600">MASTER-1</text>
-                <text x="110" y="84" textAnchor="middle" fontSize="5.4" fill="#6f6254" fontWeight="600">SITTING / KITCHEN</text>
-                <text x="167" y="28" textAnchor="middle" fontSize="5.5" fill="#6f6254" fontWeight="600">NE SUITE</text>
-                <text x="167" y="86" textAnchor="middle" fontSize="5.5" fill="#6f6254" fontWeight="600">SE SUITE</text>
+                {/* Page 25 Regular Penthouse LOWER: Living/Dining, Kitchen, WFH, 3 Beds, 32-ft Terrace */}
+                <rect x="6" y="10" width="188" height="92" fill="#fcfaf6" stroke="#2c241b" strokeWidth="2" />
+                <rect x="50" y="102" width="90" height="22" fill="#efe9de" stroke="#2c241b" strokeWidth="1.5" strokeDasharray="3 2" />
+                <line x1="50" y1="10" x2="50" y2="102" stroke="#2c241b" strokeWidth="1.4" />
+                <line x1="6" y1="54" x2="50" y2="54" stroke="#2c241b" strokeWidth="1.4" />
+                <line x1="50" y1="54" x2="140" y2="54" stroke="#2c241b" strokeWidth="1.4" />
+                <line x1="76" y1="10" x2="76" y2="54" stroke="#2c241b" strokeWidth="1.2" />
+                <line x1="140" y1="10" x2="140" y2="102" stroke="#2c241b" strokeWidth="1.4" />
+                <line x1="140" y1="56" x2="194" y2="56" stroke="#2c241b" strokeWidth="1.4" />
+                <text x="28" y="34" textAnchor="middle" fontSize="5.5" fill="#6f6254" fontWeight="600">FOYER</text>
+                <text x="28" y="80" textAnchor="middle" fontSize="5.5" fill="#6f6254" fontWeight="600">06 PARENT&apos;S</text>
+                <text x="63" y="34" textAnchor="middle" fontSize="5.2" fill="#6f6254" fontWeight="600">03 WFH</text>
+                <text x="108" y="26" textAnchor="middle" fontSize="5.8" fill="#6f6254" fontWeight="600">07 KITCHEN</text>
+                <text x="95" y="92" textAnchor="middle" fontSize="5.8" fill="#6f6254" fontWeight="600">2-HT. LIVING &amp; DINING</text>
+                <text x="167" y="34" textAnchor="middle" fontSize="5.5" fill="#6f6254" fontWeight="600">11 GUEST 2</text>
+                <text x="167" y="82" textAnchor="middle" fontSize="5.5" fill="#6f6254" fontWeight="600">10 GUEST 1</text>
+                <text x="95" y="120" textAnchor="middle" fontSize="5.2" fill="#6f6254" fontWeight="600">5A · 32-FT SKY TERRACE</text>
               </>
             ) : (
               <>
-                {/* Outer Apartment Shell */}
-                <rect x="6" y="10" width="188" height="92" fill="#fcfaf6" stroke="#2c241b" strokeWidth="2" />
-                {/* Balcony Deck */}
-                <rect x="52" y="102" width="96" height="22" fill="#efe9de" stroke="#2c241b" strokeWidth="1.5" strokeDasharray="3 2" />
-                {/* Room Dividers */}
-                <line x1="50" y1="10" x2="50" y2="102" stroke="#2c241b" strokeWidth="1.4" />
-                <line x1="6" y1="54" x2="50" y2="54" stroke="#2c241b" strokeWidth="1.4" />
-                <line x1="50" y1="56" x2="100" y2="56" stroke="#2c241b" strokeWidth="1.4" />
-                <line x1="100" y1="10" x2="100" y2="56" stroke="#2c241b" strokeWidth="1.4" />
-                <line x1="138" y1="10" x2="138" y2="102" stroke="#2c241b" strokeWidth="1.4" />
-                <line x1="138" y1="58" x2="194" y2="58" stroke="#2c241b" strokeWidth="1.4" />
-                <line x1="156" y1="58" x2="156" y2="102" stroke="#2c241b" strokeWidth="1.2" />
-
-                {/* Room Labels */}
-                <text x="28" y="34" textAnchor="middle" fontSize="6" fill="#6f6254" fontWeight="600">FOYER</text>
-                <text x="75" y="25" textAnchor="middle" fontSize="6" fill="#6f6254" fontWeight="600">KITCHEN</text>
-                <text x="119" y="25" textAnchor="middle" fontSize="6" fill="#6f6254" fontWeight="600">GUEST</text>
-                <text x="166" y="25" textAnchor="middle" fontSize="6" fill="#6f6254" fontWeight="600">KID&apos;S</text>
-                <text x="28" y="68" textAnchor="middle" fontSize="6" fill="#6f6254" fontWeight="600">PARENT&apos;S</text>
-                <text x="74" y="94" textAnchor="middle" fontSize="6" fill="#6f6254" fontWeight="600">LIVING</text>
-                <text x="112" y="94" textAnchor="middle" fontSize="6" fill="#6f6254" fontWeight="600">DINING</text>
-                <text x="147" y="94" textAnchor="middle" fontSize="5" fill="#6f6254" fontWeight="600">BATH</text>
-                <text x="175" y="94" textAnchor="middle" fontSize="6" fill="#6f6254" fontWeight="600">MASTER</text>
-                <text x="100" y="121" textAnchor="middle" fontSize="5.5" fill="#6f6254" fontWeight="600">LAKE BALCONY</text>
+                {/* Page 25 Regular Penthouse UPPER: 03 Kid's (NW), 01 Ent. Hall (Center), 05 Master (NE) all in line + Open 2-Ht. Void & 06 Sky Terrace */}
+                <rect x="6" y="10" width="44" height="48" fill="#fcfaf6" stroke="#2c241b" strokeWidth="1.8" />
+                <rect x="50" y="10" width="90" height="44" fill="#fcfaf6" stroke="#2c241b" strokeWidth="1.8" />
+                <rect x="50" y="54" width="90" height="48" fill="#f2efe9" stroke="#8a8275" strokeWidth="1.2" strokeDasharray="3 2" />
+                <rect x="140" y="10" width="54" height="48" fill="#fcfaf6" stroke="#2c241b" strokeWidth="1.8" />
+                <rect x="140" y="58" width="54" height="44" fill="#dbe6cf" stroke="#2c241b" strokeWidth="1.6" />
+                <text x="28" y="26" textAnchor="middle" fontSize="5.5" fill="#6f6254" fontWeight="600">03 KID&apos;S</text>
+                <text x="95" y="25" textAnchor="middle" fontSize="5.8" fill="#6f6254" fontWeight="600">01 ENT. HALL</text>
+                <text x="95" y="80" textAnchor="middle" fontSize="5.4" fill="#7a7368" fontWeight="600">OPEN 2-HT. VOID</text>
+                <text x="167" y="26" textAnchor="middle" fontSize="5.5" fill="#6f6254" fontWeight="600">05 MASTER</text>
+                <text x="167" y="82" textAnchor="middle" fontSize="5.2" fill="#3a5228" fontWeight="700">06 SKY TERRACE</text>
               </>
             )}
 
-            {/* Live Radar View Cone */}
-            <g transform={`translate(${activeRoom.mapX}, ${activeRoom.mapY}) rotate(${radarYawDeg})`}>
+            {/* Live Radar View Cone (180 + yaw matches un-mirrored 360° compass in ALL 4 directions!) */}
+            <g transform={`translate(${activeRoom.mapX}, ${activeRoom.mapY}) rotate(${180 + radarYawDeg})`}>
               <path d="M 0 0 L 22 -12 A 24 24 0 0 1 22 12 Z" fill="rgba(200, 164, 93, 0.42)" />
             </g>
 
-            {/* Clickable Room Nodes */}
-            {roomsList.map((r) => {
+            {/* Clickable Room Nodes for Current Floor */}
+            {floorRooms.map((r) => {
               const isCurrent = r.id === activeRoom.id;
               return (
                 <g
@@ -769,20 +953,61 @@ export const Ue5PanoramaViewer: React.FC<Ue5PanoramaViewerProps> = ({
             })}
           </svg>
           <div className="mt-1 text-[9px] text-[#6d5d48] text-center tracking-wide">
-            Click any dot on the plan to jump straight to that room
+            Click floor rings or press W / A / S / D to walk in 3D
           </div>
         </div>
       )}
+
+      {/* Interactive On-Screen Walk Pad (Bottom-Left) for effortless 4K Photoreal Walking on PC & Mobile */}
+      <div className="hidden sm:flex flex-col items-center gap-1 absolute bottom-20 left-4 z-30 p-2 rounded-2xl bg-[#15120e]/82 border border-[#c8a45d]/35 shadow-xl">
+        <button
+          type="button"
+          onClick={walkForward}
+          title="Walk Forward (W)"
+          className="w-8 h-8 rounded-lg bg-white/10 hover:bg-[#c8a45d] text-[#f5efe6] hover:text-[#14110c] flex items-center justify-center cursor-pointer transition-colors"
+        >
+          <ChevronUp className="w-4 h-4" />
+        </button>
+        <div className="flex items-center gap-1">
+          <button
+            type="button"
+            onClick={() => { setIsAutoWalk(false); yawRef.current -= 28; }}
+            title="Turn Left (A)"
+            className="w-8 h-8 rounded-lg bg-white/10 hover:bg-[#c8a45d] text-[#f5efe6] hover:text-[#14110c] flex items-center justify-center cursor-pointer transition-colors"
+          >
+            <ChevronLeft className="w-4 h-4" />
+          </button>
+          <button
+            type="button"
+            onClick={walkBackward}
+            title="Step Back (S)"
+            className="w-8 h-8 rounded-lg bg-white/10 hover:bg-[#c8a45d] text-[#f5efe6] hover:text-[#14110c] flex items-center justify-center cursor-pointer transition-colors"
+          >
+            <ChevronDown className="w-4 h-4" />
+          </button>
+          <button
+            type="button"
+            onClick={() => { setIsAutoWalk(false); yawRef.current += 28; }}
+            title="Turn Right (D)"
+            className="w-8 h-8 rounded-lg bg-white/10 hover:bg-[#c8a45d] text-[#f5efe6] hover:text-[#14110c] flex items-center justify-center cursor-pointer transition-colors"
+          >
+            <ChevronRight className="w-4 h-4" />
+          </button>
+        </div>
+        <span className="text-[8px] font-semibold tracking-[0.14em] uppercase text-[#c8a45d] mt-0.5">
+          4K Walk
+        </span>
+      </div>
 
       {/* Bottom Room Selector & Drag Hint */}
       <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-30 flex flex-col items-center gap-2 max-w-[96vw]">
         <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#15120e]/75 border border-white/10 text-[#e4dac8] text-[10px] tracking-[0.14em] uppercase">
           <Compass className="w-3 h-3 text-[#e6c47a]" />
-          Drag to look 360° · Click pins or floorplan dots to step inside
+          Drag or A/D to look · W or click floor rings to walk 3D
         </div>
 
         <div className="flex items-center gap-1 p-1.5 rounded-full bg-[#15120e]/90 border border-[#c8a45d]/35 shadow-2xl overflow-x-auto max-w-full">
-          {roomsList.map((room) => {
+          {floorRooms.map((room) => {
             const active = room.id === activeRoom.id;
             return (
               <button

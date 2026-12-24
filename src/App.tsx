@@ -32,9 +32,9 @@ const Ue5PanoramaViewer = lazy(() =>
 type AppStage = 'hero' | 'viewer' | 'gallery' | 'ue5-tour';
 
 export function App() {
-  // Default to Level 05 (4B2HK Luxury Show Flat with real BlenderKit furniture & CAD geometry)
+  // Launch directly into the Floor 14-15 Inverted Penthouse 4K Tour (zero Three.js!)
   const [selectedFloor, setSelectedFloor] = useState<ResidenceFloor>(RESIDENCE_FLOORS[0]);
-  const [stage, setStage] = useState<AppStage>('hero');
+  const [stage, setStage] = useState<AppStage>('ue5-tour');
   const [galleryCategory, setGalleryCategory] = useState<RenderCategory>('all');
   const [isZooming, setIsZooming] = useState(false);
   const [viewerMode, setViewerMode] = useState<ViewerMode>('dollhouse');
@@ -205,7 +205,9 @@ export function App() {
           <Ue5PanoramaViewer
             onBack={() => setStage('hero')}
             onSwitchTo3D={() => {
-              const firstStop = getStopsForFloor(selectedFloor)[0];
+              const duplexFloor = RESIDENCE_FLOORS.find((f) => f.isDuplex) ?? selectedFloor;
+              setSelectedFloor(duplexFloor);
+              const firstStop = getStopsForFloor(duplexFloor)[0];
               setActiveStopIndex(0);
               setViewerMode('fpv');
               setStage('viewer');
