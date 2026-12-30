@@ -28,17 +28,41 @@ const BookingModal = lazy(() =>
 const Ue5PanoramaViewer = lazy(() =>
   import('./components/Ue5PanoramaViewer').then((m) => ({ default: m.Ue5PanoramaViewer }))
 );
+const GaussianSplatWalk = lazy(() =>
+  import('./components/GaussianSplatWalk').then((m) => ({ default: m.GaussianSplatWalk }))
+);
+const EllementoTowerShowcase = lazy(() =>
+  import('./components/EllementoTowerShowcase').then((m) => ({ default: m.EllementoTowerShowcase }))
+);
+const UnitPanoramaTour = lazy(() =>
+  import('./components/UnitPanoramaTour').then((m) => ({ default: m.UnitPanoramaTour }))
+);
 
-type AppStage = 'hero' | 'viewer' | 'gallery' | 'ue5-tour';
+import type { EllementoUnitId } from './components/EllementoTowerShowcase';
+import {
+  getDefaultFloorForUnit,
+  getFloorInfo,
+  TowerElevatorRail,
+} from './components/TowerElevatorRail';
+
+type AppStage = 'tower-hub' | 'unit-tour' | 'hero' | 'viewer' | 'gallery' | 'ue5-tour' | 'splat-walk';
 
 export function App() {
-  // Launch directly into the Floor 14-15 Inverted Penthouse 4K Tour (zero Three.js!)
+  // Launch directly into the Unified 360° 20-Storey 3D Tower + All 4 Residences Hub
   const [selectedFloor, setSelectedFloor] = useState<ResidenceFloor>(RESIDENCE_FLOORS[0]);
-  const [stage, setStage] = useState<AppStage>('ue5-tour');
+  const [stage, setStage] = useState<AppStage>('tower-hub');
+  const [activeUnitId, setActiveUnitId] = useState<Exclude<EllementoUnitId, 'regular-penthouse'>>('typical-4bhk');
+  const [activeFloorNumber, setActiveFloorNumber] = useState<number>(11);
+  const [elevatorRide, setElevatorRide] = useState<{
+    direction: 'up' | 'down';
+    short: string;
+    label: string;
+    elevation: string;
+  } | null>(null);
   const [galleryCategory, setGalleryCategory] = useState<RenderCategory>('all');
   const [isZooming, setIsZooming] = useState(false);
   const [viewerMode, setViewerMode] = useState<ViewerMode>('dollhouse');
-  const [timeOfDay, setTimeOfDay] = useState<TimeOfDay>('sunset');
+  const [timeOfDay, setTimeOfDay] = useState<TimeOfDay>('noon');
   const [weather, setWeather] = useState<WeatherMode>('clear');
   const [flooringFinish, setFlooringFinish] = useState<FlooringFinish>('travertine');
   const [woodFinish, setWoodFinish] = useState<WoodFinish>('natural-oak');
@@ -72,6 +96,120 @@ export function App() {
       setCameraState({ x, z, angleDeg });
     }
   }, []);
+
+  // Sync stage navigation with browser history + support direct ?floor=1..20 deep-links!
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('dev') === 'splat') {
+      setStage('splat-walk');
+      window.history.replaceState({ stage: 'splat-walk', unitId: 'typical-4bhk' }, '');
+      return;
+    }
+    const floorParam = parseInt(params.get('floor') ?? '', 10);
+    if (!Number.isNaN(floorParam) && floorParam >= 1 && floorParam <= 20) {
+      const info = getFloorInfo(floorParam);
+      setActiveFloorNumber(info.floorNumber);
+      const nextStage: AppStage = info.unitId === 'regular-penthouse' ? 'ue5-tour' : 'unit-tour';
+      if (info.unitId !== 'regular-penthouse') {
+        setActiveUnitId(info.unitId);
+      }
+      setStage(nextStage);
+      window.history.replaceState({ stage: nextStage, unitId: info.unitId }, '');
+    } else {
+      window.history.replaceState({ stage: 'tower-hub', unitId: 'typical-4bhk' }, '');
+    }
+    const onPopState = (e: PopStateEvent) => {
+      const st = e.state as { stage?: AppStage; unitId?: Exclude<EllementoUnitId, 'regular-penthouse'> } | null;
+      if (st?.stage) {
+        setStage(st.stage);
+        if (st.unitId) setActiveUnitId(st.unitId);
+      } else {
+        setStage('tower-hub');
+      }
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+
+  const navigateStage = useCallback(
+    (nextStage: AppStage, unitId?: Exclude<EllementoUnitId, 'regular-penthouse'>) => {
+      if (unitId) setActiveUnitId(unitId);
+      setStage(nextStage);
+      window.history.pushState({ stage: nextStage, unitId: unitId ?? activeUnitId }, '');
+    },
+    [activeUnitId]
+  );
+
+  const handleSelectBuildingUnit = useCallback(
+    (unitId: EllementoUnitId, floorNumber?: number) => {
+      const targetFloorNum = floorNumber ?? getDefaultFloorForUnit(unitId);
+      const targetInfo = getFloorInfo(targetFloorNum);
+
+      // Sync selectedFloor so BookingModal always reflects the exact residence being toured
+      const matchFloor =
+        unitId === 'typical-4bhk'
+          ? RESIDENCE_FLOORS.find((f) => !f.isDuplex) ?? RESIDENCE_FLOORS[0]
+          : unitId === 'regular-penthouse'
+          ? RESIDENCE_FLOORS.find((f) => f.isDuplex && f.planType !== 'inverted-duplex') ?? RESIDENCE_FLOORS[0]
+          : RESIDENCE_FLOORS[RESIDENCE_FLOORS.length - 1] ?? RESIDENCE_FLOORS[0];
+      if (matchFloor) setSelectedFloor(matchFloor);
+
+      // Smooth vertical elevator shaft transition whenever moving to ANY different floor (even same layout!)
+      const isInsideResidence = stage === 'unit-tour' || stage === 'ue5-tour';
+      if (isInsideResidence && targetFloorNum !== activeFloorNumber) {
+        const direction: 'up' | 'down' = targetFloorNum > activeFloorNumber ? 'up' : 'down';
+        setElevatorRide({
+          direction,
+          short: `Floor ${targetInfo.floorNumber}`,
+          label: targetInfo.unitLabel,
+          elevation: `${targetInfo.elevationMeters}m`,
+        });
+        window.setTimeout(() => {
+          setActiveFloorNumber(targetFloorNum);
+          if (unitId === 'regular-penthouse') {
+            navigateStage('ue5-tour');
+          } else {
+            navigateStage('unit-tour', unitId);
+          }
+          window.setTimeout(() => setElevatorRide(null), 320);
+        }, 260);
+        return;
+      }
+
+      setActiveFloorNumber(targetFloorNum);
+      if (unitId === 'regular-penthouse') {
+        navigateStage('ue5-tour');
+      } else {
+        navigateStage('unit-tour', unitId);
+      }
+    },
+    [navigateStage, stage, activeFloorNumber]
+  );
+
+  const handleOpenFreeWalk3D = useCallback(
+    (unitId?: EllementoUnitId) => {
+      const targetId =
+        unitId ?? (stage === 'ue5-tour' ? 'regular-penthouse' : activeUnitId);
+      if (targetId !== 'regular-penthouse') {
+        setActiveUnitId(targetId);
+      }
+      const matchFloor =
+        targetId === 'typical-4bhk'
+          ? RESIDENCE_FLOORS.find((f) => !f.isDuplex) ?? RESIDENCE_FLOORS[0]
+          : targetId === 'regular-penthouse'
+          ? RESIDENCE_FLOORS.find((f) => f.isDuplex && f.planType !== 'inverted-duplex') ?? RESIDENCE_FLOORS[1] ?? RESIDENCE_FLOORS[0]
+          : targetId === 'inverted-penthouse'
+          ? RESIDENCE_FLOORS.find((f) => f.planType === 'inverted-duplex') ?? RESIDENCE_FLOORS[RESIDENCE_FLOORS.length - 1]
+          : RESIDENCE_FLOORS[RESIDENCE_FLOORS.length - 1] ?? RESIDENCE_FLOORS[0];
+      if (matchFloor) setSelectedFloor(matchFloor);
+      setViewerMode('fpv');
+      setActiveStopIndex(0);
+      setDuplexLevel('lower');
+      setIsAutoPlaying(false);
+      navigateStage('viewer');
+    },
+    [stage, activeUnitId, navigateStage]
+  );
 
   const handleOpen3DTower = useCallback(() => {
     setIsAutoPlaying(false);
@@ -186,7 +324,57 @@ export function App() {
 
   return (
     <main className="w-screen h-screen overflow-hidden relative bg-[#0b0c10]">
-      {stage === 'hero' ? (
+      {/* Stacked Tower Vertical Elevator Shaft Transition Overlay */}
+      {elevatorRide && (
+        <div className="fixed inset-0 z-[70] pointer-events-none flex items-center justify-center bg-[#0b0a08]/80 backdrop-blur-md transition-all duration-300">
+          <div className="flex flex-col items-center gap-2 px-8 py-5 rounded-3xl bg-[#12100d]/95 border border-[#e6c47a]/55 shadow-[0_0_50px_rgba(230,196,122,0.22)]">
+            <span className="text-[10px] font-bold tracking-[0.28em] uppercase text-[#e6c47a]">
+              {elevatorRide.direction === 'up' ? '▲ Ascending Private Elevator' : '▼ Descending Private Elevator'}
+            </span>
+            <div className="flex items-baseline gap-3">
+              <span className="text-2xl font-semibold text-white tracking-tight">
+                {elevatorRide.short} · {elevatorRide.label}
+              </span>
+              <span className="text-xs font-bold text-[#e6c47a] tabular-nums">
+                {elevatorRide.elevation}
+              </span>
+            </div>
+            <span className="text-[10px] tracking-[0.16em] uppercase text-[#cfc3ae]/80">
+              Adjusting Sevasi Lakefront Elevation View
+            </span>
+          </div>
+        </div>
+      )}
+      {stage === 'tower-hub' ? (
+        <Suspense fallback={<div className="w-full h-full bg-[#101216]" />}>
+          <EllementoTowerShowcase
+            onSelectUnit={handleSelectBuildingUnit}
+            onOpenFreeWalk={() => handleOpenFreeWalk3D('regular-penthouse')}
+            onOpenSplatWalk={() => navigateStage('splat-walk')}
+            onOpenBooking={(fNum) => {
+              if (typeof fNum === 'number') setActiveFloorNumber(fNum);
+              setBookingOpen(true);
+            }}
+          />
+        </Suspense>
+      ) : stage === 'unit-tour' ? (
+        <Suspense
+          fallback={
+            <div className="w-full h-full flex items-center justify-center bg-[#0e0c0a] text-[#e6c47a] text-xs tracking-[0.2em] uppercase">
+              Loading 4K Residence Tour…
+            </div>
+          }
+        >
+          <UnitPanoramaTour
+            unitId={activeUnitId}
+            floorNumber={activeFloorNumber}
+            onBackToTower={() => navigateStage('tower-hub')}
+            onSwitchUnit={handleSelectBuildingUnit}
+            onOpenFreeWalk={() => handleOpenFreeWalk3D(activeUnitId)}
+            onOpenBooking={() => setBookingOpen(true)}
+          />
+        </Suspense>
+      ) : stage === 'hero' ? (
         <HeroSection
           selectedFloor={selectedFloor}
           onSelectFloor={setSelectedFloor}
@@ -200,25 +388,17 @@ export function App() {
           onOpenBooking={() => setBookingOpen(true)}
           isZooming={isZooming}
         />
+      ) : stage === 'splat-walk' ? (
+        <Suspense fallback={<div className="w-full h-full bg-[#0e0c0a]" />}>
+          <GaussianSplatWalk onBack={() => setStage('ue5-tour')} />
+        </Suspense>
       ) : stage === 'ue5-tour' ? (
         <Suspense fallback={<div className="w-full h-full bg-[#0e0c0a]" />}>
           <Ue5PanoramaViewer
-            onBack={() => setStage('hero')}
-            onSwitchTo3D={() => {
-              const duplexFloor = RESIDENCE_FLOORS.find((f) => f.isDuplex) ?? selectedFloor;
-              setSelectedFloor(duplexFloor);
-              const firstStop = getStopsForFloor(duplexFloor)[0];
-              setActiveStopIndex(0);
-              setViewerMode('fpv');
-              setStage('viewer');
-              if (firstStop) {
-                setFpvTeleportTarget({
-                  pos: firstStop.cameraPos,
-                  target: firstStop.cameraTarget,
-                  seq: Date.now(),
-                });
-              }
-            }}
+            floorNumber={activeFloorNumber}
+            onBack={() => navigateStage('tower-hub')}
+            onOpenSplatWalk={() => navigateStage('splat-walk')}
+            onSwitchUnit={handleSelectBuildingUnit}
             onOpenBooking={() => setBookingOpen(true)}
           />
         </Suspense>
@@ -237,6 +417,21 @@ export function App() {
         </Suspense>
       ) : (
         <div className="w-full h-full relative">
+          {/* Stacked 20-Storey Tower Elevator Rail inside Free Walk 3D so all 4 houses feel stacked! */}
+          {viewerMode === 'fpv' && (
+            <TowerElevatorRail
+              currentUnitId={
+                selectedFloor.planType === 'inverted-duplex'
+                  ? 'inverted-penthouse'
+                  : selectedFloor.isDuplex
+                  ? 'regular-penthouse'
+                  : selectedFloor.id.includes('combined') || selectedFloor.id.includes('mansion')
+                  ? 'combined-mansion'
+                  : 'typical-4bhk'
+              }
+              onSwitchUnit={(uId) => handleOpenFreeWalk3D(uId)}
+            />
+          )}
           <Suspense
             fallback={
               <div className="w-full h-full flex items-center justify-center bg-[#efece6] text-[#1d1915]">
@@ -252,87 +447,92 @@ export function App() {
             }
           >
             <ApartmentScene
-            floor={selectedFloor}
-            mode={viewerMode}
-            timeOfDay={timeOfDay}
-            weather={weather}
-            flooringFinish={flooringFinish}
-            woodFinish={woodFinish}
-            activeStopIndex={activeStopIndex}
-            duplexLevel={duplexLevel}
-            onDuplexLevelChange={setDuplexLevel}
-            onSelectFloor={(f) => startTransition(() => setSelectedFloor(f))}
-            onEnterFromTower={(f) => {
-              startTransition(() => {
-                setSelectedFloor(f);
-                setDuplexLevel('lower');
-                setActiveStopIndex(0);
-                setViewerMode('dollhouse');
-              });
-            }}
-            onSelectStop={handleSelectStop}
-            onCameraUpdate={handleCameraUpdate}
-            onPointerLockChange={setIsPointerLocked}
-            fpvTeleportTarget={fpvTeleportTarget}
-            mobileMoveRef={mobileMoveRef}
-            onInspectRealRender={handleInspectRealRender}
-          />
-          <TourHUD
-            floor={selectedFloor}
-            onSelectFloor={(f) => {
-              startTransition(() => {
-                setSelectedFloor(f);
-                setDuplexLevel('lower');
-                setActiveStopIndex(0);
-              });
-            }}
-            mode={viewerMode}
-            onChangeMode={(m) => {
-              startTransition(() => {
+              floor={selectedFloor}
+              mode={viewerMode}
+              timeOfDay={timeOfDay}
+              weather={weather}
+              flooringFinish={flooringFinish}
+              woodFinish={woodFinish}
+              activeStopIndex={activeStopIndex}
+              duplexLevel={duplexLevel}
+              onDuplexLevelChange={setDuplexLevel}
+              onSelectFloor={(f) => startTransition(() => setSelectedFloor(f))}
+              onEnterFromTower={(f) => {
+                startTransition(() => {
+                  setSelectedFloor(f);
+                  setDuplexLevel('lower');
+                  setActiveStopIndex(0);
+                  setViewerMode('dollhouse');
+                });
+              }}
+              onSelectStop={handleSelectStop}
+              onCameraUpdate={handleCameraUpdate}
+              onPointerLockChange={setIsPointerLocked}
+              fpvTeleportTarget={fpvTeleportTarget}
+              mobileMoveRef={mobileMoveRef}
+              onInspectRealRender={handleInspectRealRender}
+            />
+            <TourHUD
+              floor={selectedFloor}
+              onSelectFloor={(f) => {
+                startTransition(() => {
+                  setSelectedFloor(f);
+                  setDuplexLevel('lower');
+                  setActiveStopIndex(0);
+                });
+              }}
+              mode={viewerMode}
+              onChangeMode={(m) => {
+                if (m === 'tower') {
+                  setIsAutoPlaying(false);
+                  navigateStage('tower-hub');
+                  return;
+                }
+                startTransition(() => {
+                  setIsAutoPlaying(false);
+                  setViewerMode(m);
+                });
+              }}
+              timeOfDay={timeOfDay}
+              onChangeTimeOfDay={(t) => startTransition(() => setTimeOfDay(t))}
+              weather={weather}
+              onChangeWeather={(w) => startTransition(() => setWeather(w))}
+              flooringFinish={flooringFinish}
+              onChangeFlooringFinish={(f) => startTransition(() => setFlooringFinish(f))}
+              woodFinish={woodFinish}
+              onChangeWoodFinish={(w) => startTransition(() => setWoodFinish(w))}
+              activeStopIndex={activeStopIndex}
+              duplexLevel={duplexLevel}
+              onChangeDuplexLevel={setDuplexLevel}
+              onSelectStop={(idx) => {
                 setIsAutoPlaying(false);
-                setViewerMode(m);
-              });
-            }}
-            timeOfDay={timeOfDay}
-            onChangeTimeOfDay={(t) => startTransition(() => setTimeOfDay(t))}
-            weather={weather}
-            onChangeWeather={(w) => startTransition(() => setWeather(w))}
-            flooringFinish={flooringFinish}
-            onChangeFlooringFinish={(f) => startTransition(() => setFlooringFinish(f))}
-            woodFinish={woodFinish}
-            onChangeWoodFinish={(w) => startTransition(() => setWoodFinish(w))}
-            activeStopIndex={activeStopIndex}
-            duplexLevel={duplexLevel}
-            onChangeDuplexLevel={setDuplexLevel}
-            onSelectStop={(idx) => {
-              setIsAutoPlaying(false);
-              handleSelectStop(idx);
-            }}
-            isAutoPlaying={isAutoPlaying}
-            onToggleAutoPlay={() => setIsAutoPlaying((v) => !v)}
-            onBackToHero={() => {
-              setIsAutoPlaying(false);
-              setStage('hero');
-            }}
-            onOpenBooking={() => setBookingOpen(true)}
-            onInspectRealRender={(src, title, subtitle) =>
-              setInspectedRender({ src, title, subtitle })
-            }
-            cameraState={cameraState}
-            isPointerLocked={isPointerLocked}
-            mobileMoveRef={mobileMoveRef}
-            onMinimapTeleport={(idx) => {
-              const stop = floorStops[idx];
-              if (!stop) return;
-              setActiveStopIndex(idx);
-              setDuplexLevel(stop.cameraPos[1] > 3.0 ? 'upper' : 'lower');
-              setFpvTeleportTarget({
-                pos: stop.cameraPos,
-                target: stop.cameraTarget,
-                seq: Date.now(),
-              });
-            }}
-          />
+                handleSelectStop(idx);
+              }}
+              isAutoPlaying={isAutoPlaying}
+              onToggleAutoPlay={() => setIsAutoPlaying((v) => !v)}
+              onBackToHero={() => {
+                setIsAutoPlaying(false);
+                navigateStage('tower-hub');
+              }}
+              onOpenBooking={() => setBookingOpen(true)}
+              onInspectRealRender={(src, title, subtitle) =>
+                setInspectedRender({ src, title, subtitle })
+              }
+              cameraState={cameraState}
+              isPointerLocked={isPointerLocked}
+              mobileMoveRef={mobileMoveRef}
+              onMinimapTeleport={(idx) => {
+                const stop = floorStops[idx];
+                if (!stop) return;
+                setActiveStopIndex(idx);
+                setDuplexLevel(stop.cameraPos[1] > 3.0 ? 'upper' : 'lower');
+                setFpvTeleportTarget({
+                  pos: stop.cameraPos,
+                  target: stop.cameraTarget,
+                  seq: Date.now(),
+                });
+              }}
+            />
           </Suspense>
         </div>
       )}
@@ -367,6 +567,7 @@ export function App() {
           <BookingModal
             open={bookingOpen}
             floor={selectedFloor}
+            floorNumber={activeFloorNumber}
             onClose={() => setBookingOpen(false)}
           />
         )}

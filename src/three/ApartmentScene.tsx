@@ -26,7 +26,7 @@ import { getProceduralTextures } from './textures';
 import { EllementoTower3D } from './EllementoTower3D';
 import { Residence4BHK } from './Residence4BHK';
 import { Residence5BHKDuplex } from './Residence5BHKDuplex';
-import { EllementoGlbResidence, EllementoDuplexGlbResidence } from './EllementoGlbResidence';
+import { EllementoBaked4KResidence } from './EllementoGlbResidence';
 import {
   collidesLower,
   collidesUpper,
@@ -96,7 +96,7 @@ function CameraRig({
   const isDraggingLook = useRef(false);
   const lastMouse = useRef({ x: 0, y: 0 });
   const bobPhase = useRef(0);
-  const prevModeRef = useRef<ViewerMode>(mode);
+  const prevModeRef = useRef<ViewerMode | null>(null);
   const floorHeightRef = useRef(0);
   const autoLevelSyncRef = useRef<'lower' | 'upper'>(duplexLevel);
   const lastReportedCam = useRef({ x: 999, z: 999, a: 999, t: 0 });
@@ -219,7 +219,11 @@ function CameraRig({
     } else if (mode === 'fpv') {
       const safeX = isDuplex ? 0.15 : -0.65;
       const safeZ = 1.65;
-      if (prevModeRef.current === 'dollhouse' || prevModeRef.current === 'tower') {
+      if (
+        prevModeRef.current === null ||
+        prevModeRef.current === 'dollhouse' ||
+        prevModeRef.current === 'tower'
+      ) {
         floorHeightRef.current = 0;
         const spawn = new THREE.Vector3(safeX, EYE_HEIGHT, safeZ);
         const look = new THREE.Vector3(isDuplex ? 1.5 : 0.75, 1.4, 4.1);
@@ -438,7 +442,7 @@ function CameraRig({
   );
 }
 
-/** Horizon Panorama with sealed zenith cap (shifts vertically by floor height!) */
+/** Real Sevasi Lakefront 360° Drone Panorama Sphere (shifts vertically by floor height!) */
 function SunsetSkylinePanorama({
   visible,
   tint,
@@ -448,13 +452,14 @@ function SunsetSkylinePanorama({
   tint: string;
   offsetY: number;
 }) {
-  const skyTex = useLoader(THREE.TextureLoader, '/images/skyline-dusk.jpg');
+  const skyTex = useLoader(THREE.TextureLoader, '/ellemento-drone/sevasi_360_sky.jpg');
   const groupRef = useRef<THREE.Group | null>(null);
 
   useMemo(() => {
     skyTex.colorSpace = THREE.SRGBColorSpace;
-    skyTex.wrapS = THREE.MirroredRepeatWrapping;
-    skyTex.repeat.set(2, 1);
+    skyTex.minFilter = THREE.LinearFilter;
+    skyTex.magFilter = THREE.LinearFilter;
+    skyTex.generateMipmaps = false;
   }, [skyTex]);
 
   useFrame((_, rawDelta) => {
@@ -469,14 +474,10 @@ function SunsetSkylinePanorama({
   if (!visible) return null;
 
   return (
-    <group ref={groupRef} position={[0, offsetY, 0]} rotation={[0, Math.PI * 0.35, 0]}>
+    <group ref={groupRef} position={[0, offsetY, 0]} rotation={[0, Math.PI * 0.5, 0]}>
       <mesh>
-        <cylinderGeometry args={[38, 38, 44, 48, 1, true]} />
-        <meshBasicMaterial map={skyTex} color={tint} side={THREE.BackSide} toneMapped={false} />
-      </mesh>
-      <mesh position={[0, 21.8, 0]} rotation={[Math.PI / 2, 0, 0]}>
-        <circleGeometry args={[38.5, 48]} />
-        <meshBasicMaterial color={tint} toneMapped={false} />
+        <sphereGeometry args={[52, 48, 32]} />
+        <meshBasicMaterial map={skyTex} color={tint} side={THREE.BackSide} toneMapped={false} fog={false} />
       </mesh>
     </group>
   );
@@ -704,8 +705,8 @@ function SceneContent({
 
   return (
     <group>
-      {(isInterior || isTower) && (
-        <fog attach="fog" args={[timePreset.fogColor, isTower ? 35 : weatherMod.fogNear, isTower ? 95 : weatherMod.fogFar]} />
+      {isTower && (
+        <fog attach="fog" args={[timePreset.fogColor, 35, 95]} />
       )}
 
       {isInterior && <SunsetSkylinePanorama visible tint={computedSkyTint} offsetY={floor.panoramaOffsetY} />}
@@ -731,10 +732,19 @@ function SceneContent({
           onSelectFloor={(f) => onSelectFloor?.(f)}
           onEnterFloor={(f) => onEnterFromTower?.(f)}
         />
-      ) : !floor.isDuplex ? (
-        <EllementoGlbResidence isInterior={isInterior} timeOfDay={timeOfDay} />
       ) : (
-        <EllementoDuplexGlbResidence isInterior={isInterior} timeOfDay={timeOfDay} />
+        <EllementoBaked4KResidence
+          glbUrl={
+            floor.planType === 'inverted-duplex'
+              ? '/models/inverted_duplex_baked.glb?v=4k2'
+              : floor.isDuplex
+                ? '/models/regular_duplex_baked.glb?v=4k2'
+                : floor.id.includes('combined') || floor.id.includes('mansion')
+                  ? '/models/combined_mansion_baked.glb?v=4k2'
+                  : '/models/typical_4bhk_baked.glb?v=4k2'
+          }
+          isInterior={isInterior}
+        />
       )}
 
       {/* Clean 4K Render Comparison Pin in Salon/Balcony Walkthrough stops only */}

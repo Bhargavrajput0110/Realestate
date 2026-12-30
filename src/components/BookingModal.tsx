@@ -1,14 +1,17 @@
 import React, { useState } from 'react';
-import { Calendar, CheckCircle2, Mail, MessageCircle, Phone, User, X } from 'lucide-react';
+import { Calendar, CheckCircle2, Download, Mail, MessageCircle, Phone, User, X } from 'lucide-react';
 import { ResidenceFloor } from '../data/residences';
+import { getFloorInfo } from './TowerElevatorRail';
+import { FLOOR_SIGNATURE_NAMES } from './EllementoTowerShowcase';
 
 interface BookingModalProps {
   open: boolean;
   floor: ResidenceFloor;
+  floorNumber?: number;
   onClose: () => void;
 }
 
-export const BookingModal: React.FC<BookingModalProps> = ({ open, floor, onClose }) => {
+export const BookingModal: React.FC<BookingModalProps> = ({ open, floor, floorNumber, onClose }) => {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
@@ -16,6 +19,38 @@ export const BookingModal: React.FC<BookingModalProps> = ({ open, floor, onClose
   const [submitted, setSubmitted] = useState(false);
 
   if (!open) return null;
+
+  const activeFloorInfo = floorNumber ? getFloorInfo(floorNumber) : null;
+  const sig = floorNumber ? FLOOR_SIGNATURE_NAMES[floorNumber] : null;
+  const displayLevel = activeFloorInfo ? `Floor ${activeFloorInfo.floorNumber}` : `Level ${floor.levelLabel}`;
+  const displayName = sig?.name ?? activeFloorInfo?.unitLabel ?? floor.name;
+  const displaySqft = activeFloorInfo?.sqft ?? floor.totalSqft;
+  const displayElevation = activeFloorInfo ? `${activeFloorInfo.elevationMeters}m Elevation` : floor.configBadge;
+
+  const handleDownloadDossier = () => {
+    const content = [
+      'RAAMAH ELLEMENTO — PRIVATE FLOOR DOSSIER',
+      'Sevasi Lakefront, Vadodara · 20 Storeys + 21st Sky Lounge',
+      '========================================================',
+      `Residence:   ${displayLevel} — ${displayName}`,
+      `Typology:    ${activeFloorInfo?.unitLabel ?? floor.name}`,
+      `Carpet/Area: ${displaySqft}`,
+      `Elevation:   ${displayElevation}`,
+      `View:        ${sig?.view ?? 'Sevasi Lakefront · Vadodara West'}`,
+      '========================================================',
+      'Direct Sales Concierge: +91 7698 333 666',
+      'Email: raamahellemento@gmail.com',
+    ].join('\n');
+    const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `Raamah_ELLEMENTO_${displayLevel.replace(/\s+/g, '_')}_Dossier.txt`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -51,7 +86,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({ open, floor, onClose
               residence advisor will reach out within 2 hours to confirm your{' '}
               {visitType === 'private' ? 'on-site gallery' : 'live virtual'} appointment for{' '}
               <span className="text-[#ebd09c]">
-                Level {floor.levelLabel} — {floor.name}
+                {displayLevel} — {displayName}
               </span>
               .
             </p>
@@ -73,9 +108,9 @@ export const BookingModal: React.FC<BookingModalProps> = ({ open, floor, onClose
             <p className="text-xs text-white/65 mb-2">
               Inquiring about{' '}
               <span className="text-white font-medium">
-                Level {floor.levelLabel} · {floor.name}
+                {displayLevel} · {displayName}
               </span>{' '}
-              ({floor.totalSqft} · {floor.configBadge})
+              ({displaySqft} · {displayElevation})
             </p>
             <p className="text-[11px] text-[#e3c07d]/90 mb-5">
               Direct Sales: +91 7698 333 666 · raamahellemento@gmail.com
@@ -159,17 +194,28 @@ export const BookingModal: React.FC<BookingModalProps> = ({ open, floor, onClose
                 Request Private Appointment
               </button>
 
-              <a
-                href={`https://wa.me/917698333666?text=${encodeURIComponent(
-                  `Hello Raamah Lifespace, I am interested in Raamah Ellemento — Level ${floor.levelLabel} (${floor.name}, ${floor.totalSqft}). Please share details & availability.`
-                )}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-full py-3 rounded-xl bg-[#25D366]/15 hover:bg-[#25D366]/25 border border-[#25D366]/40 text-[#86efac] text-xs font-semibold tracking-[0.14em] uppercase flex items-center justify-center gap-2 transition-colors"
-              >
-                <MessageCircle className="w-4 h-4" />
-                WhatsApp Sales (+91 7698 333 666)
-              </a>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <a
+                  href={`https://wa.me/917698333666?text=${encodeURIComponent(
+                    `Hello Raamah Lifespace, I would like private pricing & floorplan details for ${displayLevel} — ${displayName} (${displaySqft}, ${displayElevation}) at Raamah ELLEMENTO, Sevasi.`
+                  )}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="py-3 px-3 rounded-xl bg-[#25D366]/15 hover:bg-[#25D366]/25 border border-[#25D366]/40 text-[#86efac] text-[11px] font-semibold tracking-[0.12em] uppercase flex items-center justify-center gap-1.5 transition-colors"
+                >
+                  <MessageCircle className="w-4 h-4 shrink-0" />
+                  WhatsApp Concierge
+                </a>
+
+                <button
+                  type="button"
+                  onClick={handleDownloadDossier}
+                  className="py-3 px-3 rounded-xl bg-white/5 hover:bg-white/15 border border-white/15 text-[#f0dec0] text-[11px] font-semibold tracking-[0.12em] uppercase flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                >
+                  <Download className="w-4 h-4 shrink-0 text-[#e3c07d]" />
+                  Floor Dossier
+                </button>
+              </div>
             </form>
           </>
         )}
