@@ -1,8 +1,8 @@
-import React, { Suspense, useMemo, useState } from 'react';
+import React, { Suspense, useMemo, useRef, useState } from 'react';
 import { Canvas, useLoader } from '@react-three/fiber';
 import { Html, OrbitControls } from '@react-three/drei';
 import * as THREE from 'three';
-import { Layers, RotateCw, X } from 'lucide-react';
+import { Layers, Pause, Play, RotateCw, X } from 'lucide-react';
 
 export interface DollhousePin {
   id: string;
@@ -23,6 +23,7 @@ interface Interactive3DDollhouseModalProps {
   title: string;
   levels: DollhouseLevel[];
   activeLevelIdx: number;
+  turntableVideoSrc?: string;
   onChangeLevel: (idx: number) => void;
   onSelectPin: (pinId: string) => void;
   onClose: () => void;
@@ -213,11 +214,15 @@ export const Interactive3DDollhouseModal: React.FC<Interactive3DDollhouseModalPr
   title,
   levels,
   activeLevelIdx,
+  turntableVideoSrc,
   onChangeLevel,
   onSelectPin,
   onClose,
 }) => {
-  const [viewStyle, setViewStyle] = useState<'3d' | 'top'>('3d');
+  const [viewStyle, setViewStyle] = useState<'3d' | 'raytraced' | 'top'>('3d');
+  const [autoSpin, setAutoSpin] = useState(true);
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const dragRef = useRef<{ active: boolean; lastX: number }>({ active: false, lastX: 0 });
   const level = levels[activeLevelIdx] ?? levels[0];
 
   return (
@@ -265,6 +270,17 @@ export const Interactive3DDollhouseModal: React.FC<Interactive3DDollhouseModalPr
               >
                 3D Dollhouse
               </button>
+              {turntableVideoSrc && (
+                <button
+                  type="button"
+                  onClick={() => setViewStyle('raytraced')}
+                  className={`px-2.5 py-1 rounded-full text-[9px] font-bold uppercase tracking-[0.12em] cursor-pointer transition-all ${
+                    viewStyle === 'raytraced' ? 'bg-[#e6c47a] text-[#14110c]' : 'text-[#e4dac8]/80 hover:text-white'
+                  }`}
+                >
+                  360° Ray-Traced
+                </button>
+              )}
               <button
                 type="button"
                 onClick={() => setViewStyle('top')}
@@ -324,6 +340,59 @@ export const Interactive3DDollhouseModal: React.FC<Interactive3DDollhouseModalPr
                 target={[0, 0.4, 0]}
               />
             </Canvas>
+          ) : viewStyle === 'raytraced' && turntableVideoSrc ? (
+            <div
+              className="relative w-full h-full flex items-center justify-center cursor-grab active:cursor-grabbing"
+              onPointerDown={(e) => {
+                dragRef.current = { active: true, lastX: e.clientX };
+                setAutoSpin(false);
+                videoRef.current?.pause();
+              }}
+              onPointerMove={(e) => {
+                if (!dragRef.current.active || !videoRef.current || !videoRef.current.duration) return;
+                const dx = e.clientX - dragRef.current.lastX;
+                dragRef.current.lastX = e.clientX;
+                const dur = videoRef.current.duration;
+                let next = (videoRef.current.currentTime + (dx / 420) * dur) % dur;
+                if (next < 0) next += dur;
+                videoRef.current.currentTime = next;
+              }}
+              onPointerUp={() => {
+                dragRef.current.active = false;
+              }}
+              onPointerLeave={() => {
+                dragRef.current.active = false;
+              }}
+            >
+              <video
+                ref={videoRef}
+                src={turntableVideoSrc}
+                autoPlay
+                loop
+                muted
+                playsInline
+                className="w-full h-full object-contain pointer-events-none"
+              />
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  const v = videoRef.current;
+                  if (!v) return;
+                  if (v.paused) {
+                    v.play();
+                    setAutoSpin(true);
+                  } else {
+                    v.pause();
+                    setAutoSpin(false);
+                  }
+                }}
+                className="absolute top-4 right-4 px-3 py-1.5 rounded-full bg-[#0d0c0a]/75 hover:bg-[#1a1610] border border-white/15 text-[#f2d590] text-[10px] font-semibold tracking-[0.14em] uppercase flex items-center gap-1.5 cursor-pointer backdrop-blur-xl"
+              >
+                {autoSpin ? <Pause className="w-3 h-3" /> : <Play className="w-3 h-3" />}
+                {autoSpin ? 'Pause Spin' : 'Auto Spin'}
+              </button>
+            </div>
           ) : (
             <div className="relative rounded-2xl overflow-hidden bg-[#efede8] max-w-[92%] max-h-[90%] shadow-2xl border border-[#e6c47a]/35">
               <img
@@ -356,6 +425,8 @@ export const Interactive3DDollhouseModal: React.FC<Interactive3DDollhouseModalPr
             <RotateCw className="w-3 h-3 text-[#e6c47a]" />
             {viewStyle === '3d'
               ? 'Drag to orbit 360° in real 3D · Scroll to zoom · Tap any gold pin to enter room'
+              : viewStyle === 'raytraced'
+              ? 'Drag left or right to spin photoreal ray-traced Duplex 360°'
               : 'Tap any gold room pin to step directly inside'}
           </div>
         </div>
