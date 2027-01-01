@@ -52,6 +52,11 @@ const PresenterRemoteView = lazy(() =>
     default: m.PresenterRemoteView,
   }))
 );
+const TowerSlice3DModal = lazy(() =>
+  import('./components/TowerSlice3DModal').then((m) => ({
+    default: m.TowerSlice3DModal,
+  }))
+);
 
 import {
   getOrCreateSessionCode,
@@ -93,6 +98,7 @@ export function App() {
   const [dossierOpen, setDossierOpen] = useState(false);
   const [locationOpen, setLocationOpen] = useState(false);
   const [connectivityOpen, setConnectivityOpen] = useState(false);
+  const [towerSliceOpen, setTowerSliceOpen] = useState(false);
   const [syncModalOpen, setSyncModalOpen] = useState(false);
   const [remoteConnected, setRemoteConnected] = useState(false);
   const [remoteTimeHour, setRemoteTimeHour] = useState<number | null>(null);
@@ -450,6 +456,10 @@ export function App() {
               setBookingOpen(true);
             }}
             onOpenConnectivityMap={() => setConnectivityOpen(true)}
+            onOpenTowerSlice={(fNum) => {
+              setActiveFloorNumber(fNum);
+              setTowerSliceOpen(true);
+            }}
             onOpenPresenterSync={() => setSyncModalOpen(true)}
             remoteConnected={remoteConnected}
             externalTimeHour={remoteTimeHour}
@@ -661,6 +671,15 @@ export function App() {
             open={connectivityOpen}
             onClose={() => setConnectivityOpen(false)}
             onOpenBooking={() => setBookingOpen(true)}
+          />
+        )}
+
+        {towerSliceOpen && (
+          <TowerSlice3DModal
+            open={towerSliceOpen}
+            initialFloor={activeFloorNumber}
+            onClose={() => setTowerSliceOpen(false)}
+            onEnterFloor={(uId, fNum) => handleSelectBuildingUnit(uId, fNum)}
           />
         )}
 

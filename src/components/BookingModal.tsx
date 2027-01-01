@@ -3,6 +3,7 @@ import { Calendar, CheckCircle2, Download, Mail, MessageCircle, Phone, User, X }
 import { ResidenceFloor } from '../data/residences';
 import { getFloorInfo } from './TowerElevatorRail';
 import { FLOOR_SIGNATURE_NAMES } from './EllementoTowerShowcase';
+import { CAD_UNIT_SCHEDULES } from '../data/cadDimensions';
 
 interface BookingModalProps {
   open: boolean;
@@ -28,28 +29,90 @@ export const BookingModal: React.FC<BookingModalProps> = ({ open, floor, floorNu
   const displayElevation = activeFloorInfo ? `${activeFloorInfo.elevationMeters}m Elevation` : floor.configBadge;
 
   const handleDownloadDossier = () => {
-    const content = [
-      'RAAMAH ELLEMENTO — PRIVATE FLOOR DOSSIER',
-      'Sevasi Lakefront, Vadodara · 20 Storeys + 21st Sky Lounge',
-      '========================================================',
-      `Residence:   ${displayLevel} — ${displayName}`,
-      `Typology:    ${activeFloorInfo?.unitLabel ?? floor.name}`,
-      `Carpet/Area: ${displaySqft}`,
-      `Elevation:   ${displayElevation}`,
-      `View:        ${sig?.view ?? 'Sevasi Lakefront · Vadodara West'}`,
-      '========================================================',
-      'Direct Sales Concierge: +91 7698 333 666',
-      'Email: raamahellemento@gmail.com',
-    ].join('\n');
-    const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `Raamah_ELLEMENTO_${displayLevel.replace(/\s+/g, '_')}_Dossier.txt`;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
+    const unitId = activeFloorInfo?.unitId ?? 'regular-penthouse';
+    const cad = CAD_UNIT_SCHEDULES[unitId];
+    const buyerDisplay = name.trim() || 'Valued Guest';
+    const floorUrl = `${window.location.origin}${window.location.pathname}?floor=${activeFloorInfo?.floorNumber ?? 11}`;
+    const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=160x160&margin=6&color=14110c&bgcolor=ffffff&data=${encodeURIComponent(
+      floorUrl
+    )}`;
+    const planImg =
+      unitId === 'regular-penthouse'
+        ? '/ue5-panos/floorplan_3d_5bhk_lower.jpg'
+        : unitId === 'inverted-penthouse'
+        ? '/ellemento-layouts/pro_layout_inverted_lower.jpg'
+        : unitId === 'combined-mansion'
+        ? '/ellemento-layouts/pro_layout_combined_6180.jpg'
+        : '/ellemento-layouts/pro_layout_typical_4bhk.jpg';
+    const rowsHtml = cad.rooms
+      .map(
+        (r) =>
+          `<tr><td style="padding:7px 10px;border-bottom:1px solid #e7dfd1;color:#1e1a15;">${r.room}${
+            r.level ? ` <span style="color:#8b6c3a;font-size:10px;">(${r.level})</span>` : ''
+          }</td><td style="padding:7px 10px;border-bottom:1px solid #e7dfd1;text-align:right;font-weight:600;color:#14110c;">${
+            r.size
+          }</td></tr>`
+      )
+      .join('');
+
+    const html = `<!doctype html><html><head><meta charset="utf-8"><title>Raamah ELLEMENTO — ${displayLevel} VIP Dossier</title>
+<style>
+  @page { size: A4; margin: 14mm; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Georgia, serif; color: #1a1612; margin: 0; background: #faf8f4; }
+  .sheet { max-width: 780px; margin: 0 auto; background: #fff; padding: 28px 32px; border: 1px solid #e5dccb; }
+  .top { display:flex; justify-content:space-between; align-items:flex-end; border-bottom:2px solid #c8a45d; padding-bottom:14px; }
+  .brand { font-size:24px; letter-spacing:0.24em; font-weight:300; text-transform:uppercase; }
+  .sub { font-size:10px; letter-spacing:0.22em; text-transform:uppercase; color:#8b6c3a; margin-top:4px; }
+  .vip { text-align:right; font-size:11px; color:#5d5347; }
+  .hero { display:grid; grid-template-columns:1fr 140px; gap:18px; align-items:center; margin-top:18px; background:#141210; color:#fff; padding:18px 20px; border-radius:12px; }
+  .grid { display:grid; grid-template-columns:1.1fr 0.9fr; gap:20px; margin-top:18px; }
+  table { width:100%; border-collapse:collapse; font-size:12px; }
+  .btn { margin-top:14px; padding:10px 18px; background:#141210; color:#fff; border:none; border-radius:999px; cursor:pointer; font-size:11px; letter-spacing:0.15em; text-transform:uppercase; }
+  @media print { .no-print { display:none; } body { background:#fff; } .sheet { border:none; padding:0; } }
+</style></head><body>
+<div class="sheet">
+  <div class="top">
+    <div><div class="brand">RAAMAH ELLEMENTO</div><div class="sub">Sevasi Lakefront · Vadodara · 20 Storeys + 21F Sky Lounge</div></div>
+    <div class="vip">Prepared Exclusively For<br><strong style="font-size:14px;color:#141210;">${buyerDisplay}</strong></div>
+  </div>
+  <div class="hero">
+    <div>
+      <div style="font-size:10px;letter-spacing:0.22em;text-transform:uppercase;color:#e6c47a;">Private Residence Dossier</div>
+      <div style="font-size:26px;font-weight:300;margin-top:4px;">${displayLevel} — ${displayName}</div>
+      <div style="font-size:12px;color:#dfd5c5;margin-top:6px;">${displaySqft} · ${displayElevation} · ${sig?.view ?? 'Sevasi Lakefront'}</div>
+      <div style="font-size:11px;color:#c8a45d;margin-top:6px;">${cad.reraCarpet} · ${cad.ceilingHeight}</div>
+    </div>
+    <div style="text-align:center;background:#fff;padding:8px;border-radius:10px;">
+      <img src="${qrUrl}" style="width:108px;height:108px;display:block;margin:0 auto;" />
+      <div style="font-size:8.5px;color:#141210;letter-spacing:0.12em;text-transform:uppercase;margin-top:4px;font-weight:700;">Scan for Live 6K Tour</div>
+    </div>
+  </div>
+  <div class="grid">
+    <div>
+      <div style="font-size:10px;letter-spacing:0.2em;text-transform:uppercase;color:#8b6c3a;font-weight:700;margin-bottom:8px;">3D Cutaway Floorplan</div>
+      <img src="${window.location.origin}${planImg}" style="width:100%;border-radius:10px;border:1px solid #e5dccb;" />
+      <div style="margin-top:14px;padding:12px 14px;border-radius:10px;background:#faf6ee;border:1px solid #e7dcc7;font-size:11px;line-height:1.6;">
+        <strong style="letter-spacing:0.14em;text-transform:uppercase;font-size:9.5px;color:#8b6c3a;">Construction-Linked Payment Milestones</strong><br>
+        10% Booking · 20% Plinth · 40% Floor Slabs · 20% Finishing · 10% Possession<br>
+        <span style="color:#5d5347;">Direct Sales Concierge: +91 7698 333 666 · raamahellemento@gmail.com</span>
+      </div>
+    </div>
+    <div>
+      <div style="font-size:10px;letter-spacing:0.2em;text-transform:uppercase;color:#8b6c3a;font-weight:700;margin-bottom:8px;">AutoCAD Room Dimensions (${cad.cadRef.split('·')[0].trim()})</div>
+      <table>${rowsHtml}</table>
+    </div>
+  </div>
+  <div class="no-print" style="text-align:center;">
+    <button class="btn" onclick="window.print()">Save as VIP PDF / Print</button>
+  </div>
+</div></body></html>`;
+
+    const w = window.open('', '_blank', 'width=900,height=1050');
+    if (w) {
+      w.document.open();
+      w.document.write(html);
+      w.document.close();
+    }
   };
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -213,7 +276,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({ open, floor, floorNu
                   className="py-3 px-3 rounded-xl bg-white/5 hover:bg-white/15 border border-white/15 text-[#f0dec0] text-[11px] font-semibold tracking-[0.12em] uppercase flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
                 >
                   <Download className="w-4 h-4 shrink-0 text-[#e3c07d]" />
-                  Floor Dossier
+                  VIP PDF Dossier
                 </button>
               </div>
             </form>

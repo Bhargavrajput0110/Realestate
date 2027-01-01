@@ -2,7 +2,9 @@ import React, { Suspense, useMemo, useRef, useState } from 'react';
 import { Canvas, useLoader } from '@react-three/fiber';
 import { Html, OrbitControls } from '@react-three/drei';
 import * as THREE from 'three';
-import { Layers, Pause, Play, RotateCw, X } from 'lucide-react';
+import { Layers, Pause, Play, RotateCw, Ruler, X } from 'lucide-react';
+import { CAD_UNIT_SCHEDULES } from '../data/cadDimensions';
+import type { EllementoUnitId } from './EllementoTowerShowcase';
 
 export interface DollhousePin {
   id: string;
@@ -219,11 +221,19 @@ export const Interactive3DDollhouseModal: React.FC<Interactive3DDollhouseModalPr
   onSelectPin,
   onClose,
 }) => {
-  const [viewStyle, setViewStyle] = useState<'3d' | 'raytraced' | 'top'>('3d');
+  const [viewStyle, setViewStyle] = useState<'3d' | 'raytraced' | 'top' | 'cad'>('3d');
   const [autoSpin, setAutoSpin] = useState(true);
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const dragRef = useRef<{ active: boolean; lastX: number }>({ active: false, lastX: 0 });
   const level = levels[activeLevelIdx] ?? levels[0];
+  const inferredUnitId: EllementoUnitId = title.toLowerCase().includes('4bhk')
+    ? 'typical-4bhk'
+    : title.toLowerCase().includes('inverted')
+    ? 'inverted-penthouse'
+    : title.toLowerCase().includes('mansion') || title.toLowerCase().includes('combined')
+    ? 'combined-mansion'
+    : 'regular-penthouse';
+  const cadSchedule = CAD_UNIT_SCHEDULES[inferredUnitId];
 
   return (
     <div className="fixed inset-0 z-50 bg-[#070605]/92 backdrop-blur-xl flex items-center justify-center p-3 sm:p-6 select-none">
@@ -289,6 +299,16 @@ export const Interactive3DDollhouseModal: React.FC<Interactive3DDollhouseModalPr
                 }`}
               >
                 Top Plan
+              </button>
+              <button
+                type="button"
+                onClick={() => setViewStyle('cad')}
+                className={`px-2.5 py-1 rounded-full text-[9px] font-bold uppercase tracking-[0.12em] cursor-pointer transition-all flex items-center gap-1 ${
+                  viewStyle === 'cad' ? 'bg-white text-[#14110c]' : 'text-[#e4dac8]/80 hover:text-white'
+                }`}
+              >
+                <Ruler className="w-3 h-3" />
+                CAD Sizes
               </button>
             </div>
 
@@ -392,6 +412,44 @@ export const Interactive3DDollhouseModal: React.FC<Interactive3DDollhouseModalPr
                 {autoSpin ? <Pause className="w-3 h-3" /> : <Play className="w-3 h-3" />}
                 {autoSpin ? 'Pause Spin' : 'Auto Spin'}
               </button>
+            </div>
+          ) : viewStyle === 'cad' ? (
+            <div className="w-full h-full overflow-y-auto p-5 sm:p-8 flex flex-col items-center">
+              <div className="w-full max-w-3xl rounded-2xl bg-[#12100d]/90 border border-white/12 p-5 sm:p-6 shadow-2xl">
+                <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-white/10">
+                  <div>
+                    <div className="text-[9.5px] font-bold tracking-[0.22em] uppercase text-[#e6c47a]">
+                      {cadSchedule.cadRef}
+                    </div>
+                    <div className="text-xs text-white/70 mt-1">
+                      {cadSchedule.reraCarpet} · {cadSchedule.ceilingHeight}
+                    </div>
+                  </div>
+                  <span className="px-3 py-1 rounded-full bg-[#e6c47a]/15 border border-[#e6c47a]/45 text-[#f2d590] text-xs font-bold">
+                    {cadSchedule.superBuiltUp}
+                  </span>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mt-4">
+                  {cadSchedule.rooms.map((rm) => (
+                    <div
+                      key={rm.room}
+                      className="px-3.5 py-2.5 rounded-xl bg-white/[0.04] border border-white/10 flex items-center justify-between gap-3"
+                    >
+                      <div className="min-w-0">
+                        <div className="text-xs font-medium text-white truncate">{rm.room}</div>
+                        {rm.level && (
+                          <div className="text-[9px] uppercase tracking-wider text-white/45">
+                            {rm.level} Level
+                          </div>
+                        )}
+                      </div>
+                      <span className="text-xs font-bold text-[#f2d590] tabular-nums whitespace-nowrap">
+                        {rm.size}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
             </div>
           ) : (
             <div className="relative rounded-2xl overflow-hidden bg-[#efede8] max-w-[92%] max-h-[90%] shadow-2xl border border-[#e6c47a]/35">

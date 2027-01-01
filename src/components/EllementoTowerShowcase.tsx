@@ -265,6 +265,7 @@ interface EllementoTowerShowcaseProps {
   onOpenSplatWalk: () => void;
   onOpenBooking: (floorNumber?: number) => void;
   onOpenConnectivityMap?: () => void;
+  onOpenTowerSlice?: (floorNumber: number) => void;
   onOpenPresenterSync?: () => void;
   remoteConnected?: boolean;
   externalTimeHour?: number | null;
@@ -277,6 +278,7 @@ export const EllementoTowerShowcase: React.FC<EllementoTowerShowcaseProps> = ({
   onSelectUnit,
   onOpenBooking,
   onOpenConnectivityMap,
+  onOpenTowerSlice,
   onOpenPresenterSync,
   remoteConnected = false,
   externalTimeHour = null,
@@ -860,6 +862,16 @@ export const EllementoTowerShowcase: React.FC<EllementoTowerShowcaseProps> = ({
           >
             Wide Aerial
           </button>
+          {onOpenTowerSlice && (
+            <button
+              type="button"
+              onClick={() => onOpenTowerSlice(activeFloorInfo.floorNumber)}
+              className="px-3 py-1 rounded-full text-[11px] font-medium tracking-wide text-[#5b554c] hover:text-[#141210] cursor-pointer transition-colors whitespace-nowrap"
+              title="3D Cutaway Tower Slice & Podium Masterplan"
+            >
+              3D Slice
+            </button>
+          )}
           <button
             type="button"
             onClick={() => setDrawerOpen((o) => !o)}
