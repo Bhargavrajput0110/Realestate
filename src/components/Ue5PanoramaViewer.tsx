@@ -1224,18 +1224,18 @@ export const Ue5PanoramaViewer: React.FC<Ue5PanoramaViewerProps> = ({
         </div>
       )}
 
-      {/* Whisper-Quiet Editorial Room Title (Bottom-Left, never overlaps doorways) */}
+      {/* Bandra-Heights Editorial Room Title (Bottom-Left, giant serif directly on 6K room) */}
       {!isCleanView && (() => {
         const meta = getRoomEditorialMeta(activeRoom.id, activeRoom.label);
         return (
-          <div className="hidden lg:block fixed bottom-5 left-5 z-20 max-w-[235px] pointer-events-none drop-shadow-[0_2px_16px_rgba(0,0,0,0.85)]">
-            <div className="text-[8.5px] font-semibold tracking-[0.26em] uppercase text-[#f2d590]">
-              Floor {floorNumber} · {activeFloor === 'lower' ? 'Lower' : 'Upper'}
+          <div className="hidden lg:block fixed bottom-6 left-6 z-20 max-w-[260px] pointer-events-none drop-shadow-[0_4px_24px_rgba(0,0,0,0.85)]">
+            <div className="text-[9px] font-semibold tracking-[0.28em] uppercase text-white/75">
+              Home {floorNumber}A · {activeFloor === 'lower' ? 'Lower' : 'Upper'}
             </div>
-            <h3 className="font-serif-editorial text-2xl font-light text-white leading-tight mt-0.5">
+            <h3 className="font-serif-editorial text-3xl font-light text-white leading-tight mt-0.5">
               {activeRoom.shortLabel}
             </h3>
-            <p className="text-[10px] text-white/75 leading-snug mt-0.5 font-light">
+            <p className="text-[10px] text-white/70 leading-snug mt-0.5 font-light">
               {meta.materials.join(' · ')}
             </p>
           </div>
@@ -1276,8 +1276,8 @@ export const Ue5PanoramaViewer: React.FC<Ue5PanoramaViewerProps> = ({
                     key={room.id}
                     type="button"
                     onClick={() => stepToRoom(room.id)}
-                    className={`px-3 py-1.5 rounded-full text-[10px] font-medium tracking-[0.08em] uppercase whitespace-nowrap transition-all cursor-pointer ${active
-                        ? 'bg-[#e6c47a] text-[#14110c] font-semibold shadow-sm'
+                    className={`px-3 py-1.5 rounded-full text-[10px] font-medium tracking-[0.06em] whitespace-nowrap transition-all cursor-pointer ${active
+                        ? 'bg-white text-[#14110c] font-semibold shadow-sm'
                         : 'text-white/80 hover:text-white hover:bg-white/10'
                       }`}
                   >

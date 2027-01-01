@@ -1093,17 +1093,17 @@ export const UnitPanoramaTour: React.FC<UnitPanoramaTourProps> = ({
         </div>
       )}
 
-      {/* Whisper-Quiet Editorial Room Title (Bottom-Left, never overlaps doorways) */}
+      {/* Bandra-Heights Editorial Room Title (Bottom-Left, giant serif directly on 6K room) */}
       {!isImmersiveWalk && !isCleanView && (
-        <div className="hidden lg:block fixed bottom-5 left-5 z-20 max-w-[235px] pointer-events-none drop-shadow-[0_2px_16px_rgba(0,0,0,0.85)]">
-          <div className="text-[8.5px] font-semibold tracking-[0.26em] uppercase text-[#f2d590]">
-            {floorNumber ? `Floor ${floorNumber} · ` : ''}
+        <div className="hidden lg:block fixed bottom-6 left-6 z-20 max-w-[260px] pointer-events-none drop-shadow-[0_4px_24px_rgba(0,0,0,0.85)]">
+          <div className="text-[9px] font-semibold tracking-[0.28em] uppercase text-white/75">
+            {floorNumber ? `Home ${floorNumber}A · ` : ''}
             {isMultiLevel ? (activeRoom.level === 1 ? 'Upper' : 'Lower') : config.badge}
           </div>
-          <h3 className="font-serif-editorial text-2xl font-light text-white leading-tight mt-0.5">
+          <h3 className="font-serif-editorial text-3xl font-light text-white leading-tight mt-0.5">
             {activeRoom.label}
           </h3>
-          <p className="text-[10px] text-white/75 leading-snug mt-0.5 font-light">
+          <p className="text-[10px] text-white/70 leading-snug mt-0.5 font-light">
             {(activeRoom.label.toLowerCase().includes('kitchen')
               ? ['Stone Countertop', 'Warm Oak', 'Matte Bronze']
               : activeRoom.label.toLowerCase().includes('balcony') || activeRoom.label.toLowerCase().includes('garden')
@@ -1211,9 +1211,9 @@ export const UnitPanoramaTour: React.FC<UnitPanoramaTourProps> = ({
                     <button
                       type="button"
                       onClick={() => stepToRoom(idx)}
-                      className={`px-3 py-1.5 rounded-full text-[10px] font-medium tracking-[0.08em] uppercase whitespace-nowrap cursor-pointer transition-all ${
+                      className={`px-3 py-1.5 rounded-full text-[10px] font-medium tracking-[0.06em] whitespace-nowrap cursor-pointer transition-all ${
                         idx === roomIdx
-                          ? 'bg-[#e6c47a] text-[#14110c] font-semibold shadow-sm'
+                          ? 'bg-white text-[#14110c] font-semibold shadow-sm'
                           : 'text-white/80 hover:text-white hover:bg-white/10'
                       }`}
                     >

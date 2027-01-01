@@ -211,6 +211,7 @@ export const EllementoTowerShowcase: React.FC<EllementoTowerShowcaseProps> = ({
   // Open in dramatic Golden Dusk (matching AURUM & Burj Al Waha mood!)
   const [timeHour, setTimeHour] = useState(18.0);
   const [kioskLoop, setKioskLoop] = useState(false);
+  const [highlightFloors, setHighlightFloors] = useState(true);
   const [hoveredFloor, setHoveredFloor] = useState<number | null>(null);
   const [selectedFloorNum, setSelectedFloorNum] = useState<number>(11);
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -550,7 +551,7 @@ export const EllementoTowerShowcase: React.FC<EllementoTowerShowcaseProps> = ({
             <div className="absolute inset-0 pointer-events-none">
               {ALL_20_FLOORS.map((floor) => {
                 const rect = getFloorBandRect(floor.floorNumber, completedAngle);
-                const isActive = displayFloorNum === floor.floorNumber;
+                const isActive = highlightFloors && displayFloorNum === floor.floorNumber;
                 return (
                   <button
                     key={floor.floorNumber}
@@ -572,16 +573,16 @@ export const EllementoTowerShowcase: React.FC<EllementoTowerShowcaseProps> = ({
                     }}
                     className={`absolute pointer-events-auto transition-all duration-150 cursor-pointer ${
                       isActive
-                        ? 'bg-gradient-to-r from-[#f7e1b0]/20 via-[#fff2cf]/40 to-[#f7e1b0]/20 border-y border-[#fff1c9]/95 shadow-[0_0_28px_rgba(242,213,144,0.75)] z-20'
-                        : 'bg-transparent border-y border-transparent hover:bg-[#e6c47a]/15 z-10'
+                        ? 'bg-gradient-to-r from-white/20 via-[#fff5dc]/45 to-white/20 border-y border-white/95 shadow-[0_0_28px_rgba(255,244,214,0.75)] z-20'
+                        : 'bg-transparent border-y border-transparent hover:bg-white/15 z-10'
                     }`}
                     title={`Enter Floor ${floor.floorNumber} · ${FLOOR_SIGNATURE_NAMES[floor.floorNumber]?.name ?? floor.unitLabel}`}
                   />
                 );
               })}
 
-              {/* Delicate Burj-Al-Waha Architectural Leader Line + Interactive Floating Floor Tag */}
-              {!flyingFloor && !drawerOpen && (
+              {/* Delicate Architectural Leader Line + Clickable Floor Tag beside the Tower */}
+              {highlightFloors && !flyingFloor && !drawerOpen && (
                 <div
                   style={{
                     top: `${activeBandRect.topPct + activeBandRect.heightPct * 0.5}%`,
@@ -660,161 +661,138 @@ export const EllementoTowerShowcase: React.FC<EllementoTowerShowcaseProps> = ({
         )}
       </div>
 
-      {/* Editorial Atmospheric Vignettes (frames the tower like an architectural film still) */}
-      <div className="absolute inset-0 bg-gradient-to-r from-[#08090c]/80 via-transparent to-[#08090c]/55 pointer-events-none" />
-      <div className="absolute inset-0 bg-gradient-to-t from-[#08090c]/90 via-transparent to-[#08090c]/45 pointer-events-none" />
+      {/* Editorial Atmospheric Vignettes (lightweight so 95% of tower architecture shines) */}
+      <div className="absolute inset-0 bg-gradient-to-r from-[#08090c]/55 via-transparent to-[#08090c]/40 pointer-events-none" />
+      <div className="absolute inset-0 bg-gradient-to-t from-[#08090c]/80 via-transparent to-[#08090c]/30 pointer-events-none" />
 
-      {/* Minimal Luxury Top Bar */}
+      {/* Bandra-Heights Style Centered Floating Frosted Pill Navbar */}
       <div
-        className={`absolute top-5 left-6 right-6 z-30 flex items-center justify-between gap-3 transition-opacity duration-300 ${
-          flyingFloor ? 'opacity-0 pointer-events-none' : 'opacity-100'
+        className={`absolute top-4 left-4 right-4 z-30 flex items-center justify-between gap-2 pointer-events-none transition-opacity duration-300 ${
+          flyingFloor ? 'opacity-0' : 'opacity-100'
         }`}
       >
-        {/* Minimal Serif Brand Wordmark */}
-        <div className="flex items-center gap-3">
-          <span className="font-serif-editorial text-xl tracking-[0.22em] uppercase text-white">
-            ELLEMENTO
-          </span>
-          <span className="hidden sm:inline-block w-px h-4 bg-white/20" />
-          <span className="hidden sm:inline-block text-[10px] tracking-[0.24em] uppercase text-[#e6c47a]/90">
-            Sevasi Lakefront
-          </span>
-        </div>
-
-        {/* Center Minimal Mode & Lighting Controls */}
-        <div className="hidden md:flex items-center gap-1.5 p-1 rounded-full bg-[#0b0a08]/75 border border-white/15 backdrop-blur-xl">
-          <button
-            type="button"
-            onClick={() => setViewMode('elevations')}
-            className={`px-3 py-1 rounded-full text-[10px] font-semibold tracking-[0.14em] uppercase cursor-pointer transition-colors ${
-              viewMode === 'elevations'
-                ? 'bg-white text-[#12100d]'
-                : 'text-[#e4dac8]/85 hover:text-white'
-            }`}
-          >
-            Tower
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setViewMode('site-video');
-              setVideoPlaying(true);
-            }}
-            className={`flex items-center gap-1 px-3 py-1 rounded-full text-[10px] font-semibold tracking-[0.14em] uppercase cursor-pointer transition-colors ${
-              viewMode === 'site-video'
-                ? 'bg-white text-[#12100d]'
-                : 'text-[#e4dac8]/85 hover:text-white'
-            }`}
-          >
-            <Video className="w-3 h-3" />
-            Site Film
-          </button>
-
+        {/* Top-Left: iOS-Style Highlight Floors Toggle Pill */}
+        <div className="pointer-events-auto flex items-center gap-2">
           {viewMode === 'elevations' && (
-            <>
-              <div className="w-px h-3.5 bg-white/15 mx-0.5" />
-              <button
-                type="button"
-                onClick={() => setTimeHour(12.0)}
-                className={`flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-semibold tracking-[0.12em] uppercase cursor-pointer transition-colors ${
-                  activeMood === 'day'
-                    ? 'bg-[#e6c47a] text-[#14110c]'
-                    : 'text-[#e4dac8]/80 hover:text-white'
+            <button
+              type="button"
+              onClick={() => {
+                luxurySound.playFloorTick(selectedFloorNum);
+                setHighlightFloors((v) => !v);
+              }}
+              className="flex items-center gap-2.5 pl-3.5 pr-2 py-1.5 rounded-full bg-[#0d0c0a]/72 hover:bg-[#161410]/90 border border-white/15 backdrop-blur-2xl shadow-xl cursor-pointer transition-all"
+              title="Toggle interactive floor highlight & spec card"
+            >
+              <span className="text-[10.5px] font-medium text-white/92 tracking-wide whitespace-nowrap">
+                Highlight floors
+              </span>
+              <span
+                className={`relative w-8 h-4.5 rounded-full transition-colors duration-200 ${
+                  highlightFloors ? 'bg-[#d98456]' : 'bg-white/25'
                 }`}
-                title="Daylight (Lights Off)"
               >
-                <Sun className="w-3 h-3" />
-                Day
-              </button>
-              <button
-                type="button"
-                onClick={() => setTimeHour(18.0)}
-                className={`flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-semibold tracking-[0.12em] uppercase cursor-pointer transition-colors ${
-                  activeMood === 'dusk'
-                    ? 'bg-[#e6c47a] text-[#14110c]'
-                    : 'text-[#e4dac8]/80 hover:text-white'
-                }`}
-                title="Golden Dusk"
-              >
-                <Sunset className="w-3 h-3" />
-                Dusk
-              </button>
-              <button
-                type="button"
-                onClick={() => setTimeHour(22.0)}
-                className={`flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-semibold tracking-[0.12em] uppercase cursor-pointer transition-colors ${
-                  activeMood === 'night'
-                    ? 'bg-[#e6c47a] text-[#14110c]'
-                    : 'text-[#e4dac8]/80 hover:text-white'
-                }`}
-                title="Night Lights"
-              >
-                <Moon className="w-3 h-3" />
-                Night
-              </button>
-              {completedAngle === 'front' && (
-                <>
-                  <div className="w-px h-3.5 bg-white/15 mx-0.5" />
-                  <button
-                    type="button"
-                    onClick={() => setShowLandmarks((v) => !v)}
-                    className={`flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-semibold tracking-[0.12em] uppercase cursor-pointer transition-colors ${
-                      showLandmarks
-                        ? 'bg-white/20 text-[#f7e1b0]'
-                        : 'text-[#e4dac8]/75 hover:text-white'
-                    }`}
-                  >
-                    <MapPin className="w-3 h-3" />
-                    Pins
-                  </button>
-                </>
-              )}
-              {onOpenConnectivityMap && (
-                <button
-                  type="button"
-                  onClick={onOpenConnectivityMap}
-                  className="flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-semibold tracking-[0.12em] uppercase text-[#f2d590] hover:bg-[#e6c47a]/20 cursor-pointer transition-colors"
-                  title="Open Sevasi Aerial Connectivity & Landmark Radar"
-                >
-                  <Compass className="w-3 h-3" />
-                  Aerial Map
-                </button>
-              )}
-            </>
+                <span
+                  className={`absolute top-0.5 left-0.5 w-3.5 h-3.5 rounded-full bg-white shadow transition-transform duration-200 ${
+                    highlightFloors ? 'translate-x-3.5' : 'translate-x-0'
+                  }`}
+                />
+              </span>
+            </button>
           )}
         </div>
 
-        {/* Right Actions */}
-        <div className="flex items-center gap-1.5 sm:gap-2">
+        {/* Center: Iconic Floating White-Frosted Brand Pill Navbar */}
+        <nav className="pointer-events-auto hidden md:flex items-center gap-1 px-2 py-1.5 rounded-full bg-white/92 text-[#141210] shadow-[0_14px_44px_rgba(0,0,0,0.45)] backdrop-blur-2xl border border-white/70">
+          <button
+            type="button"
+            onClick={() => setViewMode('elevations')}
+            className={`px-3 py-1 rounded-full text-[11px] font-medium tracking-wide cursor-pointer transition-colors ${
+              viewMode === 'elevations' ? 'text-[#141210] font-semibold' : 'text-[#5b554c] hover:text-[#141210]'
+            }`}
+          >
+            Homes
+          </button>
+          <button
+            type="button"
+            onClick={() => setDrawerOpen((o) => !o)}
+            className={`px-3 py-1 rounded-full text-[11px] font-medium tracking-wide cursor-pointer transition-colors ${
+              drawerOpen ? 'text-[#a36b2c] font-semibold' : 'text-[#5b554c] hover:text-[#141210]'
+            }`}
+          >
+            Floors
+          </button>
+
+          {/* Center Brand Emblem */}
+          <div className="flex flex-col items-center px-5 border-x border-black/10 mx-1 leading-none">
+            <span className="font-serif-editorial text-[13px] font-semibold tracking-[0.26em] uppercase text-[#141210]">
+              ELLEMENTO
+            </span>
+            <span className="text-[7.5px] tracking-[0.24em] uppercase text-[#8a6b3d] mt-0.5">
+              Sevasi · Vadodara
+            </span>
+          </div>
+
+          {onOpenConnectivityMap && (
+            <button
+              type="button"
+              onClick={onOpenConnectivityMap}
+              className="px-3 py-1 rounded-full text-[11px] font-medium tracking-wide text-[#5b554c] hover:text-[#141210] cursor-pointer transition-colors"
+            >
+              Views
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={() => {
+              setViewMode(viewMode === 'site-video' ? 'elevations' : 'site-video');
+              setVideoPlaying(true);
+            }}
+            className={`px-3 py-1 rounded-full text-[11px] font-medium tracking-wide cursor-pointer transition-colors ${
+              viewMode === 'site-video' ? 'text-[#a36b2c] font-semibold' : 'text-[#5b554c] hover:text-[#141210]'
+            }`}
+          >
+            Film
+          </button>
+          <button
+            type="button"
+            onClick={() => triggerFlyIn(activeFloorInfo.floorNumber)}
+            className="ml-1 px-4 py-1.5 rounded-full bg-[#141210] hover:bg-[#2a251f] text-white text-[10.5px] font-semibold tracking-wide cursor-pointer transition-colors whitespace-nowrap"
+          >
+            Explore homes
+          </button>
+        </nav>
+
+        {/* Top-Right Compact Utility Pills (TV Sync · Sound · Private Viewing) */}
+        <div className="pointer-events-auto flex items-center gap-1.5">
           {onOpenPresenterSync && (
             <button
               type="button"
               onClick={onOpenPresenterSync}
-              className={`hidden sm:flex items-center gap-1.5 px-3 py-2 rounded-full border text-[10px] font-semibold tracking-[0.14em] uppercase cursor-pointer backdrop-blur-xl transition-all ${
+              className={`hidden sm:flex items-center gap-1.5 px-3 py-2 rounded-full border text-[10px] font-semibold tracking-[0.12em] uppercase cursor-pointer backdrop-blur-2xl transition-all ${
                 remoteConnected
                   ? 'bg-emerald-500/20 border-emerald-400/60 text-emerald-300'
-                  : 'bg-[#0b0a08]/75 border-white/15 text-[#f5efe6] hover:border-[#e6c47a]/60'
+                  : 'bg-[#0d0c0a]/72 border-white/15 text-white/90 hover:border-[#e6c47a]/60'
               }`}
-              title="Pair iPhone / iPad to control this screen live (App-Controlled Tour)"
+              title="Pair iPhone / iPad to control this screen live"
             >
               {remoteConnected ? (
                 <Radio className="w-3.5 h-3.5 animate-pulse text-emerald-400" />
               ) : (
                 <Tv className="w-3.5 h-3.5 text-[#e6c47a]" />
               )}
-              {remoteConnected ? 'Live Sync' : 'TV Sync'}
+              {remoteConnected ? 'Live' : 'TV Sync'}
             </button>
           )}
 
           <button
             type="button"
             onClick={() => setSoundOn(luxurySound.toggle())}
-            className={`p-2 rounded-full border backdrop-blur-xl cursor-pointer transition-all ${
+            className={`p-2 rounded-full border backdrop-blur-2xl cursor-pointer transition-all ${
               soundOn
                 ? 'bg-[#e6c47a]/20 border-[#e6c47a] text-[#f2d590]'
-                : 'bg-[#0b0a08]/75 border-white/15 text-[#cfc3ae]/80 hover:text-white hover:border-white/35'
+                : 'bg-[#0d0c0a]/72 border-white/15 text-white/80 hover:text-white'
             }`}
-            title={soundOn ? 'Mute Architectural Soundscape' : 'Enable Architectural Soundscape & Floor Chimes'}
+            title={soundOn ? 'Mute Soundscape' : 'Enable Soundscape'}
             aria-label="Toggle Sound"
           >
             {soundOn ? <Volume2 className="w-3.5 h-3.5" /> : <VolumeX className="w-3.5 h-3.5" />}
@@ -822,177 +800,236 @@ export const EllementoTowerShowcase: React.FC<EllementoTowerShowcaseProps> = ({
 
           <button
             type="button"
-            onClick={() => setDrawerOpen((o) => !o)}
-            className={`flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-full border text-[10px] font-bold tracking-[0.16em] uppercase cursor-pointer backdrop-blur-xl transition-all ${
-              drawerOpen
-                ? 'bg-[#e6c47a]/20 border-[#e6c47a] text-[#e6c47a]'
-                : 'bg-[#0b0a08]/75 border-white/15 text-[#f5efe6] hover:border-[#e6c47a]/60'
-            }`}
-          >
-            <Building2 className="w-3.5 h-3.5 text-[#e6c47a]" />
-            20 Floors
-          </button>
-
-          <button
-            type="button"
             onClick={() => onOpenBooking(activeFloorInfo.floorNumber)}
-            className="px-4 py-2 rounded-full bg-white hover:bg-[#f2d590] text-[#12100d] text-[10px] font-bold tracking-[0.16em] uppercase cursor-pointer shadow-lg transition-colors whitespace-nowrap"
+            className="px-3.5 py-2 rounded-full bg-[#0d0c0a]/75 hover:bg-white text-white hover:text-[#141210] border border-white/18 text-[10px] font-semibold tracking-[0.14em] uppercase cursor-pointer backdrop-blur-2xl transition-all whitespace-nowrap"
           >
-            Private Viewing
+            Inquire
           </button>
         </div>
       </div>
 
-      {/* Sleek Touch-Friendly Sun-Path Scrubber (WorktualDesk-beating continuous Day -> Dusk -> Night slider!) */}
-      {viewMode === 'elevations' && completedAngle === 'front' && !flyingFloor && (
-        <div className="hidden md:flex fixed top-[66px] left-1/2 -translate-x-1/2 z-25 items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-[#0c0b09]/68 border border-white/12 backdrop-blur-2xl shadow-xl">
-          <button
-            type="button"
-            onClick={() => setKioskLoop((v) => !v)}
-            className={`w-6 h-6 rounded-full flex items-center justify-center cursor-pointer transition-colors ${
-              kioskLoop
-                ? 'bg-[#e6c47a] text-[#14110c]'
-                : 'bg-white/10 hover:bg-white/20 text-[#f2d590]'
-            }`}
-            title={kioskLoop ? 'Pause Auto Sun-Cycle' : 'Auto Cinema Sun-Cycle (Kiosk Mode)'}
-            aria-label="Toggle Auto Sun Cycle"
-          >
-            {kioskLoop ? <Pause className="w-3 h-3" /> : <Play className="w-3 h-3" />}
-          </button>
-          <Sun className="w-3 h-3 text-[#f2d590]/80 shrink-0" />
-          <input
-            type="range"
-            min={8.0}
-            max={22.5}
-            step={0.05}
-            value={timeHour}
-            onChange={(e) => {
-              setKioskLoop(false);
-              setTimeHour(parseFloat(e.target.value));
-            }}
-            className="w-40 lg:w-52 h-1 accent-[#e6c47a] cursor-pointer"
-            aria-label="Scrub Tower Time of Day"
-          />
-          <Moon className="w-3 h-3 text-[#cfc3ae]/80 shrink-0" />
-          <span className="text-[9.5px] font-semibold tracking-[0.12em] uppercase text-[#f2d590] tabular-nums w-14 text-right">
-            {(() => {
-              const hrs = Math.floor(timeHour);
-              const mins = Math.round((timeHour - hrs) * 60);
-              const ampm = hrs >= 12 ? 'PM' : 'AM';
-              const h12 = hrs % 12 === 0 ? 12 : hrs % 12;
-              return `${h12}:${String(mins).padStart(2, '0')} ${ampm}`;
-            })()}
-          </span>
-        </div>
-      )}
+      {/* Bandra-Heights Style Floating Left 2×2 Dark-Glass Unit Spec Card */}
+      {viewMode === 'elevations' && highlightFloors && !flyingFloor && (
+        <div className="hidden lg:flex flex-col absolute left-6 top-20 z-25 w-[278px] rounded-2xl bg-[#101012]/78 border border-white/14 backdrop-blur-2xl shadow-[0_24px_64px_rgba(0,0,0,0.65)] p-5 text-white transition-all duration-300">
+          {/* Header: Giant Serif Floor + Stepper */}
+          <div className="flex items-start justify-between gap-2 pb-3.5 border-b border-white/10">
+            <div>
+              <div className="flex items-baseline gap-2">
+                <span className="font-serif-editorial text-4xl font-light text-white leading-none tabular-nums">
+                  {String(activeFloorInfo.floorNumber).padStart(2, '0')}
+                </span>
+                <span className="text-[10px] font-medium tracking-[0.18em] uppercase text-white/55">
+                  Tower A
+                </span>
+              </div>
+              <div className="font-serif-editorial italic text-sm text-[#f2d590] mt-1 truncate max-w-[185px]">
+                {activeSig.name}
+              </div>
+            </div>
 
-      {/* Left Editorial Magazine Hero Copy + 4-Stat Architectural Footer (AURUM style!) */}
-      {viewMode === 'elevations' && (
-        <div
-          className={`hidden lg:flex flex-col justify-between absolute left-8 top-28 bottom-28 z-20 max-w-[300px] pointer-events-none transition-opacity duration-300 ${
-            flyingFloor ? 'opacity-0' : 'opacity-100'
-          }`}
-        >
-          <div>
-            <p className="text-[10px] font-semibold tracking-[0.28em] uppercase text-[#e6c47a] mb-3">
-              Raamah · Vadodara West
-            </p>
-            <h1 className="font-serif-editorial text-5xl font-light leading-[1.04] tracking-tight text-white">
-              Rise Above
-              <br />
-              <span className="italic text-[#f2d590]">the Lake</span>
-            </h1>
-            <p className="text-xs text-[#dfd5c5]/85 leading-relaxed mt-4 font-light">
-              Twenty storeys wrapped in travertine, bronze and private sky gardens. Glide over any
-              floor on the tower to inspect it, then click to step straight inside.
-            </p>
-
-            {/* Compact Elevation Angle Switcher */}
-            <div className="flex flex-wrap gap-1.5 mt-5 pointer-events-auto">
-              {COMPLETED_ANGLES.map((a) => (
-                <button
-                  key={a.id}
-                  type="button"
-                  onClick={() => setCompletedAngle(a.id)}
-                  className={`px-2.5 py-1 rounded-full text-[9px] font-semibold tracking-[0.14em] uppercase cursor-pointer border transition-all ${
-                    completedAngle === a.id
-                      ? 'bg-white/15 border-[#e6c47a] text-[#f7e1b0]'
-                      : 'bg-[#0b0a08]/55 border-white/10 text-[#cfc3ae]/75 hover:text-white hover:border-white/30'
-                  }`}
-                >
-                  {a.label}
-                </button>
-              ))}
+            <div className="flex flex-col gap-1">
+              <button
+                type="button"
+                onClick={() => {
+                  const next = Math.min(20, activeFloorInfo.floorNumber + 1);
+                  luxurySound.playFloorTick(next);
+                  setSelectedFloorNum(next);
+                }}
+                disabled={activeFloorInfo.floorNumber >= 20}
+                className="w-6 h-6 rounded-full bg-white/10 hover:bg-white hover:text-[#141210] disabled:opacity-25 flex items-center justify-center cursor-pointer transition-colors"
+                aria-label="Higher Floor"
+              >
+                <ChevronUp className="w-3.5 h-3.5" />
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  const prev = Math.max(1, activeFloorInfo.floorNumber - 1);
+                  luxurySound.playFloorTick(prev);
+                  setSelectedFloorNum(prev);
+                }}
+                disabled={activeFloorInfo.floorNumber <= 1}
+                className="w-6 h-6 rounded-full bg-white/10 hover:bg-white hover:text-[#141210] disabled:opacity-25 flex items-center justify-center cursor-pointer transition-colors"
+                aria-label="Lower Floor"
+              >
+                <ChevronDown className="w-3.5 h-3.5" />
+              </button>
             </div>
           </div>
 
-          {/* 4-Stat Architectural Footer */}
-          <div className="grid grid-cols-2 gap-x-6 gap-y-3 pt-4 border-t border-white/15">
+          {/* 2×2 Architectural Spec Grid */}
+          <div className="grid grid-cols-2 gap-y-3.5 gap-x-3 py-3.5 border-b border-white/10">
             <div>
-              <div className="font-serif-editorial text-xl text-white leading-none">20</div>
-              <div className="text-[8px] tracking-[0.22em] uppercase text-[#cfc3ae]/75 mt-1">
-                Storey Tower
+              <div className="text-sm font-semibold text-white leading-tight">
+                {activeFloorInfo.unitId === 'typical-4bhk'
+                  ? '4 BHK'
+                  : activeFloorInfo.unitId === 'combined-mansion'
+                  ? '5 BHK Sky'
+                  : '5BE2HK'}
               </div>
+              <div className="text-[9.5px] text-white/50 mt-0.5">Home type</div>
             </div>
             <div>
-              <div className="font-serif-editorial text-xl text-white leading-none">72m</div>
-              <div className="text-[8px] tracking-[0.22em] uppercase text-[#cfc3ae]/75 mt-1">
-                Sky Crown
+              <div className="text-sm font-semibold text-white leading-tight tabular-nums">
+                Level {activeFloorInfo.floorNumber}
               </div>
+              <div className="text-[9.5px] text-white/50 mt-0.5">of 20 storeys</div>
             </div>
             <div>
-              <div className="font-serif-editorial text-xl text-white leading-none">6,180</div>
-              <div className="text-[8px] tracking-[0.22em] uppercase text-[#cfc3ae]/75 mt-1">
-                Max Sqft
+              <div className="text-sm font-semibold text-white leading-tight">
+                {activeFloorInfo.sqft.split('·')[0].trim()}
               </div>
+              <div className="text-[9.5px] text-white/50 mt-0.5">Residence area</div>
             </div>
             <div>
-              <div className="font-serif-editorial text-xl text-white leading-none">4</div>
-              <div className="text-[8px] tracking-[0.22em] uppercase text-[#cfc3ae]/75 mt-1">
-                Bespoke Plans
+              <div className="text-sm font-semibold text-white leading-tight">
+                {activeFloorInfo.unitId === 'typical-4bhk' ? '3.4 m' : '6.7 m'}
+              </div>
+              <div className="text-[9.5px] text-white/50 mt-0.5">
+                {activeFloorInfo.unitId === 'typical-4bhk' ? 'Floor to floor' : 'Double-height'}
               </div>
             </div>
+          </div>
+
+          {/* Metadata Rows */}
+          <div className="py-3 space-y-1.5 text-[11px]">
+            <div className="flex items-center justify-between">
+              <span className="text-white/50">Floor level</span>
+              <span className="font-medium text-white tabular-nums">+{activeFloorInfo.elevationMeters}.0 m</span>
+            </div>
+            <div className="flex items-center justify-between">
+              <span className="text-white/50">Outlook</span>
+              <span className="font-medium text-[#f2d590]">{activeSig.view}</span>
+            </div>
+          </div>
+
+          {/* Full-Width Crisp White CTA + Share */}
+          <div className="flex items-center gap-2 pt-1">
+            <button
+              type="button"
+              onClick={() => triggerFlyIn(activeFloorInfo.floorNumber)}
+              className="group flex-1 py-2.5 px-4 rounded-full bg-white hover:bg-[#f2d590] text-[#141210] text-[11px] font-semibold tracking-wide flex items-center justify-center gap-2 cursor-pointer shadow-lg transition-all"
+            >
+              <span>Open this floor</span>
+              <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
+            </button>
+            <button
+              type="button"
+              onClick={handleShareFloor}
+              className="p-2.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/12 text-white cursor-pointer transition-colors"
+              title={`Share Floor ${activeFloorInfo.floorNumber}`}
+              aria-label="Share Floor"
+            >
+              {sharedCopied ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Share2 className="w-3.5 h-3.5" />}
+            </button>
+          </div>
+
+          {/* Compact Angle Switcher Chips */}
+          <div className="flex flex-wrap gap-1 mt-3 pt-3 border-t border-white/10">
+            {COMPLETED_ANGLES.map((a) => (
+              <button
+                key={a.id}
+                type="button"
+                onClick={() => setCompletedAngle(a.id)}
+                className={`px-2 py-0.5 rounded-full text-[8.5px] font-semibold tracking-[0.12em] uppercase cursor-pointer border transition-all ${
+                  completedAngle === a.id
+                    ? 'bg-white text-[#141210] border-white'
+                    : 'bg-white/[0.04] border-white/10 text-white/65 hover:text-white'
+                }`}
+              >
+                {a.label}
+              </button>
+            ))}
           </div>
         </div>
       )}
 
-      {/* iPhone / Mobile Floating Day · Dusk · Night Pill (right above bottom bar for effortless thumb reach!) */}
+      {/* Bandra-Heights Bottom-Left Editorial Time Mood Overlay */}
       {viewMode === 'elevations' && !flyingFloor && (
-        <div className="flex md:hidden fixed bottom-[92px] left-1/2 -translate-x-1/2 z-30 items-center gap-1 p-1 rounded-full bg-[#0b0a08]/85 border border-white/15 backdrop-blur-2xl shadow-xl">
-          <button
-            type="button"
-            onClick={() => setTimeHour(12.0)}
-            className={`flex items-center gap-1 px-3 py-1.5 rounded-full text-[10px] font-semibold tracking-[0.06em] cursor-pointer transition-colors ${
-              activeMood === 'day' ? 'bg-[#e6c47a] text-[#14110c]' : 'text-[#e4dac8]/85'
-            }`}
-          >
-            <Sun className="w-3 h-3" />
-            Day
-          </button>
-          <button
-            type="button"
-            onClick={() => setTimeHour(18.0)}
-            className={`flex items-center gap-1 px-3 py-1.5 rounded-full text-[10px] font-semibold tracking-[0.06em] cursor-pointer transition-colors ${
-              activeMood === 'dusk' ? 'bg-[#e6c47a] text-[#14110c]' : 'text-[#e4dac8]/85'
-            }`}
-          >
-            <Sunset className="w-3 h-3" />
-            Dusk
-          </button>
-          <button
-            type="button"
-            onClick={() => setTimeHour(22.0)}
-            className={`flex items-center gap-1 px-3 py-1.5 rounded-full text-[10px] font-semibold tracking-[0.06em] cursor-pointer transition-colors ${
-              activeMood === 'night' ? 'bg-[#e6c47a] text-[#14110c]' : 'text-[#e4dac8]/85'
-            }`}
-          >
-            <Moon className="w-3 h-3" />
-            Night
-          </button>
+        <div className="hidden md:block fixed bottom-6 left-6 z-20 pointer-events-none drop-shadow-[0_4px_24px_rgba(0,0,0,0.85)]">
+          <div className="text-[9px] font-semibold tracking-[0.28em] uppercase text-white/70">
+            Sevasi, Vadodara
+          </div>
+          <div className="font-serif-editorial text-4xl font-light text-white leading-none mt-1">
+            {activeMood === 'day' ? 'Morning light' : activeMood === 'dusk' ? 'Golden hour' : 'Twilight glow'}
+          </div>
         </div>
       )}
 
-      {/* Burj-Al-Waha Translucent Dark Editorial Bottom Spec Bar */}
+      {/* Bandra-Heights Bottom-Center Warm-Amber → Twilight-Blue Gradient Sun Scrubber */}
+      {viewMode === 'elevations' && completedAngle === 'front' && !flyingFloor && (() => {
+        const pct = Math.max(0, Math.min(100, ((timeHour - 8.0) / 14.5) * 100));
+        const hrs = Math.floor(timeHour);
+        const mins = Math.round((timeHour - hrs) * 60);
+        const ampm = hrs >= 12 ? 'PM' : 'AM';
+        const h12 = hrs % 12 === 0 ? 12 : hrs % 12;
+        const formattedTime = `${h12}:${String(mins).padStart(2, '0')} ${ampm}`;
+        return (
+          <div className="hidden md:flex fixed bottom-6 left-1/2 -translate-x-1/2 z-30 items-center gap-3 px-4 py-2.5 rounded-full bg-[#0d0c0a]/72 border border-white/14 backdrop-blur-2xl shadow-[0_18px_50px_rgba(0,0,0,0.65)]">
+            <button
+              type="button"
+              onClick={() => setKioskLoop((v) => !v)}
+              className={`w-7 h-7 rounded-full flex items-center justify-center cursor-pointer transition-colors shrink-0 ${
+                kioskLoop
+                  ? 'bg-white text-[#141210]'
+                  : 'bg-white/10 hover:bg-white/20 text-white'
+              }`}
+              title={kioskLoop ? 'Pause Auto Sun-Cycle' : 'Auto Sun-Cycle (Kiosk Mode)'}
+              aria-label="Toggle Auto Sun Cycle"
+            >
+              {kioskLoop ? <Pause className="w-3 h-3" /> : <Play className="w-3 h-3" />}
+            </button>
+
+            <div className="relative w-56 lg:w-72 h-6 flex items-center">
+              {/* Floating Crisp White Live Time Pill right above thumb */}
+              <div
+                style={{ left: `${pct}%` }}
+                className="absolute -top-7 -translate-x-1/2 px-2.5 py-0.5 rounded-full bg-white text-[#141210] text-[10px] font-semibold tracking-wide tabular-nums shadow-lg whitespace-nowrap pointer-events-none transition-[left] duration-75"
+              >
+                {formattedTime}
+              </div>
+
+              {/* Warm-Amber to Twilight-Blue Gradient Track */}
+              <div className="w-full h-1.5 rounded-full bg-gradient-to-r from-[#f8d082] via-[#e48652] to-[#3c5a99] shadow-inner pointer-events-none" />
+
+              {/* Glowing Circular Thumb */}
+              <div
+                style={{ left: `${pct}%` }}
+                className="absolute -translate-x-1/2 w-4 h-4 rounded-full bg-white border-2 border-[#e48652] shadow-[0_0_14px_rgba(255,255,255,0.9)] pointer-events-none transition-[left] duration-75"
+              />
+
+              {/* Invisible Native Range Input for buttery touch & mouse dragging */}
+              <input
+                type="range"
+                min={8.0}
+                max={22.5}
+                step={0.05}
+                value={timeHour}
+                onChange={(e) => {
+                  setKioskLoop(false);
+                  setTimeHour(parseFloat(e.target.value));
+                }}
+                className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+                aria-label="Scrub Tower Time of Day"
+              />
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setShowLandmarks((v) => !v)}
+              className={`px-2.5 py-1 rounded-full text-[9.5px] font-semibold tracking-[0.12em] uppercase cursor-pointer transition-colors ${
+                showLandmarks ? 'bg-white text-[#141210]' : 'bg-white/10 text-white/80 hover:text-white'
+              }`}
+              title="Toggle Landmark Pins"
+            >
+              <MapPin className="w-3 h-3 inline mr-1" />
+              Pins
+            </button>
+          </div>
+        );
+      })()}
+
+      {/* Mobile Bottom Spec Bar + Quick Day/Dusk/Night */}
       {viewMode === 'site-video' ? (
         <div
           className={`absolute bottom-6 left-1/2 -translate-x-1/2 z-30 flex items-center gap-3 px-4 py-2 rounded-full bg-[#0e0c09]/90 border border-[#e6c47a]/40 backdrop-blur-xl transition-opacity duration-300 ${
@@ -1028,113 +1065,82 @@ export const EllementoTowerShowcase: React.FC<EllementoTowerShowcaseProps> = ({
           />
         </div>
       ) : (
-        <div
-          className={`absolute bottom-5 left-1/2 -translate-x-1/2 z-30 w-[min(940px,94vw)] rounded-2xl bg-[#0c0b09]/76 border border-white/12 backdrop-blur-2xl shadow-[0_20px_60px_rgba(0,0,0,0.68)] px-4 sm:px-5 py-3 flex items-center justify-between gap-3 sm:gap-4 transition-opacity duration-300 ${
-            flyingFloor ? 'opacity-0 pointer-events-none' : 'opacity-100'
-          }`}
-        >
-          {/* Left: One-Tap Floor Stepper + Serif Floor Number + Named Residence */}
-          <div className="flex items-center gap-3 min-w-0">
-            <div className="flex flex-col gap-0.5 shrink-0">
+        <>
+          {/* Mobile Day · Dusk · Night Pill */}
+          {!flyingFloor && (
+            <div className="flex md:hidden fixed bottom-[88px] left-1/2 -translate-x-1/2 z-30 items-center gap-1 p-1 rounded-full bg-[#0b0a08]/85 border border-white/15 backdrop-blur-2xl shadow-xl">
               <button
                 type="button"
-                onClick={() => {
-                  const next = Math.min(20, activeFloorInfo.floorNumber + 1);
-                  luxurySound.playFloorTick(next);
-                  setSelectedFloorNum(next);
-                }}
-                disabled={activeFloorInfo.floorNumber >= 20}
-                className="w-6 h-5 rounded-md bg-white/[0.07] hover:bg-[#e6c47a]/25 disabled:opacity-25 text-[#f2d590] flex items-center justify-center cursor-pointer transition-colors"
-                aria-label="Higher Floor"
-                title="Higher Floor"
+                onClick={() => setTimeHour(12.0)}
+                className={`flex items-center gap-1 px-3 py-1.5 rounded-full text-[10px] font-semibold cursor-pointer ${
+                  activeMood === 'day' ? 'bg-white text-[#14110c]' : 'text-white/80'
+                }`}
               >
-                <ChevronUp className="w-3.5 h-3.5" />
+                <Sun className="w-3 h-3" />
+                Day
               </button>
               <button
                 type="button"
-                onClick={() => {
-                  const prev = Math.max(1, activeFloorInfo.floorNumber - 1);
-                  luxurySound.playFloorTick(prev);
-                  setSelectedFloorNum(prev);
-                }}
-                disabled={activeFloorInfo.floorNumber <= 1}
-                className="w-6 h-5 rounded-md bg-white/[0.07] hover:bg-[#e6c47a]/25 disabled:opacity-25 text-[#f2d590] flex items-center justify-center cursor-pointer transition-colors"
-                aria-label="Lower Floor"
-                title="Lower Floor"
+                onClick={() => setTimeHour(18.0)}
+                className={`flex items-center gap-1 px-3 py-1.5 rounded-full text-[10px] font-semibold cursor-pointer ${
+                  activeMood === 'dusk' ? 'bg-white text-[#14110c]' : 'text-white/80'
+                }`}
               >
-                <ChevronDown className="w-3.5 h-3.5" />
+                <Sunset className="w-3 h-3" />
+                Dusk
               </button>
+              <button
+                type="button"
+                onClick={() => setTimeHour(22.0)}
+                className={`flex items-center gap-1 px-3 py-1.5 rounded-full text-[10px] font-semibold cursor-pointer ${
+                  activeMood === 'night' ? 'bg-white text-[#14110c]' : 'text-white/80'
+                }`}
+              >
+                <Moon className="w-3 h-3" />
+                Night
+              </button>
+              {onOpenConnectivityMap && (
+                <button
+                  type="button"
+                  onClick={onOpenConnectivityMap}
+                  className="flex items-center gap-1 px-2.5 py-1.5 rounded-full text-[10px] font-semibold text-[#f2d590] cursor-pointer"
+                >
+                  <Compass className="w-3 h-3" />
+                  Map
+                </button>
+              )}
             </div>
-            <img
-              src={activeUnitCard.floorplanImg}
-              alt={activeUnitCard.title}
-              className="hidden sm:block w-14 h-10 rounded-lg object-cover border border-white/15 shrink-0 bg-[#1a1713]"
-            />
+          )}
+
+          {/* Mobile Compact Floor Bar */}
+          <div
+            className={`flex md:hidden absolute bottom-4 left-1/2 -translate-x-1/2 z-30 w-[94vw] rounded-2xl bg-[#0d0c0a]/82 border border-white/14 backdrop-blur-2xl shadow-2xl px-4 py-2.5 items-center justify-between gap-3 transition-opacity duration-300 ${
+              flyingFloor ? 'opacity-0 pointer-events-none' : 'opacity-100'
+            }`}
+          >
             <div className="flex items-baseline gap-2.5 min-w-0">
-              <span className="font-serif-editorial text-3xl font-light text-[#f2d590] leading-none tabular-nums">
+              <span className="font-serif-editorial text-2xl font-light text-[#f2d590] leading-none tabular-nums">
                 {String(activeFloorInfo.floorNumber).padStart(2, '0')}
               </span>
               <div className="min-w-0">
-                <div className="font-serif-editorial italic text-base text-white truncate leading-tight">
+                <div className="font-serif-editorial italic text-sm text-white truncate">
                   {activeSig.name}
                 </div>
-                <div className="text-[9px] tracking-[0.18em] uppercase text-[#cfc3ae]/80 truncate">
-                  {activeUnitCard.title}
+                <div className="text-[9px] tracking-[0.14em] uppercase text-white/65 truncate">
+                  {activeFloorInfo.sqft}
                 </div>
               </div>
             </div>
-          </div>
-
-          {/* Center: Micro-Caps Architectural Spec Columns */}
-          <div className="hidden md:flex items-center gap-6 shrink-0">
-            <div>
-              <div className="text-[8px] tracking-[0.22em] uppercase text-[#9b9080]">Level</div>
-              <div className="text-[11px] font-semibold text-white tabular-nums mt-0.5">
-                Floor {activeFloorInfo.floorNumber} · {activeFloorInfo.elevationMeters}m
-              </div>
-            </div>
-            <div className="w-px h-6 bg-white/10" />
-            <div>
-              <div className="text-[8px] tracking-[0.22em] uppercase text-[#9b9080]">Area</div>
-              <div className="text-[11px] font-semibold text-white mt-0.5">
-                {activeFloorInfo.sqft}
-              </div>
-            </div>
-            <div className="w-px h-6 bg-white/10" />
-            <div>
-              <div className="text-[8px] tracking-[0.22em] uppercase text-[#9b9080]">View</div>
-              <div className="text-[11px] font-semibold text-[#e6c47a] mt-0.5">
-                {activeSig.view}
-              </div>
-            </div>
-          </div>
-
-          {/* Right: Native iPhone Share + High-Contrast White Editorial ENTER Pill */}
-          <div className="flex items-center gap-2 shrink-0">
-            <button
-              type="button"
-              onClick={handleShareFloor}
-              className="p-2.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-[#f5efe6] hover:text-[#f2d590] cursor-pointer transition-all"
-              title={`Share direct link to Floor ${activeFloorInfo.floorNumber}`}
-              aria-label="Share Floor Link"
-            >
-              {sharedCopied ? (
-                <Check className="w-3.5 h-3.5 text-emerald-400" />
-              ) : (
-                <Share2 className="w-3.5 h-3.5" />
-              )}
-            </button>
-
             <button
               type="button"
               onClick={() => triggerFlyIn(activeFloorInfo.floorNumber)}
-              className="group inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white hover:bg-[#f2d590] text-[#12100d] text-[10px] font-bold tracking-[0.2em] uppercase cursor-pointer shadow-[0_6px_24px_rgba(255,255,255,0.2)] transition-all"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white text-[#141210] text-[10px] font-bold tracking-[0.16em] uppercase shrink-0"
             >
-              <span>Enter</span>
-              <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
+              Open
+              <ArrowRight className="w-3.5 h-3.5" />
             </button>
           </div>
-        </div>
+        </>
       )}
 
       {/* Sleek Right-Edge Pull Tab */}
