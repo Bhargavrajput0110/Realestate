@@ -37,6 +37,26 @@ const EllementoTowerShowcase = lazy(() =>
 const UnitPanoramaTour = lazy(() =>
   import('./components/UnitPanoramaTour').then((m) => ({ default: m.UnitPanoramaTour }))
 );
+const SevasiConnectivityMapModal = lazy(() =>
+  import('./components/SevasiConnectivityMapModal').then((m) => ({
+    default: m.SevasiConnectivityMapModal,
+  }))
+);
+const PresenterPairingModal = lazy(() =>
+  import('./components/PresenterPairingModal').then((m) => ({
+    default: m.PresenterPairingModal,
+  }))
+);
+const PresenterRemoteView = lazy(() =>
+  import('./components/PresenterRemoteView').then((m) => ({
+    default: m.PresenterRemoteView,
+  }))
+);
+
+import {
+  getOrCreateSessionCode,
+  PresenterSyncChannel,
+} from './utils/presenterSync';
 
 import type { EllementoUnitId } from './components/EllementoTowerShowcase';
 import {
@@ -72,7 +92,20 @@ export function App() {
   const [isAutoPlaying, setIsAutoPlaying] = useState(false);
   const [dossierOpen, setDossierOpen] = useState(false);
   const [locationOpen, setLocationOpen] = useState(false);
+  const [connectivityOpen, setConnectivityOpen] = useState(false);
+  const [syncModalOpen, setSyncModalOpen] = useState(false);
+  const [remoteConnected, setRemoteConnected] = useState(false);
+  const [remoteTimeHour, setRemoteTimeHour] = useState<number | null>(null);
+  const [remoteFloorHighlight, setRemoteFloorHighlight] = useState<number | null>(null);
+  const [remoteViewMode, setRemoteViewMode] = useState<'elevations' | 'site-video' | null>(null);
+  const [remoteKioskLoop, setRemoteKioskLoop] = useState(false);
   const [bookingOpen, setBookingOpen] = useState(false);
+
+  const remoteSessionParam =
+    typeof window !== 'undefined'
+      ? new URLSearchParams(window.location.search).get('remote')
+      : null;
+  const [presenterSessionCode] = useState<string>(() => getOrCreateSessionCode());
   const [inspectedRender, setInspectedRender] = useState<{
     src: string;
     title: string;
@@ -322,6 +355,67 @@ export function App() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [stage, viewerMode, bookingOpen, isPointerLocked]);
 
+  // Listen for Live iPhone / iPad Remote Presenter Commands on this Display (TV / Laptop)
+  useEffect(() => {
+    if (remoteSessionParam) return;
+    const ch = new PresenterSyncChannel(presenterSessionCode);
+    const unsub = ch.onCommand((cmd) => {
+      setRemoteConnected(true);
+      if (cmd.type === 'ping') {
+        setSyncModalOpen(false);
+        return;
+      }
+      if (cmd.type === 'set-stage') {
+        if (cmd.stage === 'map') {
+          setBookingOpen(false);
+          setConnectivityOpen(true);
+        } else if (cmd.stage === 'booking') {
+          setConnectivityOpen(false);
+          setBookingOpen(true);
+        } else if (cmd.stage === 'site-video') {
+          setConnectivityOpen(false);
+          setBookingOpen(false);
+          setRemoteViewMode('site-video');
+          navigateStage('tower-hub');
+        } else {
+          setConnectivityOpen(false);
+          setBookingOpen(false);
+          setRemoteViewMode('elevations');
+          navigateStage('tower-hub');
+        }
+      } else if (cmd.type === 'set-time-hour') {
+        setConnectivityOpen(false);
+        setRemoteViewMode('elevations');
+        setRemoteTimeHour(cmd.hour);
+      } else if (cmd.type === 'highlight-floor') {
+        setConnectivityOpen(false);
+        setRemoteViewMode('elevations');
+        setRemoteFloorHighlight(cmd.floorNumber);
+        setActiveFloorNumber(cmd.floorNumber);
+      } else if (cmd.type === 'enter-floor') {
+        setConnectivityOpen(false);
+        setBookingOpen(false);
+        const info = getFloorInfo(cmd.floorNumber);
+        handleSelectBuildingUnit(info.unitId, info.floorNumber);
+      } else if (cmd.type === 'toggle-kiosk-loop') {
+        setRemoteKioskLoop(cmd.enabled);
+      }
+    });
+    return () => {
+      unsub();
+      ch.close();
+    };
+  }, [remoteSessionParam, presenterSessionCode, navigateStage, handleSelectBuildingUnit]);
+
+  // If opened via QR Code (?remote=XXXX), render the instant iPad/iPhone Executive Remote Deck!
+  if (remoteSessionParam) {
+    return (
+      <Suspense fallback={<div className="w-screen h-screen bg-[#080706]" />}>
+        <PresenterRemoteView sessionCode={remoteSessionParam} />
+      </Suspense>
+    );
+  }
+
   return (
     <main className="w-screen h-screen overflow-hidden relative bg-[#0b0c10]">
       {/* Stacked Tower Vertical Elevator Shaft Transition Overlay */}
@@ -355,6 +449,13 @@ export function App() {
               if (typeof fNum === 'number') setActiveFloorNumber(fNum);
               setBookingOpen(true);
             }}
+            onOpenConnectivityMap={() => setConnectivityOpen(true)}
+            onOpenPresenterSync={() => setSyncModalOpen(true)}
+            remoteConnected={remoteConnected}
+            externalTimeHour={remoteTimeHour}
+            externalFloorHighlight={remoteFloorHighlight}
+            externalViewMode={remoteViewMode}
+            externalKioskLoop={remoteKioskLoop}
           />
         </Suspense>
       ) : stage === 'unit-tour' ? (
@@ -552,6 +653,23 @@ export function App() {
             open={locationOpen}
             onClose={() => setLocationOpen(false)}
             onOpenBooking={() => setBookingOpen(true)}
+          />
+        )}
+
+        {connectivityOpen && (
+          <SevasiConnectivityMapModal
+            open={connectivityOpen}
+            onClose={() => setConnectivityOpen(false)}
+            onOpenBooking={() => setBookingOpen(true)}
+          />
+        )}
+
+        {syncModalOpen && (
+          <PresenterPairingModal
+            open={syncModalOpen}
+            sessionCode={presenterSessionCode}
+            remoteConnected={remoteConnected}
+            onClose={() => setSyncModalOpen(false)}
           />
         )}
 

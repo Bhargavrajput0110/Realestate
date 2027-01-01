@@ -6,14 +6,17 @@ import {
   ChevronDown,
   ChevronLeft,
   ChevronUp,
+  Compass,
   Layers,
   MapPin,
   Moon,
   Pause,
   Play,
+  Radio,
   Share2,
   Sun,
   Sunset,
+  Tv,
   Video,
   Volume2,
   VolumeX,
@@ -183,16 +186,31 @@ interface EllementoTowerShowcaseProps {
   onOpenFreeWalk?: () => void;
   onOpenSplatWalk: () => void;
   onOpenBooking: (floorNumber?: number) => void;
+  onOpenConnectivityMap?: () => void;
+  onOpenPresenterSync?: () => void;
+  remoteConnected?: boolean;
+  externalTimeHour?: number | null;
+  externalFloorHighlight?: number | null;
+  externalViewMode?: 'elevations' | 'site-video' | null;
+  externalKioskLoop?: boolean;
 }
 
 export const EllementoTowerShowcase: React.FC<EllementoTowerShowcaseProps> = ({
   onSelectUnit,
   onOpenBooking,
+  onOpenConnectivityMap,
+  onOpenPresenterSync,
+  remoteConnected = false,
+  externalTimeHour = null,
+  externalFloorHighlight = null,
+  externalViewMode = null,
+  externalKioskLoop = false,
 }) => {
   const [viewMode, setViewMode] = useState<ViewMode>('elevations');
   const [completedAngle, setCompletedAngle] = useState<CompletedAngleId>('front');
   // Open in dramatic Golden Dusk (matching AURUM & Burj Al Waha mood!)
   const [timeHour, setTimeHour] = useState(18.0);
+  const [kioskLoop, setKioskLoop] = useState(false);
   const [hoveredFloor, setHoveredFloor] = useState<number | null>(null);
   const [selectedFloorNum, setSelectedFloorNum] = useState<number>(11);
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -212,17 +230,55 @@ export const EllementoTowerShowcase: React.FC<EllementoTowerShowcaseProps> = ({
   const [videoProgress, setVideoProgress] = useState(0);
   const draggingRef = useRef(false);
 
-  // Smooth 60fps cinema time-lapse animation between Day (2.5s), Dusk (5.8s), and Night (9.6s)!
+  // Sync incoming iPad / iPhone Remote Presenter commands live!
+  useEffect(() => {
+    if (typeof externalTimeHour === 'number') setTimeHour(externalTimeHour);
+  }, [externalTimeHour]);
+
+  useEffect(() => {
+    if (typeof externalFloorHighlight === 'number') setSelectedFloorNum(externalFloorHighlight);
+  }, [externalFloorHighlight]);
+
+  useEffect(() => {
+    if (externalViewMode) setViewMode(externalViewMode);
+  }, [externalViewMode]);
+
+  useEffect(() => {
+    setKioskLoop(externalKioskLoop);
+  }, [externalKioskLoop]);
+
+  // Hands-free Kiosk Cinema Loop (smoothly cycles Morning -> Dusk -> Night on 85" Sales Gallery TV)
+  useEffect(() => {
+    if (!kioskLoop || viewMode !== 'elevations' || flyingFloor) return;
+    let dir = 1;
+    const id = window.setInterval(() => {
+      setTimeHour((prev) => {
+        let next = prev + dir * 0.08;
+        if (next >= 22.2) {
+          next = 22.2;
+          dir = -1;
+        } else if (next <= 9.5) {
+          next = 9.5;
+          dir = 1;
+        }
+        return Number(next.toFixed(2));
+      });
+    }, 80);
+    return () => window.clearInterval(id);
+  }, [kioskLoop, viewMode, flyingFloor]);
+
+  // Continuous 60fps cinema time-lapse scrubbing: maps 8:00 AM -> 10:30 PM smoothly across 1.6s -> 9.7s!
   useEffect(() => {
     const vid = heroTimelapseRef.current;
     if (!vid || viewMode !== 'elevations' || completedAngle !== 'front') return;
-    const targetSec = timeHour < 16.5 ? 2.5 : timeHour < 19.5 ? 5.8 : 9.6;
+    const norm = Math.max(0, Math.min(1, (timeHour - 8.0) / 14.5));
+    const targetSec = 1.6 + norm * 8.1;
     let rafId = 0;
     const tick = () => {
       if (vid.readyState >= 2) {
         const diff = targetSec - vid.currentTime;
         if (Math.abs(diff) > 0.04) {
-          vid.currentTime += diff * 0.14;
+          vid.currentTime += diff * 0.16;
           rafId = requestAnimationFrame(tick);
         } else {
           vid.currentTime = targetSec;
@@ -713,12 +769,43 @@ export const EllementoTowerShowcase: React.FC<EllementoTowerShowcaseProps> = ({
                   </button>
                 </>
               )}
+              {onOpenConnectivityMap && (
+                <button
+                  type="button"
+                  onClick={onOpenConnectivityMap}
+                  className="flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-semibold tracking-[0.12em] uppercase text-[#f2d590] hover:bg-[#e6c47a]/20 cursor-pointer transition-colors"
+                  title="Open Sevasi Aerial Connectivity & Landmark Radar"
+                >
+                  <Compass className="w-3 h-3" />
+                  Aerial Map
+                </button>
+              )}
             </>
           )}
         </div>
 
         {/* Right Actions */}
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5 sm:gap-2">
+          {onOpenPresenterSync && (
+            <button
+              type="button"
+              onClick={onOpenPresenterSync}
+              className={`hidden sm:flex items-center gap-1.5 px-3 py-2 rounded-full border text-[10px] font-semibold tracking-[0.14em] uppercase cursor-pointer backdrop-blur-xl transition-all ${
+                remoteConnected
+                  ? 'bg-emerald-500/20 border-emerald-400/60 text-emerald-300'
+                  : 'bg-[#0b0a08]/75 border-white/15 text-[#f5efe6] hover:border-[#e6c47a]/60'
+              }`}
+              title="Pair iPhone / iPad to control this screen live (App-Controlled Tour)"
+            >
+              {remoteConnected ? (
+                <Radio className="w-3.5 h-3.5 animate-pulse text-emerald-400" />
+              ) : (
+                <Tv className="w-3.5 h-3.5 text-[#e6c47a]" />
+              )}
+              {remoteConnected ? 'Live Sync' : 'TV Sync'}
+            </button>
+          )}
+
           <button
             type="button"
             onClick={() => setSoundOn(luxurySound.toggle())}
@@ -736,7 +823,7 @@ export const EllementoTowerShowcase: React.FC<EllementoTowerShowcaseProps> = ({
           <button
             type="button"
             onClick={() => setDrawerOpen((o) => !o)}
-            className={`flex items-center gap-2 px-4 py-2 rounded-full border text-[10px] font-bold tracking-[0.16em] uppercase cursor-pointer backdrop-blur-xl transition-all ${
+            className={`flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-full border text-[10px] font-bold tracking-[0.16em] uppercase cursor-pointer backdrop-blur-xl transition-all ${
               drawerOpen
                 ? 'bg-[#e6c47a]/20 border-[#e6c47a] text-[#e6c47a]'
                 : 'bg-[#0b0a08]/75 border-white/15 text-[#f5efe6] hover:border-[#e6c47a]/60'
@@ -755,6 +842,49 @@ export const EllementoTowerShowcase: React.FC<EllementoTowerShowcaseProps> = ({
           </button>
         </div>
       </div>
+
+      {/* Sleek Touch-Friendly Sun-Path Scrubber (WorktualDesk-beating continuous Day -> Dusk -> Night slider!) */}
+      {viewMode === 'elevations' && completedAngle === 'front' && !flyingFloor && (
+        <div className="hidden md:flex fixed top-[66px] left-1/2 -translate-x-1/2 z-25 items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-[#0c0b09]/68 border border-white/12 backdrop-blur-2xl shadow-xl">
+          <button
+            type="button"
+            onClick={() => setKioskLoop((v) => !v)}
+            className={`w-6 h-6 rounded-full flex items-center justify-center cursor-pointer transition-colors ${
+              kioskLoop
+                ? 'bg-[#e6c47a] text-[#14110c]'
+                : 'bg-white/10 hover:bg-white/20 text-[#f2d590]'
+            }`}
+            title={kioskLoop ? 'Pause Auto Sun-Cycle' : 'Auto Cinema Sun-Cycle (Kiosk Mode)'}
+            aria-label="Toggle Auto Sun Cycle"
+          >
+            {kioskLoop ? <Pause className="w-3 h-3" /> : <Play className="w-3 h-3" />}
+          </button>
+          <Sun className="w-3 h-3 text-[#f2d590]/80 shrink-0" />
+          <input
+            type="range"
+            min={8.0}
+            max={22.5}
+            step={0.05}
+            value={timeHour}
+            onChange={(e) => {
+              setKioskLoop(false);
+              setTimeHour(parseFloat(e.target.value));
+            }}
+            className="w-40 lg:w-52 h-1 accent-[#e6c47a] cursor-pointer"
+            aria-label="Scrub Tower Time of Day"
+          />
+          <Moon className="w-3 h-3 text-[#cfc3ae]/80 shrink-0" />
+          <span className="text-[9.5px] font-semibold tracking-[0.12em] uppercase text-[#f2d590] tabular-nums w-14 text-right">
+            {(() => {
+              const hrs = Math.floor(timeHour);
+              const mins = Math.round((timeHour - hrs) * 60);
+              const ampm = hrs >= 12 ? 'PM' : 'AM';
+              const h12 = hrs % 12 === 0 ? 12 : hrs % 12;
+              return `${h12}:${String(mins).padStart(2, '0')} ${ampm}`;
+            })()}
+          </span>
+        </div>
+      )}
 
       {/* Left Editorial Magazine Hero Copy + 4-Stat Architectural Footer (AURUM style!) */}
       {viewMode === 'elevations' && (
