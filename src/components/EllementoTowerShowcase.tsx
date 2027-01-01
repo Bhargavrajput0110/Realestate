@@ -40,8 +40,8 @@ interface FloorBandRect {
 }
 
 const COMPLETED_ANGLES: { id: CompletedAngleId; label: string; src: string }[] = [
-  { id: 'front', label: 'Hero Aerial', src: '/ellemento-drone/drone_completed_dusk.jpg?v=4kcinema' },
-  { id: 'lake', label: 'Lakefront', src: '/ellemento-drone/drone_orbit_left.jpg' },
+  { id: 'front', label: 'Close-Up', src: '/ellemento-drone/drone_completed_dusk.jpg?v=4kcinema' },
+  { id: 'lake', label: 'Wide Aerial', src: '/ellemento-drone/drone_orbit_left.jpg' },
   { id: 'east', label: 'East', src: '/ellemento-drone/drone_orbit_right.jpg' },
   { id: 'back', label: 'Back', src: '/ellemento-drone/drone_orbit_180.jpg' },
   { id: 'west', label: 'West', src: '/ellemento-drone/drone_orbit_270.jpg' },
@@ -52,6 +52,84 @@ const HERO_LANDMARKS = [
   { id: 'lake', label: 'Sevasi Lakefront', sub: 'Permanent View', leftPct: 28.0, topPct: 66.0 },
   { id: 'highway', label: 'Sevasi 40m Arterial', sub: '2 min Access', leftPct: 17.0, topPct: 62.0 },
   { id: 'corridor', label: 'Gotri–Sevasi Belt', sub: 'West Skyline', leftPct: 81.0, topPct: 54.0 },
+];
+
+interface WideMasterplanPin {
+  id: string;
+  label: string;
+  tag: string;
+  category: 'Amenity' | 'Location';
+  description: string;
+  image: string;
+  leftPct: number;
+  topPct: number;
+  highlight?: boolean;
+}
+
+const WIDE_MASTERPLAN_PINS: WideMasterplanPin[] = [
+  {
+    id: 'wide-crown',
+    label: '21F Sky Lounge & Crown',
+    tag: '72m Observatory',
+    category: 'Amenity',
+    description: 'Panoramic rooftop lounge, stargazing deck & private resident sky terrace crowning the 20-storey tower.',
+    image: '/ellemento/lounge-lakeview.jpg',
+    leftPct: 50.0,
+    topPct: 20.5,
+    highlight: true,
+  },
+  {
+    id: 'wide-gardens',
+    label: 'Double-Height Sky Gardens',
+    tag: 'Private Terraces',
+    category: 'Amenity',
+    description: 'Lush double-height landscaped sky pockets carved directly into the travertine façade.',
+    image: '/ellemento/balcony-sunset.jpg',
+    leftPct: 57.5,
+    topPct: 36.5,
+  },
+  {
+    id: 'wide-podium',
+    label: 'Podium Clubhouse & Arrival',
+    tag: 'Wellness · Sports',
+    category: 'Amenity',
+    description: 'Palm-lined grand drop-off portico, indoor games lounge, yoga studio & landscaped podium courts.',
+    image: '/ellemento/podium-sports.jpg',
+    leftPct: 50.0,
+    topPct: 66.0,
+    highlight: true,
+  },
+  {
+    id: 'wide-lake',
+    label: 'Sevasi Lakefront Sanctuary',
+    tag: 'Permanent View',
+    category: 'Location',
+    description: 'Uninterrupted lakefront water reflection and green canopy directly fronting ELLEMENTO.',
+    image: '/ellemento/tower-lake.jpg',
+    leftPct: 54.5,
+    topPct: 81.5,
+    highlight: true,
+  },
+  {
+    id: 'wide-arterial',
+    label: '40m Sevasi Arterial Road',
+    tag: '2 min Drive',
+    category: 'Location',
+    description: 'Direct 40-metre avenue connecting to Navrachana (4 min), Inorbit Mall (11 min) & Vadodara Airport.',
+    image: '/ellemento/tower-front.jpg',
+    leftPct: 16.5,
+    topPct: 71.0,
+  },
+  {
+    id: 'wide-skyline',
+    label: 'Gotri–Sevasi West Corridor',
+    tag: 'Prime Neighbourhood',
+    category: 'Location',
+    description: 'Surrounded by premier schools, Bhailal Amin & Sterling Hospitals, fine dining & private clubs.',
+    image: '/ellemento/club-games.jpg',
+    leftPct: 77.5,
+    topPct: 51.0,
+  },
 ];
 
 /** Bespoke architectural residence names per floor (Burj Al Waha editorial style!) */
@@ -217,6 +295,7 @@ export const EllementoTowerShowcase: React.FC<EllementoTowerShowcaseProps> = ({
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [flyingFloor, setFlyingFloor] = useState<IndividualFloorInfo | null>(null);
   const [showLandmarks, setShowLandmarks] = useState(false);
+  const [activeWidePin, setActiveWidePin] = useState<WideMasterplanPin | null>(null);
   const [sharedCopied, setSharedCopied] = useState(false);
   const [soundOn, setSoundOn] = useState(() => luxurySound.isEnabled());
   const [curtainPhase, setCurtainPhase] = useState<'visible' | 'lifting' | 'gone'>(() =>
@@ -522,7 +601,7 @@ export const EllementoTowerShowcase: React.FC<EllementoTowerShowcaseProps> = ({
               />
             )}
 
-            {/* Optional Sevasi Neighborhood Landmark Callouts */}
+            {/* Optional Sevasi Neighborhood Landmark Callouts (Close-Up View) */}
             {completedAngle === 'front' && showLandmarks && !flyingFloor && (
               <div className="absolute inset-0 pointer-events-none z-10">
                 {HERO_LANDMARKS.map((lm) => (
@@ -544,6 +623,52 @@ export const EllementoTowerShowcase: React.FC<EllementoTowerShowcaseProps> = ({
                     <span className="w-2 h-2 rounded-full bg-[#e6c47a] ring-4 ring-[#e6c47a]/30" />
                   </div>
                 ))}
+              </div>
+            )}
+
+            {/* Wide Aerial Masterplan — Interactive Location & Amenities Pins */}
+            {completedAngle === 'lake' && !flyingFloor && (
+              <div className="absolute inset-0 pointer-events-none z-30">
+                {WIDE_MASTERPLAN_PINS.map((pin) => {
+                  const isSel = activeWidePin?.id === pin.id;
+                  return (
+                    <button
+                      key={pin.id}
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        luxurySound.playFloorTick(14);
+                        setActiveWidePin(isSel ? null : pin);
+                      }}
+                      style={{ left: `${pin.leftPct}%`, top: `${pin.topPct}%` }}
+                      className={`pointer-events-auto absolute -translate-x-1/2 -translate-y-1/2 flex flex-col items-center gap-1 cursor-pointer transition-transform duration-200 ${
+                        isSel ? 'scale-110 z-40' : 'hover:scale-105 z-30'
+                      }`}
+                    >
+                      <div
+                        className={`px-3 py-1 rounded-full backdrop-blur-xl border shadow-2xl whitespace-nowrap flex items-center gap-1.5 transition-all ${
+                          isSel
+                            ? 'bg-white text-[#141210] border-white shadow-[0_0_24px_rgba(255,255,255,0.65)]'
+                            : pin.highlight
+                            ? 'bg-[#100f0d]/88 border-[#e6c47a]/75 text-[#f7e1b0] hover:bg-white hover:text-[#141210]'
+                            : 'bg-[#0e0d0b]/82 border-white/25 text-white/95 hover:border-[#e6c47a]'
+                        }`}
+                      >
+                        <span className="text-[8px] font-bold tracking-[0.16em] uppercase opacity-75">
+                          {pin.category}
+                        </span>
+                        <span className="text-[10px] font-semibold tracking-wide">{pin.label}</span>
+                      </div>
+                      <span
+                        className={`w-2.5 h-2.5 rounded-full border ${
+                          isSel
+                            ? 'bg-white border-[#e6c47a] ring-4 ring-white/45'
+                            : 'bg-[#e6c47a] border-white/80 ring-4 ring-[#e6c47a]/30'
+                        }`}
+                      />
+                    </button>
+                  );
+                })}
               </div>
             )}
 
@@ -705,12 +830,35 @@ export const EllementoTowerShowcase: React.FC<EllementoTowerShowcaseProps> = ({
         <nav className="pointer-events-auto hidden md:flex items-center gap-1 px-2 py-1.5 rounded-full bg-white/92 text-[#141210] shadow-[0_14px_44px_rgba(0,0,0,0.45)] backdrop-blur-2xl border border-white/70">
           <button
             type="button"
-            onClick={() => setViewMode('elevations')}
+            onClick={() => {
+              setViewMode('elevations');
+              setCompletedAngle('front');
+              setActiveWidePin(null);
+            }}
             className={`px-3 py-1 rounded-full text-[11px] font-medium tracking-wide cursor-pointer transition-colors ${
-              viewMode === 'elevations' ? 'text-[#141210] font-semibold' : 'text-[#5b554c] hover:text-[#141210]'
+              viewMode === 'elevations' && completedAngle === 'front'
+                ? 'bg-[#141210]/10 text-[#141210] font-semibold'
+                : 'text-[#5b554c] hover:text-[#141210]'
             }`}
           >
-            Homes
+            Tower
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              luxurySound.playFloorTick(15);
+              setViewMode('elevations');
+              setCompletedAngle('lake');
+              setActiveWidePin(WIDE_MASTERPLAN_PINS[0]);
+            }}
+            className={`px-3 py-1 rounded-full text-[11px] font-medium tracking-wide cursor-pointer transition-colors whitespace-nowrap ${
+              viewMode === 'elevations' && completedAngle === 'lake'
+                ? 'bg-[#141210]/10 text-[#141210] font-semibold'
+                : 'text-[#5b554c] hover:text-[#141210]'
+            }`}
+            title="Wide Aerial View — See Location, Sevasi Lake & Amenities around the Tower"
+          >
+            Wide Aerial
           </button>
           <button
             type="button"
@@ -736,9 +884,9 @@ export const EllementoTowerShowcase: React.FC<EllementoTowerShowcaseProps> = ({
             <button
               type="button"
               onClick={onOpenConnectivityMap}
-              className="px-3 py-1 rounded-full text-[11px] font-medium tracking-wide text-[#5b554c] hover:text-[#141210] cursor-pointer transition-colors"
+              className="px-3 py-1 rounded-full text-[11px] font-medium tracking-wide text-[#5b554c] hover:text-[#141210] cursor-pointer transition-colors whitespace-nowrap"
             >
-              Views
+              Radar Map
             </button>
           )}
           <button
@@ -956,6 +1104,60 @@ export const EllementoTowerShowcase: React.FC<EllementoTowerShowcaseProps> = ({
         </div>
       )}
 
+      {/* Wide Aerial Active Location / Amenity Preview Card (Bottom-Right) */}
+      {viewMode === 'elevations' && completedAngle === 'lake' && activeWidePin && !flyingFloor && !drawerOpen && (
+        <div className="fixed bottom-20 md:bottom-6 right-5 z-35 w-[min(310px,90vw)] rounded-2xl bg-[#101012]/88 border border-white/15 backdrop-blur-2xl shadow-[0_24px_64px_rgba(0,0,0,0.75)] overflow-hidden text-white">
+          <div className="relative h-32 w-full">
+            <img
+              src={activeWidePin.image}
+              alt={activeWidePin.label}
+              className="w-full h-full object-cover"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#101012] via-transparent to-black/30" />
+            <span className="absolute top-2.5 left-3 px-2.5 py-0.5 rounded-full bg-[#101012]/80 border border-[#e6c47a]/50 text-[8.5px] font-bold tracking-[0.18em] uppercase text-[#f2d590]">
+              {activeWidePin.category} · {activeWidePin.tag}
+            </span>
+            <button
+              type="button"
+              onClick={() => setActiveWidePin(null)}
+              className="absolute top-2 right-2 w-6 h-6 rounded-full bg-black/60 hover:bg-white hover:text-[#141210] text-white flex items-center justify-center cursor-pointer transition-colors"
+              aria-label="Close pin detail"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
+          </div>
+          <div className="p-3.5 pt-2">
+            <h4 className="font-serif-editorial text-lg font-light text-white leading-tight">
+              {activeWidePin.label}
+            </h4>
+            <p className="text-[11px] text-white/70 leading-relaxed mt-1">
+              {activeWidePin.description}
+            </p>
+            <div className="flex items-center justify-between gap-2 mt-3 pt-2.5 border-t border-white/10">
+              <button
+                type="button"
+                onClick={() => {
+                  setCompletedAngle('front');
+                  setActiveWidePin(null);
+                }}
+                className="text-[10px] font-semibold tracking-[0.12em] uppercase text-[#f2d590] hover:text-white cursor-pointer"
+              >
+                ← Close-Up Tower
+              </button>
+              {onOpenConnectivityMap && (
+                <button
+                  type="button"
+                  onClick={onOpenConnectivityMap}
+                  className="px-3 py-1 rounded-full bg-white text-[#141210] text-[9.5px] font-bold tracking-[0.12em] uppercase cursor-pointer"
+                >
+                  Full Radar Map
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Bandra-Heights Bottom-Center Warm-Amber → Twilight-Blue Gradient Sun Scrubber */}
       {viewMode === 'elevations' && completedAngle === 'front' && !flyingFloor && (() => {
         const pct = Math.max(0, Math.min(100, ((timeHour - 8.0) / 14.5) * 100));
@@ -1066,13 +1268,27 @@ export const EllementoTowerShowcase: React.FC<EllementoTowerShowcaseProps> = ({
         </div>
       ) : (
         <>
-          {/* Mobile Day · Dusk · Night Pill */}
+          {/* Mobile Day · Dusk · Night + Close-Up / Wide Aerial Pill */}
           {!flyingFloor && (
             <div className="flex md:hidden fixed bottom-[88px] left-1/2 -translate-x-1/2 z-30 items-center gap-1 p-1 rounded-full bg-[#0b0a08]/85 border border-white/15 backdrop-blur-2xl shadow-xl">
               <button
                 type="button"
+                onClick={() => {
+                  const nextAngle = completedAngle === 'lake' ? 'front' : 'lake';
+                  setCompletedAngle(nextAngle);
+                  setActiveWidePin(nextAngle === 'lake' ? WIDE_MASTERPLAN_PINS[0] : null);
+                }}
+                className={`px-2.5 py-1.5 rounded-full text-[10px] font-semibold cursor-pointer whitespace-nowrap ${
+                  completedAngle === 'lake' ? 'bg-[#e6c47a] text-[#14110c]' : 'text-[#f2d590]'
+                }`}
+              >
+                {completedAngle === 'lake' ? 'Close-Up' : 'Wide View'}
+              </button>
+              <div className="w-px h-3.5 bg-white/15" />
+              <button
+                type="button"
                 onClick={() => setTimeHour(12.0)}
-                className={`flex items-center gap-1 px-3 py-1.5 rounded-full text-[10px] font-semibold cursor-pointer ${
+                className={`flex items-center gap-1 px-2.5 py-1.5 rounded-full text-[10px] font-semibold cursor-pointer ${
                   activeMood === 'day' ? 'bg-white text-[#14110c]' : 'text-white/80'
                 }`}
               >
@@ -1082,7 +1298,7 @@ export const EllementoTowerShowcase: React.FC<EllementoTowerShowcaseProps> = ({
               <button
                 type="button"
                 onClick={() => setTimeHour(18.0)}
-                className={`flex items-center gap-1 px-3 py-1.5 rounded-full text-[10px] font-semibold cursor-pointer ${
+                className={`flex items-center gap-1 px-2.5 py-1.5 rounded-full text-[10px] font-semibold cursor-pointer ${
                   activeMood === 'dusk' ? 'bg-white text-[#14110c]' : 'text-white/80'
                 }`}
               >
@@ -1092,23 +1308,13 @@ export const EllementoTowerShowcase: React.FC<EllementoTowerShowcaseProps> = ({
               <button
                 type="button"
                 onClick={() => setTimeHour(22.0)}
-                className={`flex items-center gap-1 px-3 py-1.5 rounded-full text-[10px] font-semibold cursor-pointer ${
+                className={`flex items-center gap-1 px-2.5 py-1.5 rounded-full text-[10px] font-semibold cursor-pointer ${
                   activeMood === 'night' ? 'bg-white text-[#14110c]' : 'text-white/80'
                 }`}
               >
                 <Moon className="w-3 h-3" />
                 Night
               </button>
-              {onOpenConnectivityMap && (
-                <button
-                  type="button"
-                  onClick={onOpenConnectivityMap}
-                  className="flex items-center gap-1 px-2.5 py-1.5 rounded-full text-[10px] font-semibold text-[#f2d590] cursor-pointer"
-                >
-                  <Compass className="w-3 h-3" />
-                  Map
-                </button>
-              )}
             </div>
           )}
 
