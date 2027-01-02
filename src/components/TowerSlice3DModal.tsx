@@ -1,4 +1,3 @@
-import React, { Suspense, useMemo, useRef, useState } from 'react';
 import React, { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame, useLoader } from '@react-three/fiber';
 import { Html, OrbitControls } from '@react-three/drei';
@@ -361,7 +360,6 @@ export const TowerSlice3DModal: React.FC<TowerSlice3DModalProps> = ({
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
         <div className="flex items-center gap-2 flex-wrap">
           <div className="flex items-center p-0.5 rounded-full bg-white/[0.06] border border-white/15">
             <button
@@ -400,8 +398,6 @@ export const TowerSlice3DModal: React.FC<TowerSlice3DModalProps> = ({
               setRenderMode('cycles-slice');
               setSlicedFloor(0);
             }}
-            className={`px-3.5 py-1.5 rounded-full text-[10px] font-semibold tracking-[0.14em] uppercase flex items-center gap-1.5 cursor-pointer border transition-all ${
-              isPodium
             className={`px-3 py-1.5 rounded-full text-[10px] font-semibold tracking-[0.14em] uppercase flex items-center gap-1.5 cursor-pointer border transition-all ${
               isPodium && renderMode !== 'cycles-orbit'
                 ? 'bg-white text-[#141210] border-white'
@@ -409,7 +405,6 @@ export const TowerSlice3DModal: React.FC<TowerSlice3DModalProps> = ({
             }`}
           >
             <Trees className="w-3.5 h-3.5" />
-            Podium &amp; Amenities
             Podium
           </button>
 
@@ -420,8 +415,6 @@ export const TowerSlice3DModal: React.FC<TowerSlice3DModalProps> = ({
               setRenderMode('cycles-slice');
               setSlicedFloor(20);
             }}
-            className={`px-3.5 py-1.5 rounded-full text-[10px] font-semibold tracking-[0.14em] uppercase flex items-center gap-1.5 cursor-pointer border transition-all ${
-              slicedFloor === 20
             className={`px-3 py-1.5 rounded-full text-[10px] font-semibold tracking-[0.14em] uppercase flex items-center gap-1.5 cursor-pointer border transition-all ${
               slicedFloor === 20 && renderMode !== 'cycles-orbit'
                 ? 'bg-white text-[#141210] border-white'
@@ -429,7 +422,6 @@ export const TowerSlice3DModal: React.FC<TowerSlice3DModalProps> = ({
             }`}
           >
             <Building2 className="w-3.5 h-3.5" />
-            Full 20F Tower
             20F
           </button>
 
@@ -446,44 +438,14 @@ export const TowerSlice3DModal: React.FC<TowerSlice3DModalProps> = ({
 
       {/* Main Split: 3D Slice Canvas + Right Floor Slicer & CAD Specs */}
       <div className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-[1fr_320px]">
-        {/* Left: Real Three.js 3D Tower Cutaway Canvas */}
         {/* Left: Ultra-Real Cycles 3D Cut-Slice / 360° Cycles Orbit / Live Three.js 3D */}
         <div
-          className="relative min-h-[55vh]"
           className="relative min-h-[55vh] flex items-center justify-center overflow-hidden"
           style={{
             background:
               'radial-gradient(ellipse 75% 65% at 50% 45%, rgba(230,196,122,0.12) 0%, rgba(12,11,9,0.96) 70%, #070605 100%)',
           }}
         >
-          <Canvas
-            shadows
-            dpr={[1, 1.5]}
-            camera={{ position: [12.5, 13.5, 16.5], fov: 36, near: 0.1, far: 150 }}
-            gl={{ antialias: true, powerPreference: 'high-performance' }}
-          >
-            <ambientLight intensity={0.62} color="#fff7eb" />
-            <directionalLight
-              position={[16, 24, 14]}
-              intensity={1.55}
-              color="#fff1d6"
-              castShadow
-              shadow-mapSize-width={1024}
-              shadow-mapSize-height={1024}
-            />
-            <directionalLight position={[-14, 12, -10]} intensity={0.45} color="#b7d3f2" />
-            <Suspense fallback={null}>
-              <SlicedTowerScene slicedFloor={slicedFloor} onSelectFloor={setSlicedFloor} />
-            </Suspense>
-            <OrbitControls
-              enableDamping
-              dampingFactor={0.07}
-              minDistance={8}
-              maxDistance={34}
-              maxPolarAngle={Math.PI * 0.46}
-              target={[0, isPodium ? 1.0 : Math.min(9.5, slicedFloor * FLOOR_H * 0.72), 0]}
-            />
-          </Canvas>
           {renderMode === 'cycles-slice' ? (
             <div className="relative w-full h-full flex items-center justify-center">
               <video
