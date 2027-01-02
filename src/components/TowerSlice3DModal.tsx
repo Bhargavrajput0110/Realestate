@@ -47,9 +47,8 @@ const PODIUM_PINS: { id: string; label: string; pos: [number, number, number] }[
   { id: 'lake', label: 'Sevasi Lakefront', pos: [0.0, 0.6, 9.6] },
 ];
 
-/** Animated Floor Slice Group: floors above `slicedFloor` smoothly glide upward and vanish in 3D! */
 const SlicedTowerScene: React.FC<{
-  slicedFloor: number; // 0 = Podium Masterplan, 1..20 = Active floor
+  slicedFloor: number;
   onSelectFloor: (f: number) => void;
 }> = ({ slicedFloor, onSelectFloor }) => {
   const upperCapRef = useRef<THREE.Group>(null);
@@ -59,7 +58,6 @@ const SlicedTowerScene: React.FC<{
   planTex.colorSpace = THREE.SRGBColorSpace;
   planTex.anisotropy = 4;
 
-  // Surrounding muted urban context blocks (Bandra Heights architectural massing feel!)
   const cityBlocks = useMemo(() => {
     const blocks: { x: number; z: number; w: number; d: number; h: number }[] = [];
     const ring = [
@@ -93,13 +91,11 @@ const SlicedTowerScene: React.FC<{
 
   return (
     <group>
-      {/* Ground Terrain Plane */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.02, 0]} receiveShadow>
         <planeGeometry args={[56, 56]} />
         <meshStandardMaterial color="#161513" roughness={0.92} metalness={0.05} />
       </mesh>
 
-      {/* Sevasi Lakefront Reflective Water Basin in Foreground */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.01, 10.5]}>
         <planeGeometry args={[32, 9.5]} />
         <meshPhysicalMaterial
@@ -113,7 +109,6 @@ const SlicedTowerScene: React.FC<{
 
       {/* Exact Physical Scale-Model Podium & Amenity Layout */}
       <group position={[0, 0, 0]}>
-        {/* Main Compound Paver Plinth */}
         <mesh position={[0, 0.28, 1.6]} castShadow receiveShadow>
           <boxGeometry args={[14.2, 0.56, 10.6]} />
           <meshStandardMaterial color="#2a2621" roughness={0.68} metalness={0.18} />
@@ -122,7 +117,6 @@ const SlicedTowerScene: React.FC<{
           <boxGeometry args={[13.8, 0.06, 10.2]} />
           <meshStandardMaterial color="#c8bba6" roughness={0.78} metalness={0.05} />
         </mesh>
-        {/* Front-Left: Pergola Clubhouse Pavilion + Blue Swimming Pool */}
         <mesh position={[-4.8, 1.05, 4.4]} castShadow receiveShadow>
           <boxGeometry args={[2.3, 0.9, 3.4]} />
           <meshStandardMaterial color="#e6dfd3" roughness={0.52} />
@@ -135,7 +129,6 @@ const SlicedTowerScene: React.FC<{
           <boxGeometry args={[1.2, 0.05, 2.8]} />
           <meshPhysicalMaterial color="#3ea4c7" roughness={0.08} metalness={0.2} clearcoat={1} />
         </mesh>
-        {/* Front-Center: Lush Central Palm Lawn + Gazebo */}
         <mesh position={[0, 0.61, 4.4]}>
           <boxGeometry args={[3.8, 0.05, 3.8]} />
           <meshStandardMaterial color="#386228" roughness={0.9} />
@@ -144,7 +137,6 @@ const SlicedTowerScene: React.FC<{
           <boxGeometry args={[1.5, 0.08, 1.1]} />
           <meshStandardMaterial color="#8c7248" roughness={0.35} metalness={0.75} />
         </mesh>
-        {/* Front-Right: Multi-Sport Tennis Court + Kids Play */}
         <mesh position={[4.6, 0.61, 4.4]}>
           <boxGeometry args={[3.0, 0.05, 3.8]} />
           <meshStandardMaterial color="#7a3b2e" roughness={0.78} />
@@ -153,14 +145,12 @@ const SlicedTowerScene: React.FC<{
           <boxGeometry args={[2.8, 0.16, 0.04]} />
           <meshStandardMaterial color="#f5f1ea" roughness={0.5} />
         </mesh>
-        {/* Green-Edged Elevated Podium Canopy */}
         <mesh position={[0, 0.76, 1.9]}>
           <boxGeometry args={[TOWER_W + 0.6, 0.22, 0.28]} />
           <meshStandardMaterial color="#2e5922" roughness={0.85} />
         </mesh>
       </group>
 
-      {/* Surrounding Muted Urban Context Massing */}
       {cityBlocks.map((b, idx) => (
         <mesh key={idx} position={[b.x, b.h / 2, b.z]} castShadow receiveShadow>
           <boxGeometry args={[b.w, b.h, b.d]} />
@@ -168,7 +158,6 @@ const SlicedTowerScene: React.FC<{
         </mesh>
       ))}
 
-      {/* Lower Remaining Tower Storeys (Floors 1 .. slicedFloor) */}
       {ALL_20_FLOORS.map((f) => {
         const floorNum = f.floorNumber;
         if (floorNum > slicedFloor) return null;
@@ -185,7 +174,6 @@ const SlicedTowerScene: React.FC<{
               onSelectFloor(floorNum);
             }}
           >
-            {/* Travertine Floor Slab & Core */}
             <mesh castShadow receiveShadow>
               <boxGeometry args={[TOWER_W, FLOOR_H - 0.06, TOWER_D]} />
               <meshStandardMaterial
@@ -194,7 +182,6 @@ const SlicedTowerScene: React.FC<{
                 metalness={0.06}
               />
             </mesh>
-            {/* Dark Bronze Slab Edge Band */}
             <mesh position={[0, FLOOR_H / 2 - 0.02, 0]}>
               <boxGeometry args={[TOWER_W + 0.12, 0.06, TOWER_D + 0.12]} />
               <meshStandardMaterial
@@ -205,7 +192,6 @@ const SlicedTowerScene: React.FC<{
                 metalness={0.7}
               />
             </mesh>
-            {/* Panoramic Front Glass Balcony Glazing */}
             <mesh position={[0, 0, TOWER_D / 2 + 0.03]}>
               <boxGeometry args={[TOWER_W - 0.45, FLOOR_H - 0.16, 0.04]} />
               <meshPhysicalMaterial
@@ -216,7 +202,6 @@ const SlicedTowerScene: React.FC<{
                 metalness={0.35}
               />
             </mesh>
-            {/* Double-Height Green Sky Garden Pockets */}
             {isSkyGarden && (
               <mesh position={[0, 0, TOWER_D / 2 + 0.07]}>
                 <boxGeometry args={[1.6, FLOOR_H - 0.12, 0.14]} />
@@ -227,14 +212,12 @@ const SlicedTowerScene: React.FC<{
         );
       })}
 
-      {/* Exposed Furnished 3D Floorplate Directly On Top of the Sliced Floor! */}
       {slicedFloor > 0 && (
         <group position={[0, activeTopY + 0.04, 0]}>
           <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
             <planeGeometry args={[TOWER_W - 0.12, TOWER_D - 0.12]} />
             <meshStandardMaterial map={planTex} roughness={0.72} metalness={0.05} />
           </mesh>
-          {/* Glowing Golden Cutaway Perimeter Frame */}
           <mesh position={[0, 0.12, -TOWER_D / 2 + 0.06]}>
             <boxGeometry args={[TOWER_W - 0.08, 0.24, 0.08]} />
             <meshStandardMaterial color="#e6c47a" roughness={0.35} metalness={0.7} />
@@ -247,7 +230,6 @@ const SlicedTowerScene: React.FC<{
             <boxGeometry args={[0.08, 0.24, TOWER_D - 0.08]} />
             <meshStandardMaterial color="#e6c47a" roughness={0.35} metalness={0.7} />
           </mesh>
-          {/* Front Low-Iron Glass Sky Terrace Rail */}
           <mesh position={[0, 0.11, TOWER_D / 2 - 0.04]}>
             <boxGeometry args={[TOWER_W - 0.12, 0.22, 0.04]} />
             <meshPhysicalMaterial color="#b8dcf2" transparent opacity={0.45} roughness={0.08} />
@@ -255,7 +237,6 @@ const SlicedTowerScene: React.FC<{
         </group>
       )}
 
-      {/* Ghosted Translucent Upper Floors Lifting Away Above Slice (Bandra Heights Effect!) */}
       <group ref={upperCapRef}>
         {slicedFloor < 20 &&
           ALL_20_FLOORS.filter((f) => f.floorNumber > slicedFloor).map((f) => {
@@ -267,13 +248,11 @@ const SlicedTowerScene: React.FC<{
                   color="#d8cbb8"
                   transparent
                   opacity={0.14}
-                  wireframe={false}
                   depthWrite={false}
                 />
               </mesh>
             );
           })}
-        {/* 21F Crown Pergola */}
         {slicedFloor === 20 && (
           <mesh position={[0, 0.55 + 20.3 * FLOOR_H, 0]} castShadow>
             <boxGeometry args={[TOWER_W + 0.2, 0.35, TOWER_D + 0.2]} />
@@ -282,7 +261,6 @@ const SlicedTowerScene: React.FC<{
         )}
       </group>
 
-      {/* Podium & Site Amenity Floating Pins when in Podium Masterplan Mode */}
       {slicedFloor === 0 &&
         PODIUM_PINS.map((pin) => (
           <Html key={pin.id} position={pin.pos} center zIndexRange={[20, 0]}>
@@ -303,13 +281,13 @@ export const TowerSlice3DModal: React.FC<TowerSlice3DModalProps> = ({
   onEnterFloor,
 }) => {
   const [slicedFloor, setSlicedFloor] = useState<number>(initialFloor);
-  const [renderMode, setRenderMode] = useState<'cycles-slice' | 'cycles-orbit' | 'webgl'>('cycles-slice');
+  const [renderMode, setRenderMode] = useState<'archviz-4k' | 'cycles-slice' | 'cycles-orbit' | 'webgl'>('archviz-4k');
   const [orbitAutoSpin, setOrbitAutoSpin] = useState(true);
+  const [tilt, setTilt] = useState({ x: 0, y: 0 });
   const sliceVidRef = useRef<HTMLVideoElement | null>(null);
   const orbitVidRef = useRef<HTMLVideoElement | null>(null);
   const orbitDragRef = useRef<{ active: boolean; lastX: number }>({ active: false, lastX: 0 });
 
-  // Smoothly scrub the 63-frame Cycles OptiX Cut-Slice video to match `slicedFloor` (0..20)
   useEffect(() => {
     if (!open || renderMode !== 'cycles-slice') return;
     const vid = sliceVidRef.current;
@@ -340,6 +318,13 @@ export const TowerSlice3DModal: React.FC<TowerSlice3DModalProps> = ({
   const sig = FLOOR_SIGNATURE_NAMES[isPodium ? 1 : slicedFloor];
   const cad = CAD_UNIT_SCHEDULES[floorInfo.unitId];
 
+  const archvizHeroSrc =
+    slicedFloor === 0
+      ? '/ellemento-drone/drone_orbit_left.jpg'
+      : slicedFloor >= 14
+      ? '/ellemento-drone/slice_f14_20_crown_4k.jpg'
+      : '/ellemento-drone/slice_f8_13_duplex_4k.jpg';
+
   return (
     <div className="fixed inset-0 z-[78] bg-[#070605]/95 backdrop-blur-2xl flex flex-col text-white select-none">
       {/* Header */}
@@ -350,7 +335,7 @@ export const TowerSlice3DModal: React.FC<TowerSlice3DModalProps> = ({
           </div>
           <div>
             <div className="text-[9px] font-bold tracking-[0.26em] uppercase text-[#e6c47a]">
-              Interactive 3D Cutaway Slice · RAAMAH_ELLEMENTO_18.12.26.dwg
+              Ultra-Real 3D Cutaway Slice · RAAMAH_ELLEMENTO_18.12.26.dwg
             </div>
             <h2 className="font-serif-editorial text-xl sm:text-2xl font-light text-white leading-tight">
               {isPodium
@@ -364,21 +349,30 @@ export const TowerSlice3DModal: React.FC<TowerSlice3DModalProps> = ({
           <div className="flex items-center p-0.5 rounded-full bg-white/[0.06] border border-white/15">
             <button
               type="button"
-              onClick={() => setRenderMode('cycles-slice')}
+              onClick={() => setRenderMode('archviz-4k')}
               className={`px-3 py-1 rounded-full text-[9.5px] font-bold tracking-[0.12em] uppercase cursor-pointer transition-all ${
-                renderMode === 'cycles-slice' ? 'bg-[#e6c47a] text-[#141210]' : 'text-white/80 hover:text-white'
+                renderMode === 'archviz-4k' ? 'bg-[#e6c47a] text-[#141210]' : 'text-white/80 hover:text-white'
               }`}
             >
-              Ultra-Real Slice
+              4K Ultra-Real
+            </button>
+            <button
+              type="button"
+              onClick={() => setRenderMode('cycles-slice')}
+              className={`px-3 py-1 rounded-full text-[9.5px] font-bold tracking-[0.12em] uppercase cursor-pointer transition-all ${
+                renderMode === 'cycles-slice' ? 'bg-white text-[#141210]' : 'text-white/80 hover:text-white'
+              }`}
+            >
+              3D Scrub
             </button>
             <button
               type="button"
               onClick={() => setRenderMode('cycles-orbit')}
               className={`px-3 py-1 rounded-full text-[9.5px] font-bold tracking-[0.12em] uppercase cursor-pointer transition-all ${
-                renderMode === 'cycles-orbit' ? 'bg-[#e6c47a] text-[#141210]' : 'text-white/80 hover:text-white'
+                renderMode === 'cycles-orbit' ? 'bg-white text-[#141210]' : 'text-white/80 hover:text-white'
               }`}
             >
-              360° Cycles Orbit
+              360° Orbit
             </button>
             <button
               type="button"
@@ -395,7 +389,6 @@ export const TowerSlice3DModal: React.FC<TowerSlice3DModalProps> = ({
             type="button"
             onClick={() => {
               luxurySound.playFloorTick(0);
-              setRenderMode('cycles-slice');
               setSlicedFloor(0);
             }}
             className={`px-3 py-1.5 rounded-full text-[10px] font-semibold tracking-[0.14em] uppercase flex items-center gap-1.5 cursor-pointer border transition-all ${
@@ -412,7 +405,6 @@ export const TowerSlice3DModal: React.FC<TowerSlice3DModalProps> = ({
             type="button"
             onClick={() => {
               luxurySound.playFloorTick(20);
-              setRenderMode('cycles-slice');
               setSlicedFloor(20);
             }}
             className={`px-3 py-1.5 rounded-full text-[10px] font-semibold tracking-[0.14em] uppercase flex items-center gap-1.5 cursor-pointer border transition-all ${
@@ -436,9 +428,8 @@ export const TowerSlice3DModal: React.FC<TowerSlice3DModalProps> = ({
         </div>
       </div>
 
-      {/* Main Split: 3D Slice Canvas + Right Floor Slicer & CAD Specs */}
+      {/* Main Split: Ultra-Real 4K Cut-Slice / 3D Scrub / 360° Orbit / Live 3D + Right CAD Sidebar */}
       <div className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-[1fr_320px]">
-        {/* Left: Ultra-Real Cycles 3D Cut-Slice / 360° Cycles Orbit / Live Three.js 3D */}
         <div
           className="relative min-h-[55vh] flex items-center justify-center overflow-hidden"
           style={{
@@ -446,7 +437,50 @@ export const TowerSlice3DModal: React.FC<TowerSlice3DModalProps> = ({
               'radial-gradient(ellipse 75% 65% at 50% 45%, rgba(230,196,122,0.12) 0%, rgba(12,11,9,0.96) 70%, #070605 100%)',
           }}
         >
-          {renderMode === 'cycles-slice' ? (
+          {renderMode === 'archviz-4k' ? (
+            <div
+              className="relative w-full h-full flex items-center justify-center overflow-hidden"
+              onMouseMove={(e) => {
+                const rect = e.currentTarget.getBoundingClientRect();
+                const nx = (e.clientX - rect.left) / rect.width - 0.5;
+                const ny = (e.clientY - rect.top) / rect.height - 0.5;
+                setTilt({ x: nx * -16, y: ny * -10 });
+              }}
+              onMouseLeave={() => setTilt({ x: 0, y: 0 })}
+            >
+              <img
+                key={archvizHeroSrc}
+                src={archvizHeroSrc}
+                alt={`Raamah ELLEMENTO Floor ${slicedFloor} 4K Cutaway Slice`}
+                draggable={false}
+                style={{
+                  transform: `scale(1.04) translate3d(${tilt.x}px, ${tilt.y}px, 0)`,
+                }}
+                className="w-full h-full object-cover transition-transform duration-300 ease-out"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-black/25 pointer-events-none" />
+              <div className="absolute top-4 left-4 px-3.5 py-1.5 rounded-full bg-[#0d0c0a]/78 border border-[#e6c47a]/55 backdrop-blur-xl text-[10px] font-bold tracking-[0.18em] uppercase text-[#f2d590] pointer-events-none shadow-xl">
+                {isPodium
+                  ? 'Level 0 · Podium Clubhouse, Pool & Sevasi Lake'
+                  : `Floor ${String(slicedFloor).padStart(2, '0')} · 4K Architectural Cut-Slice · ${cad.superBuiltUp}`}
+              </div>
+              {!isPodium && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    const targetInfo = getFloorInfo(slicedFloor);
+                    onClose();
+                    onEnterFloor(targetInfo.unitId, targetInfo.floorNumber);
+                  }}
+                  className="absolute bottom-14 left-1/2 -translate-x-1/2 px-5 py-2.5 rounded-full bg-white hover:bg-[#f2d590] text-[#141210] text-[10.5px] font-bold tracking-[0.18em] uppercase shadow-[0_12px_36px_rgba(0,0,0,0.65)] flex items-center gap-2 cursor-pointer transition-all"
+                >
+                  <Sparkles className="w-3.5 h-3.5" />
+                  Step Inside Floor {String(slicedFloor).padStart(2, '0')}
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </button>
+              )}
+            </div>
+          ) : renderMode === 'cycles-slice' ? (
             <div className="relative w-full h-full flex items-center justify-center">
               <video
                 ref={sliceVidRef}
@@ -458,7 +492,9 @@ export const TowerSlice3DModal: React.FC<TowerSlice3DModalProps> = ({
                 className="w-full h-full object-cover"
               />
               <div className="absolute top-4 left-4 px-3.5 py-1.5 rounded-full bg-[#0d0c0a]/78 border border-[#e6c47a]/45 backdrop-blur-xl text-[10px] font-bold tracking-[0.18em] uppercase text-[#f2d590] pointer-events-none">
-                {isPodium ? 'Level 0 · Podium Clubhouse & Pool' : `Floor ${String(slicedFloor).padStart(2, '0')} Sliced Open · ${cad.superBuiltUp}`}
+                {isPodium
+                  ? 'Level 0 · Podium Clubhouse & Pool'
+                  : `Floor ${String(slicedFloor).padStart(2, '0')} Sliced Open · ${cad.superBuiltUp}`}
               </div>
             </div>
           ) : renderMode === 'cycles-orbit' ? (
@@ -549,9 +585,10 @@ export const TowerSlice3DModal: React.FC<TowerSlice3DModalProps> = ({
           {/* Bottom Interaction Hint */}
           <div className="absolute bottom-4 left-1/2 -translate-x-1/2 px-4 py-1.5 rounded-full bg-[#0d0c0a]/80 border border-white/14 backdrop-blur-xl text-[9.5px] font-semibold tracking-[0.16em] uppercase text-white/80 flex items-center gap-2 pointer-events-none whitespace-nowrap">
             <RotateCw className="w-3 h-3 text-[#e6c47a]" />
-            Drag to orbit 360° · Click any floor on tower to slice open
-            {renderMode === 'cycles-slice'
-              ? 'Drag Floor Slider on right to slice the Cycles-rendered tower floor by floor'
+            {renderMode === 'archviz-4k'
+              ? 'Move cursor for 3D depth · Slide floor level on right to inspect every residence slice'
+              : renderMode === 'cycles-slice'
+              ? 'Drag Floor Slider on right to scrub the 3D cutaway floor by floor'
               : renderMode === 'cycles-orbit'
               ? 'Drag left or right to orbit the ray-traced 20-storey tower 360°'
               : 'Drag to orbit 360° · Click any floor on tower to slice open'}
@@ -560,7 +597,6 @@ export const TowerSlice3DModal: React.FC<TowerSlice3DModalProps> = ({
 
         {/* Right: Floor Slicer Controls + Exact CAD Room Dimensions */}
         <aside className="border-t lg:border-t-0 lg:border-l border-white/10 bg-[#0c0b09]/95 flex flex-col min-h-0">
-          {/* Floor Slider + Stepper */}
           <div className="p-4 border-b border-white/10 space-y-3">
             <div className="flex items-center justify-between">
               <span className="text-[9.5px] font-bold tracking-[0.22em] uppercase text-[#e6c47a] flex items-center gap-1.5">
@@ -613,7 +649,6 @@ export const TowerSlice3DModal: React.FC<TowerSlice3DModalProps> = ({
             </div>
           </div>
 
-          {/* Exact CAD Room Dimensions Schedule */}
           <div className="flex-1 overflow-y-auto p-4 space-y-2.5">
             {isPodium ? (
               <div className="space-y-2.5">
@@ -621,10 +656,10 @@ export const TowerSlice3DModal: React.FC<TowerSlice3DModalProps> = ({
                   Podium &amp; Ground Masterplan
                 </div>
                 {[
-                  ['Infinity Edge Pool & Deck', 'Overlooking Sevasi Greens'],
-                  ['Podium Clubhouse & Lounge', 'Indoor Games · Banquet · Café'],
-                  ['Grand Palm Drop-Off Portico', 'Double-Height Arrival Lobby'],
-                  ['Yoga Lawn & Sports Courts', 'Landscaped Wellness Sanctuary'],
+                  ['Pergola Clubhouse & Swimming Pool', 'Timber Sun Deck · Indoor Lounge & Café'],
+                  ['Central Palm Lawn & Gazebo', 'Lush Landscaped Sanctuary'],
+                  ['Multi-Sport Tennis Court & Kids Play', 'Dedicated Outdoor Sports Zone'],
+                  ['Green-Edged Podium Arrival Canopy', 'Grand Palm Drop-Off Boulevard'],
                   ['Sevasi Lakefront Frontage', 'Permanent Unobstructed Water View'],
                 ].map(([title, sub]) => (
                   <div
@@ -659,7 +694,6 @@ export const TowerSlice3DModal: React.FC<TowerSlice3DModalProps> = ({
             )}
           </div>
 
-          {/* Primary CTA */}
           <div className="p-4 border-t border-white/10">
             <button
               type="button"
@@ -681,4 +715,3 @@ export const TowerSlice3DModal: React.FC<TowerSlice3DModalProps> = ({
     </div>
   );
 };
-
